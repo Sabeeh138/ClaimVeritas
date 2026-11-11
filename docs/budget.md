@@ -3,6 +3,7 @@
 | Date | Provider/category | Reason | Actual USD | Cumulative USD |
 |---|---|---|---:|---:|
 | 2026-11-08 | Local G0 development | Public package/docs access; no paid model or hosting calls | 0.00 | 0.00 |
+| 2026-11-11 | G1 public source preparation | Official source download, offline parsing and tests; no model/hosting calls | 0.00 | 0.00 |
 
 Hard project ceiling: $100. Allocations: model $40, hosting/database $25,
 optional domain $10, storage/monitoring $5, contingency $20. Allocations do not

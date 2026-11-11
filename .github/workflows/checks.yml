@@ -26,6 +26,7 @@ jobs:
       - run: backend/.venv/bin/python scripts/verify.py
       - run: npm --prefix frontend run types:generate
       - run: git diff --exit-code -- frontend/src/lib/api.generated.ts
+      - run: backend/.venv/bin/python scripts/ingest.py --check
       - run: docker compose config --quiet
       - run: .venv/bin/python -m alembic -c alembic.ini upgrade head --sql
         working-directory: backend

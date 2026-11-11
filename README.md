@@ -1,12 +1,18 @@
 # ClaimVeritas
 
+G1 source snapshot is available: see [coverage and source contract](docs/corpus.md)
+and [G1 verification](docs/g1-verification.md). Build/check the versioned subset
+offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
+`backend/.venv/bin/python` on Linux/macOS). Source parsing adds no DB/model calls.
+
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G0 foundation, partially verified.** Only liveness, API contracts,
-synthetic fixture rendering and offline operational guards are implemented.
-Verification, corpus ingestion, retrieval, LangGraph assessment and persistent
-review are future goals. No legal evidence or model judgments are produced yet.
+**Current stage: G1 source snapshot implemented and tested; G0 operational gates remain open.**
+Liveness, API contracts, synthetic fixture rendering, offline operational guards
+and versioned filesystem source parsing are implemented. DB ingestion/indexing,
+retrieval, LangGraph assessment and persistent review remain future goals.
+The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
 
@@ -124,9 +130,10 @@ result. Real quotations will be source-checked in G4 and on every serialization/
 - `501`: expected for future-goal endpoints; the G0 preview does not submit claims.
 - Missing model cache: no cache is needed for foundation tests. G2 will document
   explicit initial preparation and offline-cache validation.
-- No corpus has been ingested; no final benchmark, legal accuracy or quote-integrity
-  performance claims can be made from foundation checks.
+- The source subset is parsed on disk but has not been loaded into a database.
+  No final benchmark, legal accuracy or application quote-integrity performance
+  claims can be made from source parsing checks.
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. Stop at G0 for user review before G1.
+for the $100 cap and actual costs. G1 stops for user approval before G2.

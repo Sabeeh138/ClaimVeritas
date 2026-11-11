@@ -12,7 +12,8 @@ node_modules/
 .next/
 *.tsbuildinfo
 .cache/
-data/raw/
-!data/raw/.gitkeep
+data/raw/*
+!data/raw/oj-l-202401689-en.xhtml
+!data/raw/cellar-english-metadata.json
 artifacts/
 *.log

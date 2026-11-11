@@ -119,3 +119,17 @@ and TypeScript. Use production build + `scripts/frontend-smoke.mjs` to check rea
 HTTP-rendered fixture content with DB/model absent. Generate Alembic offline SQL,
 then separately test actual migration/extension in Docker when available.
 `docs/g0-verification.md` records actual outcomes, failures and unverified gates.
+
+## D007 — G1 source implementation, approved 2026-11-11
+
+The user explicitly authorized G1 with the original English OJ edition, despite
+remaining G0 operational checks. The source is now pinned in `data/source_manifest.json`;
+this supersedes D001's earlier pending-acquisition status, not the edition choice.
+Official CELLAR acquisition was used after EUR-Lex returned challenge/empty responses.
+Use a tracked, byte-preserved XHTML and deterministic filesystem artifacts before
+introducing DB persistence in G2. No new library or service was needed.
+`docs/corpus.md` specifies the 20-root coverage, 347 source-defined sections, exact
+raw-text contract, unique-ancestor locators, conservative candidate extraction and
+source-hash-bound review audit. Only 12 inspected reference occurrences are verified;
+other candidates remain unreviewed. Source-reference checking is separate from legal
+interpretation. G0 model/Docker checks remain open; no G2 or paid API work is authorized.

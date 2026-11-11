@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G0 PARTIAL — foundation implemented and locally tested; Docker/provider-account gates remain open. G1 has not begun.**
+> State: **G1 DONE — pinned original-English-OJ source snapshot and offline validation complete. G0 Docker/provider-account gates remain open; G2 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -242,8 +242,9 @@ flowchart TD
 **Tasks**
 
 - [x] **G0.1** Inspect existing repository and proposal, create issues/branches/ownership map and define the MVP backlog. Do not erase existing content. **Verified 2026-11-08:** full plan/proposal review; local `goal/g0-foundation` branch and issue/ownership backlog in `docs/backlog.md`; no remote tracker configured.
-- [ ] **G0.2** Agree on source **edition**. Recommended for reproducibility: the English **original Official Journal edition of Regulation (EU) 2024/1689**, rather than silently fetching a changed consolidated text. Record ELI/CELEX, edition URL, date accessed, checksum and precise selected sections. If the team prefers the **current consolidated edition**, explicitly approve and pin that snapshot; never combine both in one index.
+- [x] **G0.2** Agree on source **edition**. Recommended for reproducibility: the English **original Official Journal edition of Regulation (EU) 2024/1689**, rather than silently fetching a changed consolidated text. Record ELI/CELEX, edition URL, date accessed, checksum and precise selected sections. If the team prefers the **current consolidated edition**, explicitly approve and pin that snapshot; never combine both in one index.
   - **PARTIAL 2026-11-08:** user approved original English OJ edition; ELI/CELEX and metadata access date recorded in `docs/decisions.md`. Raw snapshot checksum and precise section coverage remain G1 source-preparation work; no ingestion performed.
+  - **RESOLVED 2026-11-11:** approved original OJ bytes, metadata, checksum and precise selected section inventory now pinned in `data/source_manifest.json`; source validation and sample QA passed in G1.
 - [ ] **G0.3** Select **one hosted model provider and model ID**, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git.
   - **PARTIAL 2026-11-08:** user selected OpenAI `gpt-6.1-sol`; official model/pricing docs checked. Offline schema-validating mock model client/fixtures, zero-call defaults and tested token/call reservation logging exist. Account entitlement/rate limits/retention and durable project usage accounting remain unverified; no live transport or paid call enabled.
 - [x] **G0.4** Choose and pin one FastEmbed model; determine embedding dimension and compatibility with pgvector; document first model download size and offline/cache handling. **Verified:** FastEmbed 0.9.1 registry confirms `BAAI/bge-small-en-v1.5`, 384 dimensions, published 0.067 GB; cache policy documented, weights not downloaded.
@@ -259,7 +260,7 @@ flowchart TD
 - [x] `docs/decisions.md` contains selected corpus edition, model/provider, embedding ID/dimension and constraints.
 - [x] An API mock response renders in frontend without a live database or model call. **Verified:** production build plus real HTTP synthetic-fixture render smoke; all four verdicts and empty/review/evidence states found.
 
-**G0 sign-off: PARTIAL.** See `docs/g0-verification.md` for commands, failed attempts, fixes and outstanding checks. Actual model/hosting cost: **$0.00**. Stop for user review; G1 has not started.
+**G0 sign-off: PARTIAL.** See `docs/g0-verification.md` for evidence and outstanding operational checks. The user explicitly approved G1 on 2026-11-11; that approval does not mark Docker/provider-account checks passed. Actual model/hosting cost remains **$0.00**.
 
 ### G1 — Build the trustworthy EU AI Act source snapshot [P0]
 
@@ -267,19 +268,21 @@ flowchart TD
 
 **Tasks**
 
-- [ ] **G1.1** Download the **official** chosen EUR-Lex English edition using the most structured available source (HTML/XML preferred over PDF). Save retrieval metadata, raw content hash, source link, and license/attribution note in `data/source_manifest.json`.
-- [ ] **G1.2** Define a useful **bounded subset** of articles, paragraphs, definitions and annexes with enough cross-reference coverage to support 20 varied claims. Suggested starting inspection: definitions, high-risk classification, provider obligations, conformity assessment, and their referenced annexes. Confirm the actual identifiers in the chosen source before hard-coding them.
-- [ ] **G1.3** Parse exact section boundaries and hierarchy; create stable canonical labels such as `ART_6_P1` or `ANNEX_III_ITEM_...` **only where the official structure supports them**. Preserve raw section text, ordering, parent label and official location.
-- [ ] **G1.4** Extract explicit references to other included articles/annexes; store unresolved links separately rather than inventing target nodes. Manually check a sample and mark edge provenance/verification.
-- [ ] **G1.5** Make parsing deterministic and idempotent; add fixtures covering headings, nested paragraphs, unusual whitespace, punctuation and cross-reference syntax.
-- [ ] **G1.6** Document corpus coverage and omissions (selected versus excluded sections); never claim a verdict about a part of law not indexed.
+- [x] **G1.1** Download the **official** chosen EUR-Lex English edition using the most structured available source (HTML/XML preferred over PDF). Save retrieval metadata, raw content hash, source link, and license/attribution note in `data/source_manifest.json`.
+- [x] **G1.2** Define a useful **bounded subset** of articles, paragraphs, definitions and annexes with enough cross-reference coverage to support 20 varied claims. Suggested starting inspection: definitions, high-risk classification, provider obligations, conformity assessment, and their referenced annexes. Confirm the actual identifiers in the chosen source before hard-coding them.
+- [x] **G1.3** Parse exact section boundaries and hierarchy; create stable canonical labels such as `ART_6_P1` or `ANNEX_III_ITEM_...` **only where the official structure supports them**. Preserve raw section text, ordering, parent label and official location.
+- [x] **G1.4** Extract explicit references to other included articles/annexes; store unresolved links separately rather than inventing target nodes. Manually check a sample and mark edge provenance/verification.
+- [x] **G1.5** Make parsing deterministic and idempotent; add fixtures covering headings, nested paragraphs, unusual whitespace, punctuation and cross-reference syntax.
+- [x] **G1.6** Document corpus coverage and omissions (selected versus excluded sections); never claim a verdict about a part of law not indexed.
 
 **Exit checks**
 
-- [ ] Source manifest includes edition, URL, retrieval date, selected IDs, raw checksum and parser version.
-- [ ] Parsed section order/labels match at least **10 manually inspected source samples**, including articles and annexes.
-- [ ] At least **10 reference links** are manually checked where available; report the true count if the selected corpus contains fewer.
-- [ ] Re-ingestion of the same source produces identical IDs and text hashes; malformed and unresolved edges are logged.
+- [x] Source manifest includes edition, URL, retrieval date, selected IDs, raw checksum and parser version.
+- [x] Parsed section order/labels match at least **10 manually inspected source samples**, including articles and annexes.
+- [x] At least **10 reference links** are manually checked where available; report the true count if the selected corpus contains fewer.
+- [x] Re-ingestion of the same source produces identical IDs and text hashes; malformed and unresolved edges are logged.
+
+**G1 sign-off: DONE, 2026-11-11.** Evidence: `docs/g1-verification.md`, `docs/corpus.md`, `data/source_manifest.json` and `data/qa/source_review.json`. Original source: 1,262,391 bytes; 20 roots / 347 sections; 127 resolved reference occurrences, 12 inspected and verified; 54 unresolved diagnostics. Twelve source samples checked; repeat builds preserve bytes/IDs/hashes. All 49 tests and consolidated checks passed. Review is explicitly Codex source inspection, not an invented human legal review. G2 is not started; stop for user approval.
 
 ### G2 — Persist and index the corpus [P0]
 
@@ -544,6 +547,10 @@ Codex/team: append an entry at the end of each meaningful work session; preserve
 | 2026-11-08 | G0 sign-off | Foundation works locally. No corpus ingestion, DB service, live model invocation, remote CI run or evaluation result claimed. **$0.00** model/hosting spend. | Docker absent, so Compose config/startup/DB migration untested. Provider account access/limits/retention and durable usage ledger unverified. Source checksum/coverage await G1. Git identity absent; no commit fabricated. | Codex for team | **PARTIAL; stopped at G0 pending review. G1 not begun.** |
 
 | 2026-11-11 | G0 version-control checkpoint | User requested a local foundation commit and supplied repository-local author Sabeeh. Reviewed 57 candidate files, including proposal XML, for credential patterns and unwanted generated content; only documented demo placeholders/test values found. Environments, caches, build outputs and logs excluded. | Re-ran `scripts/verify.py`: **34 tests passed**, Ruff lint/format, OpenAPI drift, frontend lint/typecheck passed. | Codex for Sabeeh | Commit prepared with requested message; G0 remains PARTIAL; G1 not started |
+
+| 2026-11-11 | G1 source acquisition/versioning | User approved G1 with original English OJ edition. EUR-Lex returned empty/challenge responses; official CELLAR metadata identified the English XHTML; direct item and official download handler returned identical 1,262,391-byte publication. Raw SHA-256 `8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a` pinned with retrieval metadata, attribution and complete selected IDs. | Original title/inventory and byte checksum verified; rejected responses not used as corpus. | Codex for team | G1.1/G1.2 verified; G0.2 resolved |
+| 2026-11-11 | G1 parser/references/QA | Added stdlib-only deterministic parser, original-text/root offsets, source-defined hierarchy, stable IDs, exact source locators, candidate/reference diagnostics, 12 section samples and 12 inspected links. Selected 15 articles and five annexes yield 347 sections and 127 resolved occurrences; only 12 reviewed occurrences marked verified. Logged 54 unresolved occurrences and two ambiguous point labels. | Fifteen dedicated offline ingestion tests pass; all sections compared against source nodes/hashes/offsets. Repeated build and check preserve bytes/IDs/hashes and file mtimes. | Codex for team | G1.3–G1.6 and all four G1 exit checks verified |
+| 2026-11-11 | G1 failures and final checks | Preserved acquisition failures, initial duplicate point-label rejection, test syntax/lint failure, first ingestion run 3 failed/12 passed (duplicate source anchors, test assumption, sandbox rename), and UTF-8 generation mismatch rejected by audit. Fixed and reran; detailed evidence in `docs/g1-verification.md`. | Final `scripts/verify.py`: **49 tests passed**, Ruff, OpenAPI drift, pinned source/artifact checks, frontend lint/typecheck passed. No added package dependency, DB/embedding/LLM work or paid calls. | Codex for team | **G1 DONE; $0.00 project API/hosting cost; G2 not started. Await user approval.** |
 
 ### Goal sign-off template
 

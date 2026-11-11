@@ -18,6 +18,7 @@ checks = [
     ),
     (ROOT / "backend", [sys.executable, "-m", "pytest"]),
     (ROOT, [sys.executable, "scripts/export_contract.py", "--check"]),
+    (ROOT, [sys.executable, "scripts/ingest.py", "--check"]),
     (ROOT / "frontend", [npm, "run", "lint"]),
     (ROOT / "frontend", [npm, "run", "typecheck"]),
 ]
