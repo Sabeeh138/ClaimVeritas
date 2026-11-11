@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+:root { color-scheme: light; }
+body { margin: 0; background: #f4f7fa; color: #172a3a; font-family: Arial, Helvetica, sans-serif; }
+main { max-width: 880px; margin: 0 auto; padding: 48px 24px; }
+h1 { font-size: 2.4rem; margin: 8px 0 16px; }
+h2 { font-size: 1.1rem; font-weight: 700; }
+p { line-height: 1.65; }
+article { margin: 20px 0; padding: 24px; border: 1px solid #ccd6df; border-radius: 12px; background: white; }
+blockquote { margin: 12px 0; padding: 12px; border-left: 3px solid #21665d; background: #eef7f4; }
+.eyebrow { font-size: .85rem; font-weight: 700; letter-spacing: .08em; color: #31566a; }
+.notice { padding: 16px; border-radius: 8px; background: #fff0cb; }
+.badge { display: inline-block; font-size: .8rem; font-weight: 700; padding: 5px 8px; border-radius: 4px; background: #e9eff5; }
+.metadata { font-size: .9rem; color: #42586a; overflow-wrap: anywhere; }

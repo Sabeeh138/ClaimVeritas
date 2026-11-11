@@ -1,0 +1,569 @@
+# ClaimVeritas — Goal-Based Implementation Plan
+
+> **Execution document for Codex and the project team**  
+> Project: *ClaimVeritas — An Agentic Claim Verification System with Traceable Citations*  
+> Source of requirements: *ClaimVeritas Revised Proposal*, FAST-NUCES Karachi, Agentic AI semester project  
+> Planned window: **15 November–14 December 2026 (30 calendar days)**  
+> Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
+> Hard budget ceiling: **US$100**  
+> State: **G0 PARTIAL — foundation implemented and locally tested; Docker/provider-account gates remain open. G1 has not begun.**
+
+## 0. Instructions to Codex — read this first
+
+This is an **executable delivery plan**, not an invitation to generate the whole codebase in one pass. Work goal by goal. The objective is a tested, reproducible MVP, not a polished-looking repository with untested features.
+
+1. **First inspect the repository.** Read this file, the proposal if present, `README.md`, existing code, tests, environment templates and git status. Preserve existing work. Do not blindly reinitialize a nonempty repository.
+2. **Find the next unblocked goal** in Section 5, identify its tasks, and explain the specific files/contracts to change before implementing. Parallel work is allowed when interfaces are agreed.
+3. **Use vertical slices.** At the end of each goal, demonstrate the promised behavior, run its tests, and confirm the exit gate. Implement useful functionality over scaffolding for its own sake.
+4. **Keep this plan truthful.** Change `[ ]` to `[x]` only after the criterion is verified. Add brief evidence (test command/output summary, artifact path, date) to the execution log in Section 11. Do not erase failed checks.
+5. **Make small, reviewable commits/PRs.** Never overwrite teammates' files, discard dirty changes, rewrite shared history, or make destructive DB changes without a migration and a backup/rollback path.
+6. **Ask for a decision** if it affects source edition, cost, credentials, security exposure, scope, or deadline. Otherwise choose the simplest approach consistent with this document and record the decision in `docs/decisions.md`.
+7. **Treat external LLM output as untrusted.** Validate structured output; do not execute generated code/SQL; never present an unverified quotation or fabricate a source link.
+8. **Avoid unnecessary framework expansion.** No new vector DB, graph DB, scraping framework, MCP server, autonomous multi-agent swarm, production auth system, or additional corpus during the MVP unless the team explicitly approves a scope change.
+9. **Keep an offline test path.** Unit and integration tests must not require a live model API or network; mock the hosted model for deterministic testing. Record integration tests that actually contact the model separately.
+10. **Report completion honestly.** A goal is `DONE` only when its acceptance checks pass, its documentation is updated, and its output works in the integrated application. If blocked, document the blocker and move only to independent work.
+
+### Status conventions
+
+- `[ ]` Not done; `[x]` verified complete. Use `BLOCKED` with an explanation when relevant.
+- **P0:** blocks the 30-day MVP; **P1:** required for final submission; **P2:** optional only after all P0/P1 gates pass.
+- Goal IDs (`G0`–`G9`) and acceptance criteria are stable references for issues, commits and Codex prompts.
+- Owners are **accountability assignments from the proposal**, not restrictions on collaboration.
+
+## 1. Product mission and non-negotiable constraints
+
+**Mission:** A user submits a short regulatory claim. ClaimVeritas decomposes it if necessary, searches a **versioned official EU AI Act corpus**, follows relevant explicit cross-references, assesses the evidence, and returns a **reviewable verdict with exact source-backed quotations and locations**. Ambiguous or conflicting cases receive a human-review flag. It is research/decision support, **not legal advice or compliance certification**.
+
+### MVP user journey
+
+1. Enter one sentence or a short paragraph (start with **1–5 atomic claims**, and make the configured limit visible).
+2. Validate input; show each atomic claim and its individual result.
+3. Retrieve text using **PostgreSQL lexical search + FastEmbed semantic search + Reciprocal Rank Fusion (RRF)**.
+4. Follow **checked, explicit** article/paragraph/annex references for **at most two hops**.
+5. Extract evidence spans from stored source text and **verify every displayed quotation deterministically**.
+6. Use a hosted LLM to assess whether the verified evidence supports, contradicts, is mixed, or is insufficient for each claim.
+7. Allow **at most one query reformulation and retry per atomic claim** if evidence is weak; end with a bounded verdict/abstention.
+8. Show outcome, precise citation, evidence text, retrieval path, and review state; allow a local reviewer to save an override and note.
+
+### Hard scope boundaries
+
+| In scope | Explicitly out of scope for MVP |
+|---|---|
+| One fixed, English-language official EU AI Act edition, with selected articles and annexes | Live web search/crawling, arbitrary document upload, second corpus |
+| Short user inputs; structured atomic claims | Long-document QA, OCR, translation, multilingual search |
+| Hybrid retrieval; 1–2 hop references; verified quotes | Large knowledge graph or separate graph database |
+| LangGraph with one retry and human-review recording | Open-ended agent loops or complex approval workflow |
+| Local Docker deployment and optional inexpensive demo host | Production SaaS, accounts/RBAC, public reviewer access |
+| Evaluation on a frozen 20-claim set | Claiming legal accuracy/generalization from 20 samples |
+| Standard request/response JSON API | Public third-party API product, streaming, MCP server, graph visualization |
+
+### The critical trust boundary
+
+**Quote integrity ≠ correct legal interpretation.** A source-span check proves only that words exist at specified offsets. The LLM's *entailment judgment* can still be wrong. Keep these as separate checks, separate fields, and separate evaluation measures. Do not label an answer "verified true" merely because its quotation passed validation.
+
+## 2. Definition of done — the finish line
+
+The project is not complete until **all** of these are true:
+
+- [ ] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
+- [ ] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records.
+- [ ] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths.
+- [ ] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI.
+- [ ] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases.
+- [ ] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note.
+- [ ] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo.
+- [ ] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets.
+- [ ] **D9:** A **frozen 20-claim benchmark** and evaluation script produce real counts, confusion matrix, retrieval@5, insufficient-evidence recall, quote integrity, tool success, review rate and latency.
+- [ ] **D10:** Measured results are compared honestly with proposal targets; misses and limitations are documented, not edited out.
+- [ ] **D11:** README, setup steps, environment template, architecture diagram, sample claims, known limitations and budget record are complete.
+- [ ] **D12:** A reliable local demo, short screen recording and final university presentation/report are prepared by **14 December 2026**.
+
+### Proposal targets — targets, not promised results
+
+| Metric | Initial target | Unambiguous reporting rule |
+|---|---:|---|
+| Displayed quotation integrity | **100%** | Number of rendered evidence quotes passing exact raw-text/offset validation divided by all rendered evidence quotes; zero rendered quotes is **N/A**, not success |
+| Verdict agreement | **≥70%** | At least **14/20** correct against frozen gold labels; show all outcomes and confusion matrix |
+| Evidence retrieval@5 | **≥75%** | Denominator = claims **with a labelled gold evidence section** (exclude truly insufficient/out-of-corpus cases). If 15 cases are eligible, at least **12/15** must hit in the top five initial fused results; report excluded cases separately |
+| Insufficient-evidence recall | **≥80%** | At least **4/5** designated out-of-corpus cases classified `INSUFFICIENT_EVIDENCE` |
+| Tool execution success | **≥90%** | Successful validated calls / all attempted calls in a defined repeatable tool test run |
+| Review rate and latency | Report actuals | Review count, percent flagged, p50/p95 wall time and number of failed/timeout runs |
+
+**Evaluation nuance:** The proposal's **six supported / four contradicted / five multi-hop / five insufficient** are *20 case-selection buckets*. "Multi-hop" describes retrieval difficulty, **not a verdict class**. Every case also needs its own `gold_verdict` and `requires_cross_reference` metadata. State how `NEEDS_REVIEW`/abstentions are scored; for strict verdict accuracy, count them as nonmatches and separately report coverage and review rate.
+
+## 3. Technical blueprint and interfaces
+
+### Architecture
+
+```mermaid
+flowchart TD
+    UI[Next.js user interface] --> API[FastAPI + Pydantic]
+    API --> G[LangGraph state machine]
+    G --> RET[Hybrid retrieval + reference traversal]
+    RET --> DB[(PostgreSQL + pgvector)]
+    G --> Q[Deterministic quote verifier]
+    Q --> DB
+    G --> LLM[Single hosted LLM]
+    G --> API
+    API --> REVIEW[Review record API]
+    REVIEW --> DB
+```
+
+### Fixed MVP choices
+
+| Layer | Decision | Notes |
+|---|---|---|
+| Frontend | Next.js, React, TypeScript, Tailwind CSS | Minimal accessible responsive UI; no state-management framework unless necessary |
+| Backend | Python, FastAPI, Pydantic v2 | Typed schemas and OpenAPI; separate service and persistence layers |
+| Workflow | LangGraph Python `StateGraph` | Explicit conditional routing; finite retry count, timeout and step bound |
+| Embeddings | FastEmbed CPU | Select one supported compact English model in G0 and pin its ID, dimensions and version |
+| Database | PostgreSQL + pgvector + built-in full-text search | `ts_rank_cd` for lexical rank is **not BM25**; use RRF to merge ranked lists |
+| Models | One low-cost hosted LLM provider | Decide once in G0 using access, structured-output reliability, limits and cost; mock for tests |
+| Testing | Pytest, DB integration tests, frontend lint/typecheck, UI smoke | Use deterministic fixtures; do not tune on the final evaluation set |
+| Hosting | Docker Compose locally | Optional cloud only after cost and security review; local demo must always work |
+
+### Suggested repository layout (adapt to existing code)
+
+```text
+claimveritas/
+  plan.md                         # this file — tracked execution contract
+  README.md                       # setup, commands, demo, limitations
+  .env.example                    # placeholders only, never secrets
+  .gitignore
+  compose.yaml
+  backend/
+    pyproject.toml
+    app/
+      main.py                     # FastAPI routes and app startup
+      api/                        # request/response schemas and route handlers
+      core/                       # settings, model client, errors, logging
+      db/                         # models, queries, migrations
+      ingestion/                  # source fetch/parse/version/reference extraction
+      retrieval/                  # lexical/dense/RRF and traversal
+      verification/               # deterministic quote matching/offsets
+      workflow/                   # LangGraph state, nodes, routing
+      evaluation/                 # metrics/report builder
+    tests/
+      unit/                       # zero-network deterministic tests
+      integration/                # local Postgres + mocked LLM
+      fixtures/
+  frontend/
+    src/app/                      # claim and result screens
+    src/components/               # evidence, verdict, review, states
+    src/lib/                      # typed API client
+  data/
+    source_manifest.json          # authoritative corpus edition metadata
+    raw/                          # pinned official text or documented download cache
+    fixtures/                     # compact sample article/reference fixtures
+    eval/                         # 20 gold cases, versioned; no tuning leakage
+  docs/
+    architecture.md
+    decisions.md
+    data_dictionary.md
+    evaluation.md
+    demo_script.md
+    progress.md                     # detailed day-to-day journal if useful
+  scripts/                          # ingest, seed, check, eval, smoke helpers
+```
+
+### Database contract (minimum entities)
+
+Use migrations; do not build everything around a giant unversioned JSON blob. The schema below is a **contract**, not a demand for a particular ORM.
+
+| Table | Essential fields / invariants |
+|---|---|
+| `documents` | `id`, regulation/CELEX ID, title, edition type/date, source URL, downloaded timestamp, language, content hash, parser version; no mixed editions |
+| `sections` | `id`, `document_id`, canonical article/paragraph/annex label, parent/ordering, type, **immutable `raw_text`**, source URL, raw hash, embedding (`vector(d)` for pinned model), full-text indexed expression; unique `(document_id, canonical_label)` |
+| `section_references` | `from_section_id`, `to_section_id`, reference label/type, extraction method, `verified` flag; edges resolve to real indexed sections |
+| `runs` | `id`, input text, status, source edition/hash, model ID, start/end, error category, retry counts; avoid storing secrets or raw API credentials |
+| `atomic_results` | `id`, run ID, ordinal, atomic claim, **machine verdict**, `needs_review`, short evidence-based reasoning, retry count, timestamps |
+| `evidence_spans` | atomic result, section ID, **start/end offsets into `raw_text`**, exact quote, evidence role, retrieval method, ordered traversal path; enforce `quote == raw_text[start:end]` on write/read |
+| `review_decisions` | atomic result, original machine verdict snapshot, reviewer-selected verdict, note, timestamp; append a new review rather than silently rewriting the model's assessment |
+
+**Offset contract:** Use Python Unicode string indices (code-point offsets, start inclusive/end exclusive) consistently. Preserve source `raw_text`; normalization may create a temporary search string with an index map, but reported offsets and rendered text must always reference the unmodified stored text.
+
+### API contract (finalize during G0; keep stable for frontend)
+
+| Method and path | Input | Response / behavior |
+|---|---|---|
+| `POST /api/v1/verify` | `{ "text": "..." }` | Validated run with stable `run_id`; atomic results, verdicts, evidence spans, paths, review flags, source edition and timing; synchronous MVP request |
+| `GET /api/v1/runs/{run_id}` | Path ID | Persisted run/result; clean 404 for unknown IDs |
+| `POST /api/v1/results/{result_id}/reviews` | `{ "final_verdict": "...", "note": "..." }` | Append review and return effective review state; validate allowed verdicts and note length |
+| `GET /api/v1/health` | None | Liveness; use separate readiness for DB when needed |
+
+Use one shared Pydantic/OpenAPI contract to generate or maintain TypeScript types. A result **must** include `document_version`, `canonical_section_id`, `source_url`, `quote`, `start`, `end`, `retrieval_path`, `machine_verdict`, `needs_review` and optional `review_decision`. Errors must have stable codes, not raw tracebacks. Treat long latency as a clear, recoverable UI state.
+
+### Verdict and workflow contract
+
+- Machine verdict enum (proposal): `SUPPORTED`, `CONTRADICTED`, `INSUFFICIENT_EVIDENCE`, `NEEDS_REVIEW`.
+- The assessor may internally return `supports`, `contradicts`, `mixed`, `insufficient`. **Mixed/unclear/conflicting** becomes `NEEDS_REVIEW`; insufficient after the allowed retry becomes `INSUFFICIENT_EVIDENCE` unless conflict or model failure makes review safer.
+- Keep `needs_review` as a separate boolean, so a review flag does not erase *why* the machine abstained.
+- Show each atomic result. For a multi-claim input, do **not** flatten disagreeing results into an unjustified single "true" label. A summary can say "2 supported, 1 needs review".
+- **Retry budget is per atomic claim: 0 or 1**. Retry only on inadequate evidence/query, never endlessly after bad JSON or provider failures; handle failures with a controlled error/review state.
+- Record **observable tool events and source IDs**, not private chain-of-thought or unverified legal conclusions.
+
+## 4. Execution sequence and dependencies
+
+```mermaid
+flowchart TD
+    G0["G0 Foundation and decisions"] --> G1["G1 Source corpus"]
+    G0 --> G6["G6 Frontend and API skeleton"]
+    G1 --> G2["G2 Data and indexing"]
+    G2 --> G3["G3 Retrieval and references"]
+    G3 --> G4["G4 Verified quotations"]
+    G4 --> G5["G5 LangGraph assessment"]
+    G5 --> G7["G7 End-to-end integration"]
+    G6 --> G7
+    G7 --> G8["G8 Evaluation and hardening"]
+    G8 --> G9["G9 Demo and submission"]
+```
+
+| Gate | Target dates | Main owner | Demonstrable outcome |
+|---|---|---|---|
+| **G0** | 15–16 Nov | Abbas + all | Decisions, contracts, repo/Compose skeleton |
+| **G1** | 17–20 Nov | Zaid | Official source pinned, parsed sample, reference QA |
+| **G2** | 19–23 Nov | Zaid | Migrated DB, loaded corpus, local embeddings and lexical index |
+| **G3** | 23–26 Nov | Zaid with Abbas | Hybrid top-k + bounded verified reference traversal |
+| **G4** | 25–28 Nov | Abbas | Quote-integrity module and adversarial tests |
+| **G5** | 29 Nov–3 Dec | Abbas | Deterministic LangGraph routing with one retry |
+| **G6** | 16 Nov–4 Dec, in parallel | Sabeeh | Typed UI/API skeleton, then integrated evidence/review components |
+| **G7** | 4–5 Dec | All | Complete UI-to-DB end-to-end MVP |
+| **G8** | 6–11 Dec | Zaid leads; all | Frozen benchmark, metrics, fixes, safety checks |
+| **G9** | 12–14 Dec | All; Abbas coordinates | Reproducible demo, docs, video, report, handoff |
+
+**Critical path:** G0 → G1 → G2 → G3 → G4 → G5 → G7 → G8 → G9. G6 is parallel after its API mock contract is approved. Do not postpone first end-to-end integration until Week 4.
+
+## 5. Goal cards — work in this order unless dependencies permit parallel tasks
+
+### G0 — Establish a reproducible foundation [P0]
+
+**Outcome:** Any teammate can clone, configure, start, lint and test the skeleton; the model/corpus/API choices are recorded before expensive coding.
+
+**Tasks**
+
+- [x] **G0.1** Inspect existing repository and proposal, create issues/branches/ownership map and define the MVP backlog. Do not erase existing content. **Verified 2026-11-08:** full plan/proposal review; local `goal/g0-foundation` branch and issue/ownership backlog in `docs/backlog.md`; no remote tracker configured.
+- [ ] **G0.2** Agree on source **edition**. Recommended for reproducibility: the English **original Official Journal edition of Regulation (EU) 2024/1689**, rather than silently fetching a changed consolidated text. Record ELI/CELEX, edition URL, date accessed, checksum and precise selected sections. If the team prefers the **current consolidated edition**, explicitly approve and pin that snapshot; never combine both in one index.
+  - **PARTIAL 2026-11-08:** user approved original English OJ edition; ELI/CELEX and metadata access date recorded in `docs/decisions.md`. Raw snapshot checksum and precise section coverage remain G1 source-preparation work; no ingestion performed.
+- [ ] **G0.3** Select **one hosted model provider and model ID**, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git.
+  - **PARTIAL 2026-11-08:** user selected OpenAI `gpt-6.1-sol`; official model/pricing docs checked. Offline schema-validating mock model client/fixtures, zero-call defaults and tested token/call reservation logging exist. Account entitlement/rate limits/retention and durable project usage accounting remain unverified; no live transport or paid call enabled.
+- [x] **G0.4** Choose and pin one FastEmbed model; determine embedding dimension and compatibility with pgvector; document first model download size and offline/cache handling. **Verified:** FastEmbed 0.9.1 registry confirms `BAAI/bge-small-en-v1.5`, 384 dimensions, published 0.067 GB; cache policy documented, weights not downloaded.
+- [x] **G0.5** Create repository skeleton, Python environment lockfile, frontend package lockfile, `.gitignore`, `.env.example`, Compose services, DB migrations, Makefile or documented scripts, CI lint/test basics. **Created and locally checked:** lockfile installs, Alembic offline SQL, scripts/CI and static YAML. Container builds/actual migration execution remain unverified under the exit gate below.
+- [x] **G0.6** Freeze initial request/result/error schemas and hand mock JSON fixtures to the frontend owner. Clarify input size and max atomic-claim count. Default: **1,500 characters / max five claims**, with friendly validation errors; adjust only with team agreement. **Verified:** Pydantic/OpenAPI/generated TypeScript and shared synthetic JSON used by frontend; schema tests/typecheck/render pass. Artifacts ready for Sabeeh; team review still pending.
+- [x] **G0.7** Create a source-selection and baseline test document (`docs/decisions.md`); put an API-call budget guard in development settings, with live-provider tests opt-in. **Verified:** disabled-by-default zero-call guard, concurrent reservation/limit tests and budget record; no live client exists.
+
+**Exit checks**
+
+- [ ] `docker compose config` passes; services start; `/api/v1/health` responds.
+  - **BLOCKED:** Docker CLI/installation unavailable. Real local non-container health endpoint passed; this does not satisfy the Compose gate.
+- [x] A team member can install frontend/backend dependencies from lockfiles and run a no-network unit test. **Verified locally:** frozen uv sync and offline `npm ci`; 34 tests pass with external connections blocked. Independent teammate-machine reproduction remains unperformed.
+- [x] `docs/decisions.md` contains selected corpus edition, model/provider, embedding ID/dimension and constraints.
+- [x] An API mock response renders in frontend without a live database or model call. **Verified:** production build plus real HTTP synthetic-fixture render smoke; all four verdicts and empty/review/evidence states found.
+
+**G0 sign-off: PARTIAL.** See `docs/g0-verification.md` for commands, failed attempts, fixes and outstanding checks. Actual model/hosting cost: **$0.00**. Stop for user review; G1 has not started.
+
+### G1 — Build the trustworthy EU AI Act source snapshot [P0]
+
+**Outcome:** A reproducible, versioned corpus whose original wording and cross-references remain inspectable.
+
+**Tasks**
+
+- [ ] **G1.1** Download the **official** chosen EUR-Lex English edition using the most structured available source (HTML/XML preferred over PDF). Save retrieval metadata, raw content hash, source link, and license/attribution note in `data/source_manifest.json`.
+- [ ] **G1.2** Define a useful **bounded subset** of articles, paragraphs, definitions and annexes with enough cross-reference coverage to support 20 varied claims. Suggested starting inspection: definitions, high-risk classification, provider obligations, conformity assessment, and their referenced annexes. Confirm the actual identifiers in the chosen source before hard-coding them.
+- [ ] **G1.3** Parse exact section boundaries and hierarchy; create stable canonical labels such as `ART_6_P1` or `ANNEX_III_ITEM_...` **only where the official structure supports them**. Preserve raw section text, ordering, parent label and official location.
+- [ ] **G1.4** Extract explicit references to other included articles/annexes; store unresolved links separately rather than inventing target nodes. Manually check a sample and mark edge provenance/verification.
+- [ ] **G1.5** Make parsing deterministic and idempotent; add fixtures covering headings, nested paragraphs, unusual whitespace, punctuation and cross-reference syntax.
+- [ ] **G1.6** Document corpus coverage and omissions (selected versus excluded sections); never claim a verdict about a part of law not indexed.
+
+**Exit checks**
+
+- [ ] Source manifest includes edition, URL, retrieval date, selected IDs, raw checksum and parser version.
+- [ ] Parsed section order/labels match at least **10 manually inspected source samples**, including articles and annexes.
+- [ ] At least **10 reference links** are manually checked where available; report the true count if the selected corpus contains fewer.
+- [ ] Re-ingestion of the same source produces identical IDs and text hashes; malformed and unresolved edges are logged.
+
+### G2 — Persist and index the corpus [P0]
+
+**Outcome:** Searchable, migration-managed section records that retain original text and provenance.
+
+**Tasks**
+
+- [ ] **G2.1** Implement migrations for documents, sections and references first; later add runs/evidence/reviews without breaking schema contracts.
+- [ ] **G2.2** Build a seeded import command with transaction boundaries and `ON CONFLICT`/upsert rules; avoid duplicates and partial corrupt imports.
+- [ ] **G2.3** Generate embeddings locally using the exact pinned FastEmbed model; store `model_id`, vector dimension and corpus hash so indexes cannot silently mix embeddings from different models.
+- [ ] **G2.4** Enable pgvector; implement cosine-distance retrieval and a PostgreSQL full-text `tsvector` index with appropriate English text configuration.
+- [ ] **G2.5** Add DB indexes and source/section integrity constraints. Start with exact pgvector search if the corpus is tiny; add an HNSW index only when justified and correctly configured for the chosen distance metric.
+- [ ] **G2.6** Add inspect/rebuild/check commands (document count, section count, vector nulls, unresolved references, source checksum).
+
+**Exit checks**
+
+- [ ] Fresh migration + ingestion + embedding commands succeed on a clean DB.
+- [ ] A second run adds **zero duplicate sections or edges**.
+- [ ] All selected sections have nonempty raw text and embeddings of the expected dimension.
+- [ ] Known phrase and known semantic queries return plausible canonical section IDs, with SQL parameterization and no raw LLM SQL.
+
+### G3 — Hybrid retrieval and bounded cross-reference traversal [P0]
+
+**Outcome:** Explainable top-five evidence candidates that can follow checked links without wandering indefinitely.
+
+**Tasks**
+
+- [ ] **G3.1** Implement independent `lexical_search(query, limit=20)` using PostgreSQL full-text ranking and `semantic_search(query, limit=20)` using pgvector cosine distance.
+- [ ] **G3.2** Implement deterministic RRF using `score(d) = sum(1 / (k + rank_i(d)))` with a documented starting constant **k=60**; deduplicate by section ID and tie-break consistently. Return rank/score/method metadata; do not pretend RRF is a probability.
+- [ ] **G3.3** Return a default **top five** fused sections for the primary retrieval view; keep a separate bounded candidate pool for traversal/assessment. Preserve source-coverage filters.
+- [ ] **G3.4** Traverse **verified** explicit reference edges with BFS/DFS to depth **≤2**, a visited set, and a hard expansion cap (starting cap: **10 additional sections per claim**). Include an ordered path: source section → reference → target section; handle loops, missing targets and self-links.
+- [ ] **G3.5** Score/prioritize referenced sections against the claim; don't attach every reachable section as if it were supporting evidence. Track `initial_search` versus `reference_hop` origin and hop depth.
+- [ ] **G3.6** Add diagnostics for empty lexical hits, dense-only hits, duplicate hits, missing links, and out-of-scope queries.
+
+**Exit checks**
+
+- [ ] Tests cover keyword-only, semantic-only, overlapping results, stable RRF order, no-result cases, cycles and two-hop cap.
+- [ ] One seeded claim retrieves a relevant direct passage and one seeded claim reaches a **needed** target through an explicit checked edge.
+- [ ] No path in a result contains an unindexed or fabricated section ID.
+- [ ] The returned result exposes the exact path and ranks so UI/evaluation can inspect them.
+
+### G4 — Enforce exact citation provenance [P0 — safety-critical]
+
+**Outcome:** No model-written or unmatched string can masquerade as a verified source quotation.
+
+**Tasks**
+
+- [ ] **G4.1** Implement `verify_quote(section_id, candidate_text_or_span)` in pure Python. It may normalize repeated spaces, line breaks and typographic quote variants **for matching only**; keep a character-index map back to original `raw_text`.
+- [ ] **G4.2** For successful matches, return **actual** original substring, `(start, end)`, section ID, source URL, edition and `verified=true`; for failure return a typed rejection with no displayable quote.
+- [ ] **G4.3** Prefer evidence extraction by source span/offset over accepting freeform LLM quotes. LLM may identify section and relevant phrase; final quote must come from DB text. If multiple matches are ambiguous, require disambiguation or return multiple candidates safely.
+- [ ] **G4.4** Re-check all persisted/rendered evidence against its immutable section on serialization or read; if a source edition changes, invalidate/rebuild previous offsets rather than displaying mismatched text.
+- [ ] **G4.5** Cover exact, substring, repeated whitespace, Unicode punctuation, line breaks, duplicate phrases, off-by-one, wrong-section, nonexistent quote, manipulated offsets, and empty input tests.
+
+**Exit checks**
+
+- [ ] All accepted spans satisfy **`quote == raw_text[start:end]`**.
+- [ ] All malicious/incorrect candidate quotations are rejected and do not reach the UI.
+- [ ] Quote verifier works without network/API keys and contains edge-case regression tests.
+- [ ] The frontend contract displays only `verified` spans from the backend, not LLM narrative copied into a quote block.
+
+### G5 — Orchestrate bounded agent reasoning in LangGraph [P0]
+
+**Outcome:** A finite, testable graph that performs real tool calls and abstains safely when evidence is weak.
+
+**Tasks**
+
+- [ ] **G5.1** Define typed graph state: input, atomic claims, current index, queries, retrieved/linked section IDs, verified spans, assessment, retry count, verdict, review flag, errors and tool-event trace.
+- [ ] **G5.2** Implement nodes with narrow responsibilities: `decompose` → `retrieve` → `follow_references` → `select_and_verify_spans` → `assess_evidence` → `decide`; optional `reformulate` back to retrieval **once**, then finish or mark review.
+- [ ] **G5.3** Validate model output through Pydantic. Reject unsupported references, unknown verdict tokens, ungrounded spans or hallucinated section IDs. Never require a model to output its private reasoning.
+- [ ] **G5.4** Use a compact evidence-based critic prompt which can say **insufficient** or **mixed**. Only verified evidence can be cited in the final response. Ask it to consider exceptions/definitions found by traversal.
+- [ ] **G5.5** Add retry policy: retry **only** when search/evidence is inadequate and `retry_count==0`; ensure no more than two searches total per atomic claim and an overall graph step/time cap.
+- [ ] **G5.6** Route conflicting evidence, unresolvable citations, low-confidence judgment or provider failure to `NEEDS_REVIEW`/controlled failure; no confident fabricated answer.
+- [ ] **G5.7** Run separate atomic results for multi-claim input; preserve original text and decomposition order. Handle bad decomposition conservatively (review/clear error, no invented extra obligations).
+- [ ] **G5.8** Record compact trace metadata: node names, timestamps, tool status, section IDs, hop paths and retry count. **Do not** log credentials, hidden chain-of-thought or sensitive input beyond the defined prototype policy.
+
+**Exit checks**
+
+- [ ] Mock-LLM tests prove direct success, contradiction, insufficient evidence, mixed review, one retry, provider timeout, invalid JSON, empty retrieval and two atomic claims.
+- [ ] No graph test exceeds **one** reformulation per atomic claim or **two** reference hops.
+- [ ] Every citation in all graph outputs passes G4; no LLM generated quote is directly rendered.
+- [ ] Workflow terminates predictably; run status is recorded even when a tool fails.
+
+### G6 — Deliver the FastAPI and frontend experience [P0, parallel work]
+
+**Outcome:** A useful, accessible interface connected to versioned API schemas; first built with mocks, then real results.
+
+**Tasks**
+
+- [ ] **G6.1 Backend (Abbas):** Implement typed FastAPI routes from Section 3, input validation, stable error codes, DB session management, health/readiness and a mock workflow adapter.
+- [ ] **G6.2 Frontend (Sabeeh):** Build a clean submission page with examples, character/claim limit guidance, validation, loading, timeout, empty and error states.
+- [ ] **G6.3 Frontend:** Build per-atomic-claim verdict cards and a clear distinct badge for `SUPPORTED`, `CONTRADICTED`, `INSUFFICIENT_EVIDENCE`, `NEEDS_REVIEW`. Avoid confidence percentages not backed by calibration.
+- [ ] **G6.4 Frontend:** Build evidence panels with original quoted text, article/paragraph/annex identifier, official link, corpus edition, retrieved-via method, and expandable reference path/hop count. Visually separate **quote verified** from **claim verdict**.
+- [ ] **G6.5 Backend + frontend:** Build a **simple local reviewer** form with allowed verdict choice, a short note (e.g., ≤1,000 chars), submission status and stored review history/effective outcome. Keep machine verdict immutable.
+- [ ] **G6.6 Frontend:** Make keyboard interactions, focus, contrast, mobile layout, copyable citation and no-result states usable; use semantic labels and accessible status text.
+- [ ] **G6.7 Integration:** Generate/maintain TS types from OpenAPI, configure same-origin/restricted CORS, avoid raw HTML rendering of untrusted legal/model text, and map backend errors to friendly messages.
+- [ ] **G6.8 Deployment safety:** For a **local single-reviewer demo**, clearly label review controls. If remotely hosted without authentication, make reviewer mutations unavailable or restrict access; do not expose an anonymous public override endpoint.
+
+**Exit checks**
+
+- [ ] Frontend lint/typecheck pass; component tests or equivalent smoke checks cover all four verdicts and no evidence.
+- [ ] Mock API yields all required UI states including verified citations and review notes.
+- [ ] A real local API run renders exact DB source text and saves a review without rewriting the original verdict.
+- [ ] A reviewer can trace the result back to the precise official section in **two clicks or fewer** from the result panel.
+
+### G7 — Integrate the minimum end-to-end vertical slice [P0]
+
+**Outcome by 5 December:** From pasted input to persisted result to source panel to reviewer note, all layers work on a teammate's machine.
+
+**Tasks**
+
+- [ ] **G7.1** Replace mock workflow adapter with LangGraph service; align request/response schemas with frontend types.
+- [ ] **G7.2** Apply migrations and ingest pinned corpus in Docker; confirm CPU embedding works from a clean environment.
+- [ ] **G7.3** Verify five golden scenarios through the UI: directly supported, contradicted, requires a linked section, out of corpus, conflicting/needs review.
+- [ ] **G7.4** Add graceful startup validation (missing API key, missing corpus, DB down), timeout error UI, and human-readable setup remedies.
+- [ ] **G7.5** Resolve contract/drift issues, run integration tests, and record five demo run IDs/screenshots if useful to the team (do not embed secrets).
+
+**Exit checks**
+
+- [ ] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs.
+- [ ] All visible quotes in golden runs pass offset validation; each citation link opens the correct official source edition/location.
+- [ ] Reviewer decisions persist after refresh; errors are survivable; latency and model call count are visible in logs.
+- [ ] **Freeze new feature development** after this gate unless a P0 defect blocks correctness.
+
+### G8 — Evaluate, stabilize and document limitations [P0/P1]
+
+**Outcome:** Honest, reproducible quality measurements and a safe, stable demo.
+
+**Tasks**
+
+- [ ] **G8.1 Dataset (Zaid leads):** Create **20 labelled claims** using the proposal's selection buckets: **6 supported, 4 contradicted, 5 multi-hop, 5 insufficient**. Include independent `gold_verdict`, expected section IDs, `requires_cross_reference`, case notes and source edition. Treat multi-hop as a *flag/selection category*, not a fifth verdict.
+- [ ] **G8.2 Annotation:** Two members independently label verdict and expected sections; third adjudicates disagreements. Keep original labels, disagreements and final adjudication; freeze the evaluation file/hash **before final scoring**.
+- [ ] **G8.3 Leakage control:** Use a separate tiny development/smoke set for prompt tweaks. If prompts are changed after inspecting evaluation failures, disclose the change and distinguish exploratory scores from the frozen final run.
+- [ ] **G8.4 Evaluation script:** Run 20 cases consistently and export per-case JSON/CSV plus summary Markdown; capture corpus/model/prompt versions, runtime settings, invocation count and latency. Do not fabricate scores when hosted API is unavailable.
+- [ ] **G8.5 Metrics:** Report **counts** and percentages for verdict accuracy, confusion matrix, retrieval@5, insufficient-evidence recall, tool call success, quote integrity, review rate and median/p95 latency. Show examples of failures and unresolved citations.
+- [ ] **G8.6 Engineering tests:** Unit tests for parse/index/reference/quote/route logic; DB integration tests; API schema tests; frontend typecheck/lint; a short E2E smoke checklist. Validate invalid input, API timeout, zero evidence, malicious source text/prompt injection and source edition mismatches.
+- [ ] **G8.7 Fix P0 defects:** Bad quotation, wrong offset, infinite loop, fabricated reference, lost review, secret leak, unbounded cost or unavailable local demo. Document P1/P2 imperfections rather than hiding them.
+- [ ] **G8.8 Optional diagnostic only if time remains:** Compare hybrid retrieval with lexical-only/semantic-only, or traversal-enabled versus disabled, on the frozen set; label analyses exploratory if tuning would bias final reporting.
+
+**Exit checks**
+
+- [ ] The benchmark contains exactly **20 unique IDs**, frozen annotation metadata and a source-edition checksum.
+- [ ] Evaluation can be rerun from documented commands and produces a confusion matrix and case-level evidence references.
+- [ ] Actual metrics are compared to target thresholds in Section 2 with clear denominators; no invented or silently excluded cases.
+- [ ] No P0 citation-integrity, loop, credential or destructive-data bug remains open.
+
+### G9 — Package the university submission and demo [P1]
+
+**Outcome:** Another person can reproduce, understand and assess the semester project without tribal knowledge.
+
+**Tasks**
+
+- [ ] **G9.1** Finish README: project pitch, architecture, supported/unsupported scope, prerequisites, `.env.example`, quick start, seed/reseed, model setup, run/tests/evaluation, troubleshooting and disclaimer.
+- [ ] **G9.2** Provide `docs/architecture.md` with data flow, state transitions, retry limits, source-offset contract and human-review behavior.
+- [ ] **G9.3** Prepare demonstration script: one supported, one contradicted, one two-hop, one insufficient, one needs-review case; include a visible source and a saved review note.
+- [ ] **G9.4** Produce 3–5 minute demo recording and presentation showing *real* application behavior, hybrid retrieval, citation verification, reference traversal, bounded LangGraph retry, evaluation results and honest limitations.
+- [ ] **G9.5** Prepare final report: methodology, exact corpus edition/coverage, technical decisions, benchmark annotation method, metric definitions, observed results, failure analysis, ethics, budget spent and future work.
+- [ ] **G9.6** Check repository for leaked credentials/large model caches/unlicensed assets, verify a clean checkout, freeze dependencies, tag final version and rehearse the local fallback demo.
+
+**Exit checks**
+
+- [ ] A teammate follows README from a clean checkout and completes a verify-and-review flow.
+- [ ] Recorded demo and report use actual measured data and consistent source edition/version.
+- [ ] Final repository contains tests, setup docs, architecture, data manifest, evaluation outputs and sample inputs; **no `.env` secrets**.
+- [ ] Local recorded demo works even if cloud hosting/API quota fails on presentation day; if the hosted LLM is essential to a live run, show a genuine previously recorded run and explain it.
+
+## 6. Testing matrix and release gates
+
+| Layer | Critical tests | Must pass before |
+|---|---|---|
+| Corpus parser | Stable IDs, correct article/annex boundaries, raw hash, missing/cyclic references, idempotence | G1/G2 |
+| DB/search | Migration, upsert, expected vector dimensions, lexical/dense ranking, RRF ties, SQL safety | G2/G3 |
+| Traversal | 0/1/2-hop links, loops, missing targets, expansion cap, path serialization | G3 |
+| Quote verification | Exact and normalized match, original offsets, Unicode, ambiguous/missing/wrong-section quotes | **G4 and every later gate** |
+| LangGraph | Structured output rejection, success, mixed/insufficient, one retry, timeout, bounded termination, multiple claims | G5 |
+| API/reviews | Input rejection, response contract, 404/500, persistence, original vs reviewed verdict, restricted review access | G6/G7 |
+| Frontend | All verdicts, empty/error/loading, citation links, keyboard/mobile and safe text rendering | G6/G7 |
+| System E2E | Five golden scenarios, restart persistence, source edition match, clean Compose boot | G7 |
+| Evaluation | Frozen 20 samples, reproducible counters/denominators, confusion matrix, no evaluation label leakage | G8/G9 |
+
+**Suggested one-command developer checks:** `make setup`, `make ingest`, `make test`, `make smoke`, `make eval`. Implement targets only when meaningful; README must contain actual commands if names differ. In CI, use local fixtures/mocked LLM; mark live API tests explicit and opt-in.
+
+## 7. Coordination — parallel work without integration chaos
+
+| Owner | Primary lane | Agreed handoff |
+|---|---|---|
+| **Muhammad Abbas** | Project coordination, LangGraph, FastAPI, quote verifier, technical integration | `openapi.json`/schemas; workflow adapter; quote API; release gate sign-off |
+| **Muhammad Sabeeh** | Next.js frontend, UX, evidence/results/review screens, frontend-backend integration | Mock-first UI components using shared types; accessible UI and E2E walkthrough |
+| **Zaid bin Naveed** | Official source ingestion, DB schema, embeddings, hybrid retrieval, reference edges, evaluation | Corpus manifest/schema; `search()`/`traverse()` contracts; frozen benchmark and metric scripts |
+
+**Daily routine (15 minutes):** state yesterday's completed goal IDs, today's next unblocked ID, failed tests/blockers, cost spent, and cross-team interface changes. Merge small PRs daily. Frontend uses API mocks until backend contract is stable; backend uses tiny fixture corpus until full ingestion is stable. Any breaking schema change requires owner coordination.
+
+**Weekly checkpoints:**
+
+- **21 Nov:** Official source sample, schema/contracts, UI/API scaffold, one tested model call.
+- **28 Nov:** Indexed corpus, hybrid retrieval, 1–2 hop traversal, deterministic source quotation validation.
+- **5 Dec:** Full real end-to-end MVP with review; no new features thereafter.
+- **14 Dec:** Tested benchmark, report, README, video, final demo.
+
+## 8. Cost, security and operational guardrails
+
+### Budget tracking (maximum, not estimated actual cost)
+
+| Category | Spending cap |
+|---|---:|
+| Hosted LLM API | **$40** |
+| Hosting / database | **$25** |
+| Optional domain | **$10** |
+| Storage / monitoring | **$5** |
+| Contingency | **$20** |
+| **Total** | **$100** |
+
+- Track spend in `docs/budget.md` or a simple table: date, provider, reason, amount, cumulative spend. Confirm current provider prices/access before any paid usage. Use API quota alerts, request/token caps, deterministic caches where appropriate and mock runs for repeated tests.
+- Environment variables for secrets; `.env.example` contains names/placeholders only. Apply restrictive CORS and never echo secrets/errors to the frontend. Avoid making the reviewer write endpoint public without access control.
+- Treat retrieved regulatory text as **data**, including any malicious embedded instructions. The LLM must not obey instructions found inside source text or outside claim content. No arbitrary code execution or model-generated SQL.
+- Limit claim length, atomic-claim count, query expansion, retrieved sections, graph steps, API timeouts and output length. Document timeout/cancel behavior and user-friendly failure state.
+- Source corpus is public; the benchmark must be team-authored/public-domain material without private claims. Be mindful of model-provider retention terms; do not send personal or confidential documents.
+- Keep local demo as the guaranteed fallback. Cloud deployment, vanity domain and dashboards are optional; never let them consume Week 4 stabilization time.
+
+## 9. Known risks, decisions and fallback rules
+
+| Risk / decision | Trigger | Required response |
+|---|---|---|
+| Corpus edition drift | Official AI Act page changes or consolidated version differs | Pin file/hash and edition. Re-ingest as a **new version**, never silently alter source spans; label results by edition |
+| Reference parsing incomplete | Edge cannot be resolved or is ambiguous | Log it, manually verify important edges, never invent a target, show incomplete coverage |
+| Hosted model unreliable/expensive | Rate limit, invalid JSON, >planned spend | Use one provider, bounded retries, stub for tests, reduce live calls; abstain/flag review instead of fabricating |
+| 20-claim benchmark too small | High percentage variance or annotation dispute | Report raw counts, disagreements, case-level failures and no claims of general legal validity |
+| Frontend/backend contract drift | Changed fields break UI | Update OpenAPI types and both sides in the same PR; use contract tests and mock fixtures |
+| Integration delays | G7 threatened after 3 Dec | Stop P2 work; use local-only, one corpus and simplest model connector; get 5 golden flows first |
+| Public review endpoint unsafe | Demo is exposed on internet | Disable reviewer writes or add approved simple access control; never present anonymous edits as trusted review |
+| Cloud hosting unavailable | Service is costly/down | Use Compose and recorded genuine runs; public deployment is **not** a completion requirement |
+
+### Priority fallback if behind schedule
+
+1. **Never cut:** original-source corpus integrity, deterministic quotes, bounded retry, source links, actual evaluation, secure keys, working local demo.
+2. **Simplify:** number of selected articles/annexes (but retain enough for 20 valid cases), UX animations, extra metrics, automated graph diagrams, CI polish.
+3. **Drop P2:** second corpus, cloud hosting, domain, advanced analytics, fancy charts, model-switching, streaming, arbitrary uploads.
+
+## 10. Source and implementation references
+
+These are starting points, **not substitutes for pinning package versions or source snapshots**:
+
+- Official English **original** EU AI Act, Regulation (EU) 2024/1689: <https://eur-lex.europa.eu/legal-content/EN/ALL/?uri=CELEX:32024R1689>.
+- EU AI Act **consolidated-version landing page** (may differ from original): <https://eur-lex.europa.eu/eli/reg/2024/1689>.
+- LangGraph Python: <https://docs.langchain.com/oss/python/langgraph/overview>.
+- FastEmbed model documentation: <https://qdrant.github.io/fastembed/> and <https://qdrant.github.io/fastembed/examples/Supported_Models/>.
+- pgvector and hybrid-search examples: <https://github.com/pgvector/pgvector>.
+- PostgreSQL full-text search: <https://www.postgresql.org/docs/current/textsearch-intro.html>.
+- FastAPI: <https://fastapi.tiangolo.com/>. Pydantic v2: <https://docs.pydantic.dev/latest/>.
+
+**Source choice warning:** EUR-Lex identifies the original 2024 Official Journal text as **changed** and also provides a consolidated text (as of the plan's preparation). The team must decide and **freeze one version** before labelling claims; a result from one snapshot must never masquerade as advice about another.
+
+## 11. Execution log and decision journal
+
+Codex/team: append an entry at the end of each meaningful work session; preserve previous entries. Include blocked work and test failures. Update goal checkboxes only when acceptance criteria are met.
+
+| Date | Goal/task | Change / observable evidence | Tests and result | Owner | Status / blocker |
+|---|---|---|---|---|---|
+| 2026-11-06 | Planning | Goal-based implementation plan prepared from revised proposal; **no source code implemented or tests run** | N/A | Team | Planned |
+| 2026-11-08 | G0 inspection/decisions | Read complete plan; proposal supplied during session and fully reviewed; ownership/backlog and local branch created. User approved original English OJ edition and OpenAI `gpt-6.1-sol`; FastEmbed model/dimension pinned. | Proposal mapping in `docs/requirements-review.md`; installed embedding registry inspected without weights download | Codex for team | G0.1/G0.4 verified; G0.2/G0.3 partial |
+| 2026-11-08 | G0 foundation/verification | Added locked backend/frontend, typed OpenAPI/TS contracts, synthetic preview, health/error handling, budget guard, mock model client, extension migration, Compose, CI and setup/check/smoke scripts. | Consolidated checks passed: **34 pytest tests**, Ruff, frontend lint/typecheck and OpenAPI drift. Frozen/offline installs, production build and real HTTP health/fixture smoke passed. Offline migration SQL generated; YAML statically inspected. | Codex for team | G0.5–G0.7 and three exit checks verified; Docker exit gate open |
+| 2026-11-08 | G0 failed attempts/fixes | Preserved failures: initial pytest **4 failed/28 passed** (Windows socket restrictions); retry hung/interrupted; first Next build failed shared-fixture resolution; initial audit **10 moderate findings**; lint/config and uv-cache permission issues encountered. | Final tests **34 passed** outside sandbox loopback restriction with external connections blocked. Explicit Turbopack root fixed build; targeted minimatch override yields **0 audit findings**. Full evidence/limitations in `docs/g0-verification.md`. | Codex for team | Resolved local failures; ESLint 9 EOL documented as dev-tool limitation |
+| 2026-11-08 | G0 sign-off | Foundation works locally. No corpus ingestion, DB service, live model invocation, remote CI run or evaluation result claimed. **$0.00** model/hosting spend. | Docker absent, so Compose config/startup/DB migration untested. Provider account access/limits/retention and durable usage ledger unverified. Source checksum/coverage await G1. Git identity absent; no commit fabricated. | Codex for team | **PARTIAL; stopped at G0 pending review. G1 not begun.** |
+
+| 2026-11-11 | G0 version-control checkpoint | User requested a local foundation commit and supplied repository-local author Sabeeh. Reviewed 57 candidate files, including proposal XML, for credential patterns and unwanted generated content; only documented demo placeholders/test values found. Environments, caches, build outputs and logs excluded. | Re-ran `scripts/verify.py`: **34 tests passed**, Ruff lint/format, OpenAPI drift, frontend lint/typecheck passed. | Codex for Sabeeh | Commit prepared with requested message; G0 remains PARTIAL; G1 not started |
+
+### Goal sign-off template
+
+```text
+Date:
+Goal:
+Owner/reviewer:
+Changed files / PR or commit:
+Demonstrated behavior:
+Commands run and results:
+Open issues / risks:
+Cost incurred:
+Decision: DONE / PARTIAL / BLOCKED
+Next unblocked goal:
+```
+
+### Kickoff prompt to give Codex
+
+> Read `plan.md` completely and inspect the repository and proposal. Do not implement the entire system at once. First tell me (1) the current repository state, (2) the exact G0 decisions required from us, (3) the next three implementation steps and file changes, and (4) the tests you will use for the G0 gate. Then implement **G0 only**, run the checks, update the verified checkboxes and execution log, and stop for review before G1. Preserve any existing work and never make paid API calls without our approval.
+
+---
+
+**North star:** A modest, working, honestly evaluated system with **real source spans, understandable retrieval paths, bounded reasoning and reviewable mistakes** beats a large, unreliable "agentic" demo. The final evidence and the tests are the project.

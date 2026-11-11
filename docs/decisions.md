@@ -1,0 +1,121 @@
+# G0 decisions and baseline checks
+
+Recorded 2026-11-08 (Asia/Karachi). Work began before the planned 15 November kickoff;
+the 14 December deadline and original roadmap have not been changed.
+
+## Requirements and missing material
+
+The initial directory contained only `plan.md` (48,748 bytes); no code, README,
+proposal, Git metadata or existing environment was present. No ancestor AGENTS.md
+was found. The user subsequently supplied `docs/ClaimVeritas Revised Proposal.docx`;
+its full body and tables were read from the DOCX XML and reconciled with the roadmap.
+The proposal agrees on stack, ownership, bounded workflow, trust boundary, 20-case
+evaluation and $100 maximum. `plan.md` is the primary implementation contract:
+its stricter single-corpus boundary and explicit metric denominators govern the MVP.
+See `docs/requirements-review.md` for the requirements mapping.
+
+## D001 — corpus edition: approved by user on 2026-11-08
+
+Selected: original English Official Journal edition of Regulation (EU) 2024/1689,
+CELEX `32024R1689`, original OJ publication 12 July 2024.
+Candidate ELI: https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng
+Metadata inspected online on 2026-11-08; this is **not** a downloaded corpus snapshot.
+The original and consolidated versions must never be mixed. The edition is approved;
+no source bytes are stored, and no source checksum or final section list is claimed.
+G1 must record actual downloaded bytes, SHA-256, retrieval time, parser version,
+attribution and precise selected IDs after approval. Initial areas for inspection are
+definitions, high-risk classification, provider obligations, conformity assessment
+and referenced annexes; they are not yet an approved section list.
+
+## D002 — hosted provider/model: selected by user on 2026-11-08
+
+Selected provider: **OpenAI**; exact model ID: **gpt-6.1-sol**.
+Official model documentation checked on 2026-11-08 confirms structured outputs and
+Responses API support: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+Published Standard short-context rates per million tokens: **$2 input / $10 output**
+($0.10 cached input; $2.50 cache writes). Pricing can change; recheck before spending.
+For planning only, 4,096 tokens all charged at the $10 output rate would cost $0.04096
+per call, excluding optional features/tier premiums. No calls are currently enabled.
+Use Standard tier and bounded context; no paid web/file/computer tools are in scope.
+The model page documents tier-dependent limits, with free tier unsupported; actual
+project entitlement, RPM/TPM, billing and retention settings are **unverified**.
+No key was requested in chat, and no paid calls are authorized. No provider SDK or
+live transport exists in G0. G0.3 remains partial until account checks and durable
+usage logging are verified; they do not block offline foundation work.
+Live calls are disabled by default, with zero calls/tokens permitted. The development
+guard reserves an upper bound on input + output tokens and counts attempts, even
+failed calls; concurrent reservations cannot exceed the process allowance.
+This is a process-local guard, not a persistent project-wide dollar meter. Before
+any live usage, implement a durable usage ledger, reserve bounded tokens before
+dispatch, record actual usage without payloads/secrets, set provider quota alerts,
+and obtain separate spending approval. Live tests must be explicit opt-in.
+
+## D003 — CPU embeddings: selected
+
+FastEmbed **0.9.1**; model **BAAI/bge-small-en-v1.5**; dimension **384**; English;
+512-token model context; cosine comparison in pgvector `vector(384)`.
+The FastEmbed registry lists MIT licensing and approximately **0.067 GB** model size:
+https://qdrant.github.io/fastembed/examples/Supported_Models/
+This is a published size, not a measured download; tokenizer/config files and
+runtime package dependencies require additional space. No weights are downloaded
+or instantiated during G0 or ordinary tests.
+
+G2 must set an explicit ignored `.cache/fastembed` directory (named Docker volume
+when added), populate it during an explicit first online preparation, record the
+model artifact revision/hash, and verify local-cache-only startup afterward. Missing
+cache in offline mode must produce a setup error, never a silent network fallback.
+Long provisions will need bounded search chunks mapped to immutable original text;
+the 512-token embedding limit must not silently truncate an entire article. Model
+changes require new embeddings and index metadata, never mixed vectors.
+
+## D004 — runtime, packaging and persistence: selected
+
+Python 3.11 (local 3.11.9), Node.js 24 (local 24.22.0), npm, uv 0.13.7.
+Use `backend/uv.lock` and `frontend/package-lock.json`; frozen installs in CI/Docker.
+PostgreSQL 17 / pgvector 0.8.2 with SQLAlchemy + psycopg 3 and Alembic.
+G0 migration enables `vector` only. Domain tables and ingestion belong to G2.
+Next.js 16.4.5 / React 19.3.1 / TypeScript 5.9.3 / Tailwind 4.3.5 are locked.
+ESLint 9.39.5 matches Next's plugins but is EOL; track replacement when those
+plugins support a maintained major. A scoped minimatch 10 to 11.0.1 override
+removes the reported development-tool advisory, preserving other major versions.
+Final lint/typecheck/build and npm audit pass with this dependency resolution.
+The pgvector 0.8.2-pg17 multi-platform manifest was checked against Docker Hub on
+2026-11-08 and pinned to digest
+`sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966`.
+Actual image build/Compose boot remain pending. Do not call offline SQL generation an
+executed DB migration. Downgrade deliberately retains the extension to avoid
+deleting an extension that later data depends on.
+
+## D005 — v1 contract baseline: implemented, awaiting team review
+
+Pydantic schemas export `contracts/openapi.json`; openapi-typescript generates
+`frontend/src/lib/api.generated.ts`. Check both artifacts for drift in CI.
+Input: 1–1,500 Python Unicode code points, non-whitespace, strict string, max five
+atomic claims (decomposition count enforced in G5). Preserve submitted text.
+Review note: up to 1,000 characters; all four proposal verdicts are allowed.
+API error envelope: `{"error":{"code":"...","message":"..."}}`.
+Results include immutable machine verdict, separate review flag, optional review,
+edition/hash/model identity, timing, exact quote offsets, source URL and checked path.
+The span schema checks shape/length/path/edition consistency; only G4 can verify
+against real immutable source text. Do not treat schema validation as quote integrity.
+G0 `/verify`, run lookup and reviews return explicit 501 errors; these are contracts,
+not working verification/persistence features. Liveness does not imply DB readiness.
+The synthetic fixture covers all four verdicts and one review; its hash is computed
+from invented fixture text, and its example.invalid source is intentionally not legal evidence.
+
+## D006 — network, secrets and local exposure: selected within roadmap scope
+
+Compose publishes only loopback ports. No public host, credentials or accounts added.
+`.env` is ignored, settings redact credentials, validation errors omit submitted text,
+unhandled errors omit exception details. There is no active reviewer write service.
+Do not publish local default DB credentials or expose future reviews publicly.
+No arbitrary generated code/SQL and no hidden chain-of-thought logging.
+Dependencies need internet once; installed unit tests use mocked/synthetic data.
+
+## Baseline verification
+
+Use `scripts/verify.py` for backend lint/format/tests, OpenAPI drift, frontend lint
+and TypeScript. Use production build + `scripts/frontend-smoke.mjs` to check real
+HTTP-rendered fixture content with DB/model absent. Generate Alembic offline SQL,
+then separately test actual migration/extension in Docker when available.
+`docs/g0-verification.md` records actual outcomes, failures and unverified gates.
