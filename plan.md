@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G1 readiness PASS; G0 Docker operational checks PASS (2026-11-16). G0 provider-account checks remain open; G2 not started and awaits approval.**
+> State: **G2 DONE (2026-11-16): migrated PostgreSQL, 347 frozen sections and local CPU embeddings verified. G0 provider-account checks remain open. G3 not started; await approval.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -292,19 +292,21 @@ flowchart TD
 
 **Tasks**
 
-- [ ] **G2.1** Implement migrations for documents, sections and references first; later add runs/evidence/reviews without breaking schema contracts.
-- [ ] **G2.2** Build a seeded import command with transaction boundaries and `ON CONFLICT`/upsert rules; avoid duplicates and partial corrupt imports.
-- [ ] **G2.3** Generate embeddings locally using the exact pinned FastEmbed model; store `model_id`, vector dimension and corpus hash so indexes cannot silently mix embeddings from different models.
-- [ ] **G2.4** Enable pgvector; implement cosine-distance retrieval and a PostgreSQL full-text `tsvector` index with appropriate English text configuration.
-- [ ] **G2.5** Add DB indexes and source/section integrity constraints. Start with exact pgvector search if the corpus is tiny; add an HNSW index only when justified and correctly configured for the chosen distance metric.
-- [ ] **G2.6** Add inspect/rebuild/check commands (document count, section count, vector nulls, unresolved references, source checksum).
+- [x] **G2.1** Implement migrations for documents, sections and references first; later add runs/evidence/reviews without breaking schema contracts. **Verified:** Alembic `0002_corpus_storage`; seven corpus/profile/vector tables and filtered verified-reference view, source/target FKs, immutable rows and original provenance. No later-goal tables.
+- [x] **G2.2** Build a seeded import command with transaction boundaries and `ON CONFLICT`/upsert rules; avoid duplicates and partial corrupt imports. **Verified:** `corpus_db.py ingest`, per-document advisory lock, one transaction, compare-on-conflict, rollback on mismatch; complete rerun inserts zero rows without loading the encoder.
+- [x] **G2.3** Generate embeddings locally using the exact pinned FastEmbed model; store `model_id`, vector dimension and corpus hash so indexes cannot silently mix embeddings from different models. **Verified:** FastEmbed 0.9.1 / BAAI model, immutable quantized ONNX revision and seven file checksums; CPU-only, 384 dimensions, 347 section vectors / 375 complete source-span chunk vectors, profile/source FKs; local ignored cache only.
+- [x] **G2.4** Enable pgvector; implement cosine-distance retrieval and a PostgreSQL full-text `tsvector` index with appropriate English text configuration. **Verified:** exact parameterized cosine and independent English phrase probes; generated tsvector + GIN. These are storage sanity commands only; G3 hybrid retrieval is not implemented.
+- [x] **G2.5** Add DB indexes and source/section integrity constraints. Start with exact pgvector search if the corpus is tiny; add an HNSW index only when justified and correctly configured for the chosen distance metric. **Verified:** stable IDs, SHA-256, original root/mention/chunk spans, same-document hierarchy, status constraints and required B-tree/GIN indexes; no ANN index.
+- [x] **G2.6** Add inspect/rebuild/check commands (document count, section count, vector nulls, unresolved references, source checksum). **Verified:** `inspect`, `check`, `diagnose`, explicit `prepare-model`, compare-only `ingest --recompute` and non-destructive GIN `reindex`; complete source/vector validation and restart fingerprint comparison.
 
 **Exit checks**
 
-- [ ] Fresh migration + ingestion + embedding commands succeed on a clean DB.
-- [ ] A second run adds **zero duplicate sections or edges**.
-- [ ] All selected sections have nonempty raw text and embeddings of the expected dimension.
-- [ ] Known phrase and known semantic queries return plausible canonical section IDs, with SQL parameterization and no raw LLM SQL.
+- [x] Fresh migration + ingestion + embedding commands succeed on a clean DB. **Verified:** fresh isolated-schema migration tests plus real CPU ingestion from empty G2 development tables; no volume deletion. Migration head `0002_corpus_storage`, PostgreSQL 17.10 / pgvector 0.8.2.
+- [x] A second run adds **zero duplicate sections or edges**. **Verified:** zero inserts in all seven tables; one document / 347 sections / 124 resolved occurrences / 57 diagnostics retained, encoder skipped.
+- [x] All selected sections have nonempty raw text and embeddings of the expected dimension. **Verified:** 347 source rows / 347 section vectors / 375 chunk vectors, 384 dimensions, zero nulls, contiguous full-text coverage, matching original hashes and model profile.
+- [x] Known phrase and known semantic queries return plausible canonical section IDs, with SQL parameterization and no raw LLM SQL. **Verified:** quality-management phrase returns Article 17 / Annex VII; technical-documentation cosine query returns Article 11 / Annex IV. Independent storage probes only; no evaluation score claimed.
+
+**G2 sign-off: DONE, 2026-11-16.** User approved G2 from `d6f2dfb`; implementation is on `goal/g2-storage-ingestion`. All **85 backend tests pass** with DB/model opt-ins (67 default regression/unit + 17 DB + one real offline model); consolidated Ruff/OpenAPI/frozen-source/frontend lint/type checks and Docker HTTP/render smoke pass. DB restart retained all seven table fingerprints, source provenance and vectors. Source snapshot unchanged; 12 inspected references remain verified, 112 unreviewed and 57 diagnostic occurrences remain excluded from trust. Schema/encoder decisions, actual failures, commands and limitations: `docs/g2-verification.md`. Local checkpoint only; no paid/OpenAI calls or hosting, **$0.00** project spend. **G3 is not started; stop for user approval.**
 
 ### G3 — Hybrid retrieval and bounded cross-reference traversal [P0]
 
@@ -554,6 +556,15 @@ Codex/team: append an entry at the end of each meaningful work session; preserve
 | 2026-11-16 | G0 Docker operational gate | Docker/Compose config, frozen dependency image builds, actual stack startup and G0 Alembic upgrade verified. PostgreSQL 17.10, pgvector 0.8.2, revision `0001_vector_extension`; only `alembic_version` table and no vector indexes. Host/backend DB access and real HTTP/render smoke passed; DB restart retained `claimveritas_postgres_data`. | Engine/CLI 29.9.3; Compose v5.7.0. `scripts/docker_smoke.py` is a repeatable read-only check. No volume deletion, destructive cleanup, corpus import or model downloads. | Codex for team | Docker gate PASS; G0 provider-account checks still partial |
 | 2026-11-16 | G1 readiness correction | Reread plan/proposal/source docs; reviewed all original 54 unresolved contexts and 12 inspected links. Corrected six external-instrument misclassifications (three diagnostics and three unreviewed candidates), added review-boundary rejection and pinned reference extractor `explicit_text_v1.0.1`. Source/347 section IDs and hashes unchanged. | Current counts: 124 resolved, 12 verified, 112 unreviewed, 57 diagnostics (46 outside / 11 external). Live official download HTTP 200 matched original raw SHA-256. | Codex for team | G1 readiness PASS; representative sample is Codex source inspection, not independent human legal approval |
 | 2026-11-16 | Regression / synchronization | Initial baseline 49 tests passed; final 54 tests include five negative reference-readiness cases. Snapshot check, Ruff, frontend lint/typecheck, OpenAPI consistency and repeated Docker DB/API/UI smoke passed. Original G1 commit `f4eca44` was already on origin; normal push confirmed up-to-date. | No paid API/hosting spend or OpenAI calls. New readiness checkpoint uses `[skip ci]` to avoid remote runner charges; all verification executed locally. Follow-up commit hash reported after Git push verification. | Codex for team | Ready to begin local G2 only on user approval; G2 NOT STARTED |
+
+G2 execution entries (continuing the log above):
+
+| Date | Goal/task | Change / observable evidence | Tests and result | Owner | Status / blocker |
+|---|---|---|---|---|---|
+| 2026-11-16 | G2 approval / schema | User approved G2 from verified `d6f2dfb`; created `goal/g2-storage-ingestion` without rewriting history. Preserved the development volume and made a local pre-schema pg_dump backup. Added Alembic `0002_corpus_storage`, seven immutable corpus/model/vector tables and a verified-reference view. | Fresh isolated-schema migrations, empty round-trip and populated-downgrade refusal verified; real public head is `0002_corpus_storage`. | Codex for team | G2.1 / G2.5 verified |
+| 2026-11-16 | G2 CPU model / ingestion | Downloaded seven public pinned ONNX/tokenizer files (67,411,943 bytes) to ignored cache; checksum/runtime/version guarded CPU inference. Preserved all 347 G1 rows with 375 lossless token chunks and normalized 384-dimensional section means. Atomic import stores 1 document / 347 sections / 124 resolved / 57 diagnostics / 1 profile / 347 section vectors / 375 chunk vectors. | Real import 550.610 s; complete rerun 2.188 s, zero inserts across seven tables, encoder skipped. All source/provenance/status/coverage/profile/vector checks passed. Frozen G1 files have no diff. | Codex for team | G2.2 / G2.3 verified; no OpenAI or paid calls |
+| 2026-11-16 | G2 corrected failures | Offline lock metadata miss resolved using public package metadata without version upgrades; Windows Alembic path-with-spaces fixed; slow localhost connect traced and switched to bounded IPv4 loopback; identifier regex corrected to permit SHA-256 column names. | First DB integration run exposed regex bug; initial already-running real import failed at the same guard and left all seven tables empty. Corrected integration/import runs pass; details retained in `docs/g2-verification.md`. | Codex for team | No fabricated initial success; verified fixes and rollback |
+| 2026-11-16 | G2 operational / sign-off | Rebuilt Compose images with read-only source/cache mounts; checked PostgreSQL/pgvector, migration, API/frontend and real container CPU inference. Exact phrase/cosine probes return Article 17 / Annex VII and Article 11 / Annex IV. GIN reindex preserves all records. Restart retained all seven ordered-row SHA-256 fingerprints and counts. | **85 tests passed** with DB/model opt-ins; default **67 passed / 18 explicit opt-ins skipped**; Ruff lint/format, OpenAPI, frozen snapshot, ESLint/TypeScript and Docker HTTP/render smoke pass. 89 candidate/tracked files checked for credential signatures, zero findings; ignored environment/weights/backup/build files excluded. | Codex for team | **G2 DONE; local commit only; $0.00 project spend. Stop before G3 pending approval.** |
 
 ### Goal sign-off template
 

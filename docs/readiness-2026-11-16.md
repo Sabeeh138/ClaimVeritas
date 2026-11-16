@@ -1,5 +1,10 @@
 # ClaimVeritas readiness review 16 November 2026
 
+This report records the pre-G2 checkpoint `d6f2dfb`. The user subsequently approved
+G2; its implementation and verified outcomes are documented in
+[G2 verification](g2-verification.md). Historical statements below describe the
+state before that approval, not the current G2 database.
+
 **Recommendation: ready to begin local G2 implementation after user approval.**
 G0 Docker operations and G1 source readiness pass. G0 remains PARTIAL overall because
 provider-account access/rate limits/retention and durable usage accounting remain

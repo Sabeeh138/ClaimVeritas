@@ -8,11 +8,13 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G1 reviewed; G0 Docker operational checks passed on 2026-11-16.**
-Provider-account checks remain open; G2 has not started.
+**Current stage: G2 corpus storage and local CPU embeddings.**
+See [G2 verification](docs/g2-verification.md) for acceptance evidence and limitations.
+G0 Docker operations passed; provider-account checks remain open.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
-and versioned filesystem source parsing are implemented. DB ingestion/indexing,
-retrieval, LangGraph assessment and persistent review remain future goals.
+and versioned filesystem source parsing are implemented alongside PostgreSQL corpus
+ingestion/indexing. Hybrid retrieval, LangGraph assessment and persistent review
+remain future goals.
 The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
@@ -74,18 +76,51 @@ docker compose down
 ```
 
 Compose binds ports to loopback, persists DB data, waits for DB health, applies
-the Alembic extension migration, then starts the API and frontend. Default DB
+the Alembic migrations, then starts the API and frontend. Default DB
 credentials are local-demo placeholders; change them only before first volume
 initialization and keep `DATABASE_URL` consistent. URL-encode special characters
 in a connection URL. `down` preserves data; do not remove volumes casually.
-The health route checks process liveness only; DB/corpus readiness comes later.
+The health route checks process liveness only; use `corpus_db.py check` for corpus readiness.
 
 Docker/Compose builds and startup, PostgreSQL 17.10, pgvector 0.8.2, actual Alembic
 revision `0001_vector_extension`, HTTP/render smoke and database restart persistence
-have passed on this machine. `scripts/docker_smoke.py` is read-only and expects the
-G0-only schema (just `alembic_version`). It does not start services or migrate them.
+passed at the G0 checkpoint. G2 adds `0002_corpus_storage` and seven corpus tables.
+`scripts/docker_smoke.py` is read-only and accepts the known G0 or G2 schema; at G2
+it also checks the complete imported corpus. It does not start services or migrate them.
 See the [readiness report](docs/readiness-2026-11-16.md). Remaining provider-account
 checks do not require or authorize a live model call during local DB preparation.
+
+## G2 corpus import (local CPU only)
+
+Use `127.0.0.1` in the host `.env` database URL to match Compose's IPv4 binding.
+Initial model preparation downloads 67,411,943 bytes from the immutable public model
+revision pinned in `data/embedding_model.json`. The cache is ignored by Git, excluded
+from Docker images, and mounted read-only into the backend. No OpenAI key is needed.
+
+```powershell
+# Start/migrate the stack as above, then from the repository root:
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py prepare-model
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py ingest
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py ingest  # verified no-op
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py check
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py inspect
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py diagnose
+# Container uses the same frozen snapshot and host model cache:
+docker compose exec backend python scripts/corpus_db.py check
+# Optional: rebuild only the existing English GIN index, preserving all source rows:
+.\backend\.venv\Scripts\python.exe scripts/corpus_db.py reindex
+# Opt-in checks; disposable DB schemas and existing local CPU cache:
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest tests/integration --run-db --run-model
+```
+
+`check` compares original source/provenance, reference classifications, chunk coverage,
+model profile and 384-dimensional vectors. A rerun never updates immutable rows;
+`ingest --recompute` regenerates vectors only to compare them. Missing/corrupt model
+files fail with instructions to prepare the cache explicitly. See the
+[schema, configuration and recovery notes](docs/g2-verification.md).
+The two `diagnose` queries are independent storage sanity probes, not a hybrid
+retrieval API or benchmark. G3 requires separate approval.
 
 ## Contracts and checks
 
@@ -133,12 +168,12 @@ result. Real quotations will be source-checked in G4 and on every serialization/
 - Frozen dependency mismatch: regenerate the relevant lockfile deliberately, review
   changes, and rerun checks; do not bypass the lockfile in CI or Docker.
 - `501`: expected for future-goal endpoints; the G0 preview does not submit claims.
-- Missing model cache: no cache is needed for foundation tests. G2 will document
-  explicit initial preparation and offline-cache validation.
-- The source subset is parsed on disk but has not been loaded into a database.
+- Missing model cache: no cache is needed for normal offline foundation/unit tests.
+  Real inference requires explicit `prepare-model`; cached inference makes no downloads.
+- Database corpus readiness is separate from process liveness and the synthetic UI.
   No final benchmark, legal accuracy or application quote-integrity performance
   claims can be made from source parsing checks.
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. G1 stops for user approval before G2.
+for the $100 cap and actual costs. G2 stops for user approval before G3.

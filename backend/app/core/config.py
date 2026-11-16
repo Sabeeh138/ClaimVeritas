@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file="../.env", extra="ignore", frozen=True)
 
     database_url: SecretStr = SecretStr(
-        "postgresql+psycopg://claimveritas:local-demo-only@localhost:5432/claimveritas"
+        "postgresql+psycopg://claimveritas:local-demo-only@127.0.0.1:5432/claimveritas"
     )
     live_llm_enabled: bool = False
     llm_provider: str = "openai"

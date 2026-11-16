@@ -1,4 +1,4 @@
-"""Read-only G0 Docker checks against already-running Compose services.
+"""Read-only G0/G2 Docker checks against already-running Compose services.
 
 Does not start/stop services, migrate, create application tables, or touch volumes.
 Run from any directory using the installed backend Python after Compose startup.
@@ -56,19 +56,32 @@ def main() -> None:
             sql,
         )
     )
-    if database["migration_versions"] != ["0001_vector_extension"]:
+    stage = database["migration_versions"]
+    if stage not in (["0001_vector_extension"], ["0002_corpus_storage"]):
         raise RuntimeError("Unexpected Alembic migration version.")
     if not database["vector_version"]:
         raise RuntimeError("pgvector extension is unavailable.")
-    if database["public_tables"] != ["alembic_version"] or database["vector_indexes"]:
-        raise RuntimeError("Database is beyond the expected G0-only schema.")
+    expected = ["alembic_version"]
+    if stage == ["0002_corpus_storage"]:
+        expected += [
+            "documents",
+            "embedding_chunks",
+            "embedding_profiles",
+            "reference_diagnostics",
+            "section_embeddings",
+            "section_references",
+            "sections",
+        ]
+    if database["public_tables"] != sorted(expected) or database["vector_indexes"]:
+        raise RuntimeError("Unexpected application tables or approximate vector indexes.")
     print(json.dumps(database, indent=2))
     backend_probe = """
 import json
 from sqlalchemy import create_engine, text
 from app.core.config import Settings
 s = Settings()
-engine = create_engine(s.database_url.get_secret_value())
+engine = create_engine(s.database_url.get_secret_value(), connect_args={'connect_timeout':5},
+                       hide_parameters=True)
 with engine.connect() as connection:
     assert connection.execute(text('SELECT 1')).scalar_one() == 1
 engine.dispose()
@@ -76,6 +89,8 @@ assert not s.live_llm_enabled and s.llm_max_calls == 0 and s.llm_max_total_token
 print(json.dumps({'backend_database_connection': True, 'live_calls_disabled': True}))
 """
     print(compose("exec", "-T", "backend", "python", "-c", backend_probe))
+    if stage == ["0002_corpus_storage"]:
+        print(compose("exec", "-T", "backend", "python", "scripts/corpus_db.py", "check"))
     with urllib.request.urlopen("http://127.0.0.1:8000/api/v1/health", timeout=10) as response:
         health = json.load(response)
     if health != {"status": "ok", "stage": "G0"}:
@@ -91,7 +106,7 @@ print(json.dumps({'backend_database_connection': True, 'live_calls_disabled': Tr
         check=True,
         timeout=20,
     )
-    print("G0 Docker smoke passed; no corpus tables, vector indexes or model calls.")
+    print("Docker operational smoke passed; no inference or hosted API calls.")
 
 
 if __name__ == "__main__":

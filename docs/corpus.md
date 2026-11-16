@@ -1,5 +1,9 @@
 # G1 source snapshot and coverage
 
+G2 persistence retains this frozen inventory unchanged. See
+[G2 verification and schema](g2-verification.md) for the database mapping and local
+CPU model pin. Database ingestion is separate from rebuilding these source artifacts.
+
 Edition: **original English Official Journal**, Regulation (EU) 2024/1689,
 CELEX **32024R1689**, OJ L 2024/1689, **12 July 2024**. This is not the current
 consolidated law and must not be presented as such. Publication text:

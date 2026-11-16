@@ -151,6 +151,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
+    { name = "tokenizers" },
     { name = "uvicorn" },
 ]
 
@@ -175,6 +176,7 @@ requires-dist = [
     { name = "pytest-socket", marker = "extra == 'dev'", specifier = "==0.8.1" },
     { name = "ruff", marker = "extra == 'dev'", specifier = "==0.17.4" },
     { name = "sqlalchemy", specifier = "==2.1.8" },
+    { name = "tokenizers", specifier = "==0.23.3" },
     { name = "uvicorn", specifier = "==0.54.0" },
 ]
 provides-extras = ["dev"]

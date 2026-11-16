@@ -153,3 +153,32 @@ their outgoing citations on descendant sections. Do not represent containment as
 new legal reference. Human team legal review, the frozen evaluation set, remaining
 G0 provider-account checks and actual traversal are not claimed complete. Local G2
 implementation is ready to begin only after the user's next approval.
+
+## D009 — G2 storage and CPU embedding implementation, 2026-11-16
+
+The user approved G2 from `d6f2dfb`, including local CPU weights for the previously
+selected BAAI model. Work is isolated on `goal/g2-storage-ingestion`; no merge/push or
+G3 work is authorized in this phase. No API/hosting cost is incurred.
+
+Use SQLAlchemy Core with parameterized SQL and a new Alembic revision for the small
+corpus; no extra ORM abstraction, vector service or graph engine is needed. Store
+original JSON provenance as well as constrained relational fields. Make all corpus
+rows immutable, import in one transaction under a per-document advisory lock, and
+compare every conflicting row instead of updating frozen text or inspection status.
+Keep unresolved diagnostics in a separate table with no destination and expose only
+the 12 reviewed occurrences through a filtered verified-reference view.
+
+Pin the FastEmbed registry's quantized ONNX artifact to an immutable repository
+revision plus seven file checksums. Cached inference must fail closed offline.
+The existing transitive `tokenizers==0.23.3` is now direct because token offsets are
+part of the ingestion contract. Preserve every long source section using contiguous
+480-token-bounded spans; store both chunk vectors and normalized token-weighted
+section means, all 384 dimensions. This avoids silent truncation and retains G1
+canonical rows/hierarchy without inventing new legal section identifiers.
+
+Use English full-text GIN and exact pgvector cosine scans for independent G2 storage
+probes. Do not implement hybrid ranking, ANN indexes or traversal prematurely.
+Read-only Docker mounts supply frozen source/model cache; model weights and database
+backups are excluded from Git/build context. Local host connections use IPv4 loopback
+and bounded timeouts. Schema details, commands, actual verification and limitations
+are recorded in [G2 verification](g2-verification.md).
