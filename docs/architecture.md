@@ -1,7 +1,8 @@
 # ClaimVeritas architecture
 
-Status: G0/G1 foundation plus G2 corpus storage. The authoritative delivery contract is
-[plan.md](../plan.md); [G2 verification](g2-verification.md) records actual checks.
+Status: G0–G2 foundation/storage plus G3 hybrid retrieval and reference traversal.
+The authoritative contract is [plan.md](../plan.md);
+[G3 verification](g3-verification.md) records the current acceptance checks.
 
 ```mermaid
 flowchart TD
@@ -18,12 +19,13 @@ flowchart TD
 
 The diagram describes the target workflow. Implemented components are the health endpoint,
 typed contracts, synthetic preview, offline budget guard, frozen source parser and G2
-PostgreSQL/CPU embedding ingestion. Retrieval, graph execution and assessment remain future work.
+PostgreSQL/CPU embedding ingestion, hybrid search and audited reference traversal.
+Quotation verification, LangGraph execution and assessment remain future work.
 
 The critical path is G0 → G1 corpus → G2 persistence/indexing → G3 retrieval/traversal
 → G4 quote integrity → G5 orchestration → G7 integration → G8 evaluation → G9 submission.
 G6 frontend/API work can start after G0 contract approval, independently of G1–G5.
-G2 stops for approval before G3.
+G3 stops for approval before G4.
 
 The future workflow decomposes at most five claims, retrieves ranked candidates,
 follows checked references at most two hops (ten extra sections per claim), selects
@@ -51,8 +53,22 @@ maps provenance, imports atomically, and compares every immutable row on reuse.
 
 Alembic `0002_corpus_storage` owns seven tables and the filtered
 `verified_section_references` view. Diagnostics have no target FK; unreviewed
-candidates never enter that view. No graph adjacency or traversal code exists yet.
+candidates never enter that view. G3 reads this view against the frozen audit allowlist.
 One source section remains one stable row, including long roots and their children.
 Separate chunk vectors preserve all input text; normalized token-weighted means
 provide a 384-dimensional vector per section. There is an English GIN index and
-exact cosine SQL for storage sanity probes; no approximate index or hybrid service.
+exact cosine SQL for storage sanity probes; no approximate index is needed.
+
+## G3 retrieval boundary
+
+`app.retrieval.repository` validates the G2 snapshot and runs parameterized lexical
+and chunk-cosine SQL. `ranking` recognizes explicit identifiers and performs RRF
+(k=60). `service` exposes independent rankings, a <=40 candidate pool, default top
+five and separately ranked reference additions. `traversal` follows the 12 frozen
+inspected occurrences only, <=2 legal hops and <=10 additional sections, with
+explicit downward containment steps and visited sets. `scripts/retrieve.py` runs
+these interfaces in a read-only repeatable-read transaction with bounded SQL time.
+
+No stored rows or embeddings change. No quotation/verdict is asserted by retrieval.
+G4/G5 and API/UI integration remain separate gates. Full contracts, ranking choices,
+sample paths and known recall limitations are in [G3 verification](g3-verification.md).

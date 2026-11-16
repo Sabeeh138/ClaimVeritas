@@ -3,6 +3,8 @@
 G2 persistence retains this frozen inventory unchanged. See
 [G2 verification and schema](g2-verification.md) for the database mapping and local
 CPU model pin. Database ingestion is separate from rebuilding these source artifacts.
+G3 retrieval and the exact audited traversal boundary are documented in
+[G3 verification](g3-verification.md); they do not change source coverage or trust flags.
 
 Edition: **original English Official Journal**, Regulation (EU) 2024/1689,
 CELEX **32024R1689**, OJ L 2024/1689, **12 July 2024**. This is not the current
@@ -141,10 +143,10 @@ paragraph/exception edge or legal interpretation; independent team review remain
 needed before treating these as human-approved legal evidence.
 
 Referenced targets can be whole articles/annexes while their outgoing references
-are attached to descendant paragraphs/items. Future G2 must preserve parent/root
-metadata, and G3 must account explicitly for containment when following references.
-Containment is not an invented legal-reference edge. The current artifacts alone
-do not implement executable two-hop traversal. This matters for paths such as
+are attached to descendant paragraphs/items. G2 preserves parent/root metadata;
+G3 accounts explicitly for downward containment when following references.
+Containment is not an invented legal-reference edge. The filesystem artifacts alone
+do not implement executable traversal; the G3 service does. This matters for paths such as
 Article 43(2) → Annex VI → Article 17, and Article 11(1) → Annex IV → Article 9.
 These are structurally suitable candidates for later multi-hop evaluation, not
 measured retrieval results or pre-labelled benchmark cases.

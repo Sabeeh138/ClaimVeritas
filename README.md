@@ -8,13 +8,14 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G2 corpus storage and local CPU embeddings.**
-See [G2 verification](docs/g2-verification.md) for acceptance evidence and limitations.
+**Current stage: G3 hybrid retrieval and audited reference traversal.**
+See [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
+for acceptance evidence and limitations.
 G0 Docker operations passed; provider-account checks remain open.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
 and versioned filesystem source parsing are implemented alongside PostgreSQL corpus
-ingestion/indexing. Hybrid retrieval, LangGraph assessment and persistent review
-remain future goals.
+ingestion/indexing and read-only hybrid retrieval/reference traversal. Quotation
+verification, LangGraph assessment and persistent review remain future goals.
 The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
@@ -119,8 +120,32 @@ model profile and 384-dimensional vectors. A rerun never updates immutable rows;
 `ingest --recompute` regenerates vectors only to compare them. Missing/corrupt model
 files fail with instructions to prepare the cache explicitly. See the
 [schema, configuration and recovery notes](docs/g2-verification.md).
-The two `diagnose` queries are independent storage sanity probes, not a hybrid
-retrieval API or benchmark. G3 requires separate approval.
+The two `diagnose` queries remain independent storage sanity probes. For G3 hybrid
+retrieval and inspected-reference paths, use the commands below.
+
+## G3 search and reference paths
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/retrieve.py 'quality management system'
+.\backend\.venv\Scripts\python.exe scripts/retrieve.py 'Article 6(2)' --mode lexical --no-follow
+.\backend\.venv\Scripts\python.exe scripts/retrieve.py 'technical documentation prepared before placing a system on the market'
+.\backend\.venv\Scripts\python.exe scripts/retrieve.py 'quality management system internal control conformity assessment' --seed ART_43_P2
+# After rebuilding the backend image:
+docker compose exec backend python scripts/retrieve.py 'technical documentation'
+```
+
+Search returns independent lexical/dense lists, at most 40 distinct candidates,
+the top five RRF results, and up to ten linked sections within two reference hops.
+Dense search ranks stored chunks and retains original section/chunk provenance.
+Only the 12 audited occurrences are traversable. Containment steps into descendants
+are explicitly distinguished from legal references. The default cosine floor 0.35
+is a development heuristic. Raw scores/RRF are not probabilities or legal judgments.
+
+Use `--mode semantic` for dense-only search, `--no-follow` to disable expansion, and
+`--limit` (1–20) to adjust displayed search results. Lexical-only without expansion
+needs no encoder. Full source text is returned for inspection; it is not a verified
+quotation. APIs/UI remain on the original contract until later goals. See
+[algorithms, bounds, diagnostics and sample paths](docs/g3-verification.md).
 
 ## Contracts and checks
 
@@ -176,4 +201,4 @@ result. Real quotations will be source-checked in G4 and on every serialization/
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. G2 stops for user approval before G3.
+for the $100 cap and actual costs. G3 stops for user approval before G4.

@@ -182,3 +182,22 @@ Read-only Docker mounts supply frozen source/model cache; model weights and data
 backups are excluded from Git/build context. Local host connections use IPv4 loopback
 and bounded timeouts. Schema details, commands, actual verification and limitations
 are recorded in [G2 verification](g2-verification.md).
+
+## D010 — G3 retrieval and traversal, approved 2026-11-16
+
+Push G2 normally and branch from its exact checkpoint. Reuse the existing SQLAlchemy,
+FastEmbed, GIN and pgvector stack without new dependencies or migrations. Parameterized
+websearch/identifier matches supply lexical ranks; maximum chunk cosine supplies one
+dense rank per original section. Fuse one vote per method with RRF k=60 and full-ID
+tie breaks. Keep canonical parent/child provisions distinct and diagnose overlaps.
+
+Use exact equality against the frozen 12-occurrence inspection allowlist as well as
+the verified DB view. Traverse directed references at most twice, return at most ten
+additional relevant sections, and preserve downward containment as a separate path
+step. Never borrow sibling/ancestor outgoing edges. Choose a deterministic canonical
+route per result and expose suppressed routes/cycles as diagnostics. A 0.35 cosine
+floor is an uncalibrated development setting, not confidence or entailment.
+
+Expose this work as a backend service and read-only CLI; do not change final UI/API
+contracts before G6/G7 or implement G4/G5 early. Actual results and limitations:
+[G3 verification](g3-verification.md).

@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G2 DONE (2026-11-16): migrated PostgreSQL, 347 frozen sections and local CPU embeddings verified. G0 provider-account checks remain open. G3 not started; await approval.**
+> State: **G3 DONE (2026-11-16): read-only lexical/chunk-semantic/RRF search and bounded audited reference traversal verified. G2 is synchronized to GitHub. G0 provider-account checks remain open. Stop before G4 pending approval.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -66,8 +66,8 @@ This is an **executable delivery plan**, not an invitation to generate the whole
 The project is not complete until **all** of these are true:
 
 - [x] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
-- [ ] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records.
-- [ ] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths.
+- [x] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records. **Verified G2:** frozen source/vector inventory and zero-insert rerun, rechecked unchanged in G3.
+- [x] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. **Verified G3:** backend service/CLI and container execution; see `docs/g3-verification.md`. UI/claim workflow integration remains G6/G7.
 - [ ] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI.
 - [ ] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases.
 - [ ] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note.
@@ -314,19 +314,21 @@ flowchart TD
 
 **Tasks**
 
-- [ ] **G3.1** Implement independent `lexical_search(query, limit=20)` using PostgreSQL full-text ranking and `semantic_search(query, limit=20)` using pgvector cosine distance.
-- [ ] **G3.2** Implement deterministic RRF using `score(d) = sum(1 / (k + rank_i(d)))` with a documented starting constant **k=60**; deduplicate by section ID and tie-break consistently. Return rank/score/method metadata; do not pretend RRF is a probability.
-- [ ] **G3.3** Return a default **top five** fused sections for the primary retrieval view; keep a separate bounded candidate pool for traversal/assessment. Preserve source-coverage filters.
-- [ ] **G3.4** Traverse **verified** explicit reference edges with BFS/DFS to depth **≤2**, a visited set, and a hard expansion cap (starting cap: **10 additional sections per claim**). Include an ordered path: source section → reference → target section; handle loops, missing targets and self-links.
-- [ ] **G3.5** Score/prioritize referenced sections against the claim; don't attach every reachable section as if it were supporting evidence. Track `initial_search` versus `reference_hop` origin and hop depth.
-- [ ] **G3.6** Add diagnostics for empty lexical hits, dense-only hits, duplicate hits, missing links, and out-of-scope queries.
+- [x] **G3.1** Implement independent `lexical_search(query, limit=20)` using PostgreSQL full-text ranking and `semantic_search(query, limit=20)` using pgvector cosine distance. **Verified:** English websearch/identifier matching, exact pgvector chunk cosine, one winning chunk per original section with complete text/offset provenance. Query-to-vector uses the existing cached CPU encoder.
+- [x] **G3.2** Implement deterministic RRF using `score(d) = sum(1 / (k + rank_i(d)))` with a documented starting constant **k=60**; deduplicate by section ID and tie-break consistently. Return rank/score/method metadata; do not pretend RRF is a probability. **Verified:** one vote per distinct section/method, stable full-ID ties, raw scores/ranks and duplicate/no-result tests.
+- [x] **G3.3** Return a default **top five** fused sections for the primary retrieval view; keep a separate bounded candidate pool for traversal/assessment. Preserve source-coverage filters. **Verified:** top five, <=40 section candidates from two top-20 lists, fixed document/model profile, full source metadata. Distinct parent/child canonical units retained with overlap diagnostics.
+- [x] **G3.4** Traverse **verified** explicit reference edges with BFS/DFS to depth **≤2**, a visited set, and a hard expansion cap (starting cap: **10 additional sections per claim**). Include an ordered path: source section → reference → target section; handle loops, missing targets and self-links. **Verified:** directed BFS and exact frozen 12-occurrence allowlist, <=2 legal hops / <=10 additional sections; real containment steps separately serialized. All 112 unreviewed and 57 diagnostic rows rejected.
+- [x] **G3.5** Score/prioritize referenced sections against the claim; don't attach every reachable section as if it were supporting evidence. Track `initial_search` versus `reference_hop` origin and hop depth. **Verified:** chunk-cosine/lexical relevance ordering and explicit floor, deterministic canonical path per target, seed/path/occurrence provenance; no entailment or quotation claim.
+- [x] **G3.6** Add diagnostics for empty lexical hits, dense-only hits, duplicate hits, missing links, and out-of-scope queries. **Verified:** empty results, overlap, invalid/missing edges, cycles/routes/caps/relevance pruning and explicit excluded identifiers; arbitrary topic coverage remains uncertain and is clearly warned.
 
 **Exit checks**
 
-- [ ] Tests cover keyword-only, semantic-only, overlapping results, stable RRF order, no-result cases, cycles and two-hop cap.
-- [ ] One seeded claim retrieves a relevant direct passage and one seeded claim reaches a **needed** target through an explicit checked edge.
-- [ ] No path in a result contains an unindexed or fabricated section ID.
-- [ ] The returned result exposes the exact path and ranks so UI/evaluation can inspect them.
+- [x] Tests cover keyword-only, semantic-only, overlapping results, stable RRF order, no-result cases, cycles and two-hop cap. **Verified:** 17 new pure tests / five new DB tests; 107 complete backend tests pass with DB/model opt-ins.
+- [x] One seeded claim retrieves a relevant direct passage and one seeded claim reaches a **needed** target through an explicit checked edge. **Verified:** quality-management search retrieves Article 17 / Annex VII; technical-documentation query reaches Article 9 through Annex IV item 5 while Article 9 is absent from the initial top five. Separate explicit Article 43(2) seed reaches Article 17 via Annex VI item 2. Development probes only, not frozen evaluation scores.
+- [x] No path in a result contains an unindexed or fabricated section ID. **Verified:** every emitted endpoint is in the validated snapshot; exact audited rows only; negative missing/forged/unreviewed/external cases, real Article 6(2)/Annex III cycle and containment direction tests pass.
+- [x] The returned result exposes the exact path and ranks so UI/evaluation can inspect them. **Verified:** JSON-serializable independent/fused rank/score/source/chunk metadata, seed/origin/hop depth, directed reference IDs/mentions/inspection metadata and separate containment steps; actual container CLI passed.
+
+**G3 sign-off: DONE, 2026-11-16.** G2 local and remote branch hashes match `a582c9054cfd4e3a9126dd4c0bfd45143340c549`; normal push, no merge/force. G3 is isolated on `goal/g3-hybrid-retrieval`. All **107 tests pass** with DB/model opt-ins; default **84 passed / 23 explicit opt-ins skipped**. Ruff, frozen-source/OpenAPI/frontend lint/type checks and Docker DB/API/render/retrieval smoke pass. All seven persisted table counts and complete-row SHA-256 fingerprints remain identical to the G2 baseline; no migrations, corpus or vectors changed. See `docs/g3-verification.md` for algorithms, actual examples/timings, CI caveat and limitations. No OpenAI/paid API use or new hosting. **Stop before G4 and G5 pending approval.**
 
 ### G4 — Enforce exact citation provenance [P0 — safety-critical]
 
@@ -565,6 +567,14 @@ G2 execution entries (continuing the log above):
 | 2026-11-16 | G2 CPU model / ingestion | Downloaded seven public pinned ONNX/tokenizer files (67,411,943 bytes) to ignored cache; checksum/runtime/version guarded CPU inference. Preserved all 347 G1 rows with 375 lossless token chunks and normalized 384-dimensional section means. Atomic import stores 1 document / 347 sections / 124 resolved / 57 diagnostics / 1 profile / 347 section vectors / 375 chunk vectors. | Real import 550.610 s; complete rerun 2.188 s, zero inserts across seven tables, encoder skipped. All source/provenance/status/coverage/profile/vector checks passed. Frozen G1 files have no diff. | Codex for team | G2.2 / G2.3 verified; no OpenAI or paid calls |
 | 2026-11-16 | G2 corrected failures | Offline lock metadata miss resolved using public package metadata without version upgrades; Windows Alembic path-with-spaces fixed; slow localhost connect traced and switched to bounded IPv4 loopback; identifier regex corrected to permit SHA-256 column names. | First DB integration run exposed regex bug; initial already-running real import failed at the same guard and left all seven tables empty. Corrected integration/import runs pass; details retained in `docs/g2-verification.md`. | Codex for team | No fabricated initial success; verified fixes and rollback |
 | 2026-11-16 | G2 operational / sign-off | Rebuilt Compose images with read-only source/cache mounts; checked PostgreSQL/pgvector, migration, API/frontend and real container CPU inference. Exact phrase/cosine probes return Article 17 / Annex VII and Article 11 / Annex IV. GIN reindex preserves all records. Restart retained all seven ordered-row SHA-256 fingerprints and counts. | **85 tests passed** with DB/model opt-ins; default **67 passed / 18 explicit opt-ins skipped**; Ruff lint/format, OpenAPI, frozen snapshot, ESLint/TypeScript and Docker HTTP/render smoke pass. 89 candidate/tracked files checked for credential signatures, zero findings; ignored environment/weights/backup/build files excluded. | Codex for team | **G2 DONE; local commit only; $0.00 project spend. Stop before G3 pending approval.** |
+
+G3 execution entries:
+
+| Date | Goal/task | Change / observable evidence | Tests and result | Owner | Status / blocker |
+|---|---|---|---|---|---|
+| 2026-11-16 | G3 checkpoint / synchronization | Verified clean G2 HEAD `a582c9054cfd4e3a9126dd4c0bfd45143340c549`, pushed `goal/g2-storage-ingestion` normally, and confirmed remote SHA equality. Created `goal/g3-hybrid-retrieval` from that commit. | GitHub's existing private-repo workflow completed successfully; no credentials printed. Account-level CI billing/allowance attribution not verified. | Codex for team | G2 synchronized; no force-push/merge |
+| 2026-11-16 | G3 retrieval / reference implementation | Added parameterized English/identifier lexical search, existing chunk max-cosine aggregation, deterministic RRF k=60, top-five / <=40 candidate output, exact frozen-reference allowlist, downward containment and <=2-hop / <=10-section relevant BFS. Read-only CLI preserves complete original text/provenance and exposes ranks/paths/diagnostics. | 17 pure and five read-only DB tests added. All 169 untrusted occurrences rejected; real two-hop targets, source cycle, synthetic loops/caps/missing/forged cases and late-chunk hashes verified. Initial Ruff findings corrected; no failing algorithm tests hidden. | Codex for team | G3.1–G3.6 verified; no new dependencies/schema |
+| 2026-11-16 | G3 final operational / sign-off | Docker build/start/migration exit 0, DB/API/frontend smoke and actual container hybrid/path CLI passed. Technical-documentation query adds Annex IV then Article 9; explicit Article 43(2) seed reaches Article 17 via Annex VI. Seven ordered-row fingerprints unchanged, corpus/model files have no diff. | **107 tests passed (11.98 s)**; default **84 passed / 23 opt-in skips**; Ruff/OpenAPI/frozen-source/ESLint/TypeScript passed. Observed cached load 1.204 s, warm queries 20–27 ms; not benchmark metrics. | Codex for team | **G3 DONE; local checkpoint only; stop before G4 pending approval** |
 
 ### Goal sign-off template
 
