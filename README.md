@@ -8,14 +8,14 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G3 hybrid retrieval and audited reference traversal.**
-See [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
+**Current stage: G4 deterministic quotation verification.**
+See [G4 verification](docs/g4-verification.md), [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
 for acceptance evidence and limitations.
 G0 Docker operations passed; provider-account checks remain open.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
 and versioned filesystem source parsing are implemented alongside PostgreSQL corpus
-ingestion/indexing and read-only hybrid retrieval/reference traversal. Quotation
-verification, LangGraph assessment and persistent review remain future goals.
+ingestion/indexing, read-only hybrid retrieval/reference traversal and source-span checks.
+LangGraph assessment and persistent review remain future goals.
 The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
@@ -147,6 +147,22 @@ needs no encoder. Full source text is returned for inspection; it is not a verif
 quotation. APIs/UI remain on the original contract until later goals. See
 [algorithms, bounds, diagnostics and sample paths](docs/g3-verification.md).
 
+## G4 quotation verification
+
+With the imported G2 database running, supply the full section ID and either a phrase
+or Python code-point offsets. Explicit offsets select a particular occurrence.
+
+```powershell
+$section = 'EU_2024_1689_OJ_2024_07_12_EN:ART_11_P1'
+.\backend\.venv\Scripts\python.exe scripts/verify_quote.py $section --start 30 --end 100
+.\backend\.venv\Scripts\python.exe scripts/verify_quote.py $section --text 'The technical documentation of a high-risk AI system shall be drawn up'
+```
+
+Success prints the original slice, section and root offsets, edition, source link and
+hashes. A rejected proposal exits with status 1 and a reason code. The CLI reads
+the pinned snapshot and local PostgreSQL without loading an encoder or calling a model.
+See the [G4 matching rules, retrieval adapter and serialization contract](docs/g4-verification.md).
+
 ## Contracts and checks
 
 ```powershell
@@ -184,7 +200,7 @@ authorize or trigger paid usage. Keep keys out of chat, source and logs.
 
 Errors use a stable `error.code` / `error.message` envelope. The fixture covers all
 four verdicts, exact synthetic text and a synthetic review; it is not an evaluation
-result. Real quotations will be source-checked in G4 and on every serialization/read.
+result. G4 checks regulatory quotations through its Python service and read-only CLI.
 
 ## Troubleshooting and limits
 
@@ -201,4 +217,4 @@ result. Real quotations will be source-checked in G4 and on every serialization/
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. G3 stops for user approval before G4.
+for the $100 cap and actual costs. G5 requires separate approval.

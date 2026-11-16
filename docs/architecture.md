@@ -1,8 +1,8 @@
 # ClaimVeritas architecture
 
-Status: G0–G2 foundation/storage plus G3 hybrid retrieval and reference traversal.
+Status: G0–G4 foundation, storage, retrieval and deterministic quotation verification.
 The authoritative contract is [plan.md](../plan.md);
-[G3 verification](g3-verification.md) records the current acceptance checks.
+[G4 verification](g4-verification.md) records the current acceptance checks.
 
 ```mermaid
 flowchart TD
@@ -19,13 +19,13 @@ flowchart TD
 
 The diagram describes the target workflow. Implemented components are the health endpoint,
 typed contracts, synthetic preview, offline budget guard, frozen source parser and G2
-PostgreSQL/CPU embedding ingestion, hybrid search and audited reference traversal.
-Quotation verification, LangGraph execution and assessment remain future work.
+PostgreSQL/CPU embedding ingestion, hybrid search, audited reference traversal and quotation
+verification. LangGraph execution and assessment remain future work.
 
 The critical path is G0 → G1 corpus → G2 persistence/indexing → G3 retrieval/traversal
 → G4 quote integrity → G5 orchestration → G7 integration → G8 evaluation → G9 submission.
 G6 frontend/API work can start after G0 contract approval, independently of G1–G5.
-G3 stops for approval before G4.
+G4 stops for approval before G5.
 
 The future workflow decomposes at most five claims, retrieves ranked candidates,
 follows checked references at most two hops (ten extra sections per claim), selects
@@ -72,3 +72,14 @@ these interfaces in a read-only repeatable-read transaction with bounded SQL tim
 No stored rows or embeddings change. No quotation/verdict is asserted by retrieval.
 G4/G5 and API/UI integration remain separate gates. Full contracts, ranking choices,
 sample paths and known recall limitations are in [G3 verification](g3-verification.md).
+
+## G4 quotation boundary
+
+`app.verification.quotes` maps normalized matches to half-open Unicode code-point
+offsets. `QuoteVerifier` binds an explicit section ID or G3 hit to a PostgreSQL
+row and checks it against the pinned snapshot. Its `serialize` method rereads
+the row, rebuilds the citation and rejects discrepancies before returning evidence.
+The read-only CLI uses this path for regulatory text. The standalone fixture
+preview checks its own synthetic source before rendering a quote block. Later
+run persistence and API integration must call the backend serializer on read.
+See the [G4 rules and verification evidence](g4-verification.md).

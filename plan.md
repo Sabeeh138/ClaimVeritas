@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G3 DONE (2026-11-16): read-only lexical/chunk-semantic/RRF search and bounded audited reference traversal verified. G2 is synchronized to GitHub. G0 provider-account checks remain open. Stop before G4 pending approval.**
+> State: **G4 DONE (2026-11-16). Deterministic quotation checks passed for all 347 pinned sections. G3 is synchronized to GitHub. G4 is a local checkpoint. G0 provider-account checks remain open. Await approval for G5.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -336,18 +336,25 @@ flowchart TD
 
 **Tasks**
 
-- [ ] **G4.1** Implement `verify_quote(section_id, candidate_text_or_span)` in pure Python. It may normalize repeated spaces, line breaks and typographic quote variants **for matching only**; keep a character-index map back to original `raw_text`.
-- [ ] **G4.2** For successful matches, return **actual** original substring, `(start, end)`, section ID, source URL, edition and `verified=true`; for failure return a typed rejection with no displayable quote.
-- [ ] **G4.3** Prefer evidence extraction by source span/offset over accepting freeform LLM quotes. LLM may identify section and relevant phrase; final quote must come from DB text. If multiple matches are ambiguous, require disambiguation or return multiple candidates safely.
-- [ ] **G4.4** Re-check all persisted/rendered evidence against its immutable section on serialization or read; if a source edition changes, invalidate/rebuild previous offsets rather than displaying mismatched text.
-- [ ] **G4.5** Cover exact, substring, repeated whitespace, Unicode punctuation, line breaks, duplicate phrases, off-by-one, wrong-section, nonexistent quote, manipulated offsets, and empty input tests.
+- [x] **G4.1** Implement `verify_quote(section_id, candidate_text_or_span)` in pure Python. It may normalize repeated spaces, line breaks and typographic quote variants **for matching only**; keep a character-index map back to original `raw_text`.
+- [x] **G4.2** For successful matches, return **actual** original substring, `(start, end)`, section ID, source URL, edition and `verified=true`; for failure return a typed rejection with no displayable quote.
+- [x] **G4.3** Prefer evidence extraction by source span/offset over accepting freeform LLM quotes. LLM may identify section and relevant phrase; final quote must come from DB text. If multiple matches are ambiguous, require disambiguation or return multiple candidates safely.
+- [x] **G4.4** Re-check all persisted/rendered evidence against its immutable section on serialization or read; if a source edition changes, invalidate/rebuild previous offsets rather than displaying mismatched text.
+- [x] **G4.5** Cover exact, substring, repeated whitespace, Unicode punctuation, line breaks, duplicate phrases, off-by-one, wrong-section, nonexistent quote, manipulated offsets, and empty input tests.
 
 **Exit checks**
 
-- [ ] All accepted spans satisfy **`quote == raw_text[start:end]`**.
-- [ ] All malicious/incorrect candidate quotations are rejected and do not reach the UI.
-- [ ] Quote verifier works without network/API keys and contains edge-case regression tests.
-- [ ] The frontend contract displays only `verified` spans from the backend, not LLM narrative copied into a quote block.
+- [x] All accepted spans satisfy **`quote == raw_text[start:end]`**.
+- [x] All malicious/incorrect candidate quotations are rejected and do not reach the UI.
+- [x] Quote verifier works without network/API keys and contains edge-case regression tests.
+- [x] The frontend contract displays only `verified` spans from the backend, not LLM narrative copied into a quote block.
+
+**G4 sign-off, 2026-11-16.** All 347 sections round-tripped with exact section and root
+offsets. The suite passed all 156 backend cases, including 49 new G4 cases. The
+fixture renderer displayed one exact quotation and suppressed all 11 altered variants.
+The pure matcher runs with sockets disabled. The regulatory CLI uses the local database.
+The seven stored table fingerprints match G3. Project-wide D4 remains open for real
+persisted-run evaluation. See [G4 verification](docs/g4-verification.md).
 
 ### G5 — Orchestrate bounded agent reasoning in LangGraph [P0]
 
@@ -575,6 +582,8 @@ G3 execution entries:
 | 2026-11-16 | G3 checkpoint / synchronization | Verified clean G2 HEAD `a582c9054cfd4e3a9126dd4c0bfd45143340c549`, pushed `goal/g2-storage-ingestion` normally, and confirmed remote SHA equality. Created `goal/g3-hybrid-retrieval` from that commit. | GitHub's existing private-repo workflow completed successfully; no credentials printed. Account-level CI billing/allowance attribution not verified. | Codex for team | G2 synchronized; no force-push/merge |
 | 2026-11-16 | G3 retrieval / reference implementation | Added parameterized English/identifier lexical search, existing chunk max-cosine aggregation, deterministic RRF k=60, top-five / <=40 candidate output, exact frozen-reference allowlist, downward containment and <=2-hop / <=10-section relevant BFS. Read-only CLI preserves complete original text/provenance and exposes ranks/paths/diagnostics. | 17 pure and five read-only DB tests added. All 169 untrusted occurrences rejected; real two-hop targets, source cycle, synthetic loops/caps/missing/forged cases and late-chunk hashes verified. Initial Ruff findings corrected; no failing algorithm tests hidden. | Codex for team | G3.1–G3.6 verified; no new dependencies/schema |
 | 2026-11-16 | G3 final operational / sign-off | Docker build/start/migration exit 0, DB/API/frontend smoke and actual container hybrid/path CLI passed. Technical-documentation query adds Annex IV then Article 9; explicit Article 43(2) seed reaches Article 17 via Annex VI. Seven ordered-row fingerprints unchanged, corpus/model files have no diff. | **107 tests passed (11.98 s)**; default **84 passed / 23 opt-in skips**; Ruff/OpenAPI/frozen-source/ESLint/TypeScript passed. Observed cached load 1.204 s, warm queries 20–27 ms; not benchmark metrics. | Codex for team | **G3 DONE; local checkpoint only; stop before G4 pending approval** |
+| 2026-11-16 | G4 checkpoint and implementation | Verified a clean G3 at `b8549bce61a4651075336949b3730d03d209eccd`, pushed normally and confirmed the remote SHA. Temporarily disabled Foundation checks for this push with owner approval and restored it to active. Created `goal/g4-quotation-verification` from that commit. Implemented original-offset matching, G3 hit binding, fresh citation serialization and the fixture render guard. | Read-only CLI accepted Article 11(1) at [30, 100) and rejected attribution of the same words to Article 17. | Codex for team | G4 only |
+| 2026-11-16 | G4 acceptance | Checked every section against its root, a cross-chunk span, an actual two-hop hit, malformed and ambiguous proposals, and forged display data. | 156 backend tests passed with DB/model enabled. Default 126 passed and 30 opt-ins skipped. React render, Docker DB/API/UI/CLI, Ruff, ESLint, TypeScript, OpenAPI and frozen snapshot checks passed. All seven database hashes matched G3. | Codex for team | **G4 DONE. Await G5 approval.** |
 
 ### Goal sign-off template
 

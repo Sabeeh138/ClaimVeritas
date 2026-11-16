@@ -21,6 +21,7 @@ checks = [
     (ROOT, [sys.executable, "scripts/ingest.py", "--check"]),
     (ROOT / "frontend", [npm, "run", "lint"]),
     (ROOT / "frontend", [npm, "run", "typecheck"]),
+    (ROOT, ["node", "scripts/test-preview-quote.mjs"]),
 ]
 for cwd, command in checks:
     print(f"Running: {' '.join(command)}", flush=True)
