@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G1 DONE — pinned original-English-OJ source snapshot and offline validation complete. G0 Docker/provider-account gates remain open; G2 not started.**
+> State: **G1 readiness PASS; G0 Docker operational checks PASS (2026-11-16). G0 provider-account checks remain open; G2 not started and awaits approval.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -65,7 +65,7 @@ This is an **executable delivery plan**, not an invitation to generate the whole
 
 The project is not complete until **all** of these are true:
 
-- [ ] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
+- [x] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
 - [ ] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records.
 - [ ] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths.
 - [ ] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI.
@@ -254,13 +254,13 @@ flowchart TD
 
 **Exit checks**
 
-- [ ] `docker compose config` passes; services start; `/api/v1/health` responds.
-  - **BLOCKED:** Docker CLI/installation unavailable. Real local non-container health endpoint passed; this does not satisfy the Compose gate.
+- [x] `docker compose config` passes; services start; `/api/v1/health` responds. **Verified 2026-11-16 on Windows Docker Desktop:** actual builds/startup, DB/API health, frontend HTTP smoke and migration execution passed.
+  - **RESOLVED 2026-11-16:** Docker Engine/CLI 29.9.3, Compose v5.7.0, PostgreSQL 17.10, pgvector 0.8.2, Alembic `0001_vector_extension`; DB restart retained the volume/revision. No G2 tables/indexes. See `docs/g0-verification.md`.
 - [x] A team member can install frontend/backend dependencies from lockfiles and run a no-network unit test. **Verified locally:** frozen uv sync and offline `npm ci`; 34 tests pass with external connections blocked. Independent teammate-machine reproduction remains unperformed.
 - [x] `docs/decisions.md` contains selected corpus edition, model/provider, embedding ID/dimension and constraints.
 - [x] An API mock response renders in frontend without a live database or model call. **Verified:** production build plus real HTTP synthetic-fixture render smoke; all four verdicts and empty/review/evidence states found.
 
-**G0 sign-off: PARTIAL.** See `docs/g0-verification.md` for evidence and outstanding operational checks. The user explicitly approved G1 on 2026-11-11; that approval does not mark Docker/provider-account checks passed. Actual model/hosting cost remains **$0.00**.
+**G0 sign-off: PARTIAL (provider/account checks only; Docker operational gate PASS on 2026-11-16).** See `docs/g0-verification.md` for evidence and outstanding operational checks. The user explicitly approved G1 on 2026-11-11; Docker has now been verified separately, while provider-account checks remain pending. Actual model/hosting cost remains **$0.00**.
 
 ### G1 — Build the trustworthy EU AI Act source snapshot [P0]
 
@@ -283,6 +283,8 @@ flowchart TD
 - [x] Re-ingestion of the same source produces identical IDs and text hashes; malformed and unresolved edges are logged.
 
 **G1 sign-off: DONE, 2026-11-11.** Evidence: `docs/g1-verification.md`, `docs/corpus.md`, `data/source_manifest.json` and `data/qa/source_review.json`. Original source: 1,262,391 bytes; 20 roots / 347 sections; 127 resolved reference occurrences, 12 inspected and verified; 54 unresolved diagnostics. Twelve source samples checked; repeat builds preserve bytes/IDs/hashes. All 49 tests and consolidated checks passed. Review is explicitly Codex source inspection, not an invented human legal review. G2 is not started; stop for user approval.
+
+**Readiness review 2026-11-16:** G1 remains verified after correcting external-instrument classification and rejecting diagnostics at the review boundary. Current output: **347 unchanged sections; 124 resolved candidates; 12 inspected/verified; 112 unreviewed; 57 diagnostics (46 outside subset / 11 external)**. Raw source, section IDs/text hashes and 12 inspected edges unchanged. Reference extractor version `explicit_text_v1.0.1` is pinned with regenerated artifact hashes. All **54 tests** and Docker operations pass; no graph traversal, DB corpus import, embeddings or G2 work has started. See `docs/readiness-2026-11-16.md`; await approval before G2.
 
 ### G2 — Persist and index the corpus [P0]
 
@@ -545,12 +547,13 @@ Codex/team: append an entry at the end of each meaningful work session; preserve
 | 2026-11-08 | G0 foundation/verification | Added locked backend/frontend, typed OpenAPI/TS contracts, synthetic preview, health/error handling, budget guard, mock model client, extension migration, Compose, CI and setup/check/smoke scripts. | Consolidated checks passed: **34 pytest tests**, Ruff, frontend lint/typecheck and OpenAPI drift. Frozen/offline installs, production build and real HTTP health/fixture smoke passed. Offline migration SQL generated; YAML statically inspected. | Codex for team | G0.5–G0.7 and three exit checks verified; Docker exit gate open |
 | 2026-11-08 | G0 failed attempts/fixes | Preserved failures: initial pytest **4 failed/28 passed** (Windows socket restrictions); retry hung/interrupted; first Next build failed shared-fixture resolution; initial audit **10 moderate findings**; lint/config and uv-cache permission issues encountered. | Final tests **34 passed** outside sandbox loopback restriction with external connections blocked. Explicit Turbopack root fixed build; targeted minimatch override yields **0 audit findings**. Full evidence/limitations in `docs/g0-verification.md`. | Codex for team | Resolved local failures; ESLint 9 EOL documented as dev-tool limitation |
 | 2026-11-08 | G0 sign-off | Foundation works locally. No corpus ingestion, DB service, live model invocation, remote CI run or evaluation result claimed. **$0.00** model/hosting spend. | Docker absent, so Compose config/startup/DB migration untested. Provider account access/limits/retention and durable usage ledger unverified. Source checksum/coverage await G1. Git identity absent; no commit fabricated. | Codex for team | **PARTIAL; stopped at G0 pending review. G1 not begun.** |
-
 | 2026-11-11 | G0 version-control checkpoint | User requested a local foundation commit and supplied repository-local author Sabeeh. Reviewed 57 candidate files, including proposal XML, for credential patterns and unwanted generated content; only documented demo placeholders/test values found. Environments, caches, build outputs and logs excluded. | Re-ran `scripts/verify.py`: **34 tests passed**, Ruff lint/format, OpenAPI drift, frontend lint/typecheck passed. | Codex for Sabeeh | Commit prepared with requested message; G0 remains PARTIAL; G1 not started |
-
 | 2026-11-11 | G1 source acquisition/versioning | User approved G1 with original English OJ edition. EUR-Lex returned empty/challenge responses; official CELLAR metadata identified the English XHTML; direct item and official download handler returned identical 1,262,391-byte publication. Raw SHA-256 `8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a` pinned with retrieval metadata, attribution and complete selected IDs. | Original title/inventory and byte checksum verified; rejected responses not used as corpus. | Codex for team | G1.1/G1.2 verified; G0.2 resolved |
 | 2026-11-11 | G1 parser/references/QA | Added stdlib-only deterministic parser, original-text/root offsets, source-defined hierarchy, stable IDs, exact source locators, candidate/reference diagnostics, 12 section samples and 12 inspected links. Selected 15 articles and five annexes yield 347 sections and 127 resolved occurrences; only 12 reviewed occurrences marked verified. Logged 54 unresolved occurrences and two ambiguous point labels. | Fifteen dedicated offline ingestion tests pass; all sections compared against source nodes/hashes/offsets. Repeated build and check preserve bytes/IDs/hashes and file mtimes. | Codex for team | G1.3–G1.6 and all four G1 exit checks verified |
 | 2026-11-11 | G1 failures and final checks | Preserved acquisition failures, initial duplicate point-label rejection, test syntax/lint failure, first ingestion run 3 failed/12 passed (duplicate source anchors, test assumption, sandbox rename), and UTF-8 generation mismatch rejected by audit. Fixed and reran; detailed evidence in `docs/g1-verification.md`. | Final `scripts/verify.py`: **49 tests passed**, Ruff, OpenAPI drift, pinned source/artifact checks, frontend lint/typecheck passed. No added package dependency, DB/embedding/LLM work or paid calls. | Codex for team | **G1 DONE; $0.00 project API/hosting cost; G2 not started. Await user approval.** |
+| 2026-11-16 | G0 Docker operational gate | Docker/Compose config, frozen dependency image builds, actual stack startup and G0 Alembic upgrade verified. PostgreSQL 17.10, pgvector 0.8.2, revision `0001_vector_extension`; only `alembic_version` table and no vector indexes. Host/backend DB access and real HTTP/render smoke passed; DB restart retained `claimveritas_postgres_data`. | Engine/CLI 29.9.3; Compose v5.7.0. `scripts/docker_smoke.py` is a repeatable read-only check. No volume deletion, destructive cleanup, corpus import or model downloads. | Codex for team | Docker gate PASS; G0 provider-account checks still partial |
+| 2026-11-16 | G1 readiness correction | Reread plan/proposal/source docs; reviewed all original 54 unresolved contexts and 12 inspected links. Corrected six external-instrument misclassifications (three diagnostics and three unreviewed candidates), added review-boundary rejection and pinned reference extractor `explicit_text_v1.0.1`. Source/347 section IDs and hashes unchanged. | Current counts: 124 resolved, 12 verified, 112 unreviewed, 57 diagnostics (46 outside / 11 external). Live official download HTTP 200 matched original raw SHA-256. | Codex for team | G1 readiness PASS; representative sample is Codex source inspection, not independent human legal approval |
+| 2026-11-16 | Regression / synchronization | Initial baseline 49 tests passed; final 54 tests include five negative reference-readiness cases. Snapshot check, Ruff, frontend lint/typecheck, OpenAPI consistency and repeated Docker DB/API/UI smoke passed. Original G1 commit `f4eca44` was already on origin; normal push confirmed up-to-date. | No paid API/hosting spend or OpenAI calls. New readiness checkpoint uses `[skip ci]` to avoid remote runner charges; all verification executed locally. Follow-up commit hash reported after Git push verification. | Codex for team | Ready to begin local G2 only on user approval; G2 NOT STARTED |
 
 ### Goal sign-off template
 

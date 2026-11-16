@@ -133,3 +133,23 @@ raw-text contract, unique-ancestor locators, conservative candidate extraction a
 source-hash-bound review audit. Only 12 inspected reference occurrences are verified;
 other candidates remain unreviewed. Source-reference checking is separate from legal
 interpretation. G0 model/Docker checks remain open; no G2 or paid API work is authorized.
+
+## D008 — pre-G2 readiness review on 2026-11-16
+
+Docker's operational gate is now verified: actual builds/startup, PostgreSQL/pgvector,
+G0 migration, HTTP and restart persistence pass. No Dockerfile/Compose changes or
+domain schema additions were necessary. The new `scripts/docker_smoke.py` checks
+the running G0-only stack without changing migrations/data/volumes.
+
+The source-reference review found six external-instrument misclassifications: three
+within the original diagnostics and three unreviewed candidates incorrectly mapped
+to AI Act Article 2. Corrected extractor `explicit_text_v1.0.1` is pinned explicitly
+in the manifest; counts are 124 resolved/12 inspected/112 unreviewed and 57 unresolved
+(46 outside subset, 11 external). No raw source, section ID, section text/hash,
+coverage selection or inspected edge changed. Diagnostic-to-edge review is rejected.
+
+Preserve containment metadata for later G2/G3; referenced whole provisions may have
+their outgoing citations on descendant sections. Do not represent containment as a
+new legal reference. Human team legal review, the frozen evaluation set, remaining
+G0 provider-account checks and actual traversal are not claimed complete. Local G2
+implementation is ready to begin only after the user's next approval.

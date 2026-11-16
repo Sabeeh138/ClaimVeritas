@@ -8,7 +8,8 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G1 source snapshot implemented and tested; G0 operational gates remain open.**
+**Current stage: G1 reviewed; G0 Docker operational checks passed on 2026-11-16.**
+Provider-account checks remain open; G2 has not started.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
 and versioned filesystem source parsing are implemented. DB ingestion/indexing,
 retrieval, LangGraph assessment and persistent review remain future goals.
@@ -61,12 +62,13 @@ Open http://localhost:3000 for the synthetic preview, http://localhost:8000/docs
 the initial contract, and http://localhost:8000/api/v1/health for liveness.
 The preview reads a versioned JSON fixture; no DB, key or model download is needed.
 
-## Docker setup (pending local verification)
+## Docker setup (verified on Windows Docker Desktop on 2026-11-16)
 
 ```powershell
 docker compose config --quiet
 docker compose up --build --wait
 Invoke-RestMethod http://localhost:8000/api/v1/health
+.\backend\.venv\Scripts\python.exe scripts/docker_smoke.py
 docker compose exec db psql -U claimveritas -d claimveritas -c "SELECT extversion FROM pg_extension WHERE extname = 'vector';"
 docker compose down
 ```
@@ -78,9 +80,12 @@ initialization and keep `DATABASE_URL` consistent. URL-encode special characters
 in a connection URL. `down` preserves data; do not remove volumes casually.
 The health route checks process liveness only; DB/corpus readiness comes later.
 
-Docker is currently absent from this machine's PATH. These commands and image
-builds must pass before G0 is signed off. Do not mark Compose as tested from YAML
-parsing or offline migration SQL alone.
+Docker/Compose builds and startup, PostgreSQL 17.10, pgvector 0.8.2, actual Alembic
+revision `0001_vector_extension`, HTTP/render smoke and database restart persistence
+have passed on this machine. `scripts/docker_smoke.py` is read-only and expects the
+G0-only schema (just `alembic_version`). It does not start services or migrate them.
+See the [readiness report](docs/readiness-2026-11-16.md). Remaining provider-account
+checks do not require or authorize a live model call during local DB preparation.
 
 ## Contracts and checks
 

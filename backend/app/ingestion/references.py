@@ -7,13 +7,17 @@ and unselected targets remain diagnostics. No semantic/inferred reference links.
 import re
 
 ROMANS = "I II III IV V VI VII VIII IX X XI XII XIII".split()
+REFERENCE_EXTRACTOR_VERSION = "explicit_text_v1.0.1"
 ARTICLE = re.compile(
     r"\bArticles?\s+(\d+(?:\(\d+\))?(?:\([a-z]\))?"
     r"(?:(?:\s*,\s*|\s+and\s+|\s+to\s+)\d+(?:\(\d+\))?(?:\([a-z]\))?)*)"
 )
 ANNEX = re.compile(r"\bAnnex(?:es)?\s+([IVX]+(?:(?:\s*,\s*|\s+and\s+|\s+to\s+)[IVX]+)*)\b")
 RELATIVE = re.compile(r"\bparagraphs?\s+(\d+(?:(?:\s*,\s*|\s+and\s+|\s+to\s+)\d+)*)")
-EXTERNAL = re.compile(r"\s+of\s+(?:(?:that|the)\s+)?(?:Regulation|Directive|Decision|Treaty)\b")
+EXTERNAL = re.compile(
+    r"(?:\s*,\s*points?\s+\([a-z0-9]+\))?\s*,?\s+of\s+"
+    r"(?:(?:that|the)\s+)?(?:Regulation|Directive|Decision|Treaty)\b"
+)
 
 
 def expand_list(value: str, *, roman: bool = False) -> list[str]:
@@ -57,7 +61,7 @@ def extract_references(sections: list[dict], available_roots: set[str]) -> tuple
                     "mention": match[0],
                     "start": match.start() - source["root_start"],
                     "end": match.end() - source["root_start"],
-                    "extraction_method": "explicit_text_v1",
+                    "extraction_method": REFERENCE_EXTRACTOR_VERSION,
                     "verified": False,
                 }
                 if EXTERNAL.match(text[match.end() :]):
@@ -136,6 +140,10 @@ def extract_references(sections: list[dict], available_roots: set[str]) -> tuple
 def apply_review(edges: list[dict], audit: dict, source_hash: str) -> list[dict]:
     if audit["source_sha256"] != source_hash:
         raise ValueError("Reference audit belongs to another source snapshot.")
+    if any("reason" in edge or not edge.get("to_section_id") for edge in edges):
+        raise ValueError(
+            "Only resolved reference occurrences may be reviewed; diagnostics are excluded."
+        )
     for review in audit["references"]:
         candidates = [
             e

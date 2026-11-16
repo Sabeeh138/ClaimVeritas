@@ -1,5 +1,8 @@
 # G1 verification record
 
+Current readiness recheck: **PASS, 2026-11-16**, after the corrections detailed below.
+The original 2026-11-11 results remain as historical evidence.
+
 Date: 2026-11-11 (Asia/Karachi). User explicitly approved G1 while G0's Docker and
 provider-account operational checks remain open. Those earlier gates are not
 retroactively marked passed. No G2 implementation is included.
@@ -48,3 +51,46 @@ Final checks:
 No database tables, migrations, embeddings, retrieval ranking, model transport or
 LangGraph workflow were added. No embedding weights were downloaded. Paid API and
 hosting cost for G1: **$0.00**; LLM calls: **0**.
+
+## Readiness recheck on 2026-11-16
+
+Reread the plan, corpus documentation and original proposal. Exact selected articles:
+**1, 2, 3, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 43**. Annexes:
+**I, III, IV, VI, VII**. The 347 sections, source bytes/checksum, identifiers and
+12 recorded inspection samples remain valid. The official Publications Office
+download handler returned HTTP 200 and **identical 1,262,391-byte content/SHA-256**
+on this recheck. The human-facing EUR-Lex URL still returned browser verification.
+
+Reviewed all original 54 unresolved source contexts and all 12 audit entries.
+The audit covers seven article→annex, three annex→article and two cross-article
+occurrences. All 12 target sections exist and exact mention offsets reconstruct.
+Independent human legal review and evaluation annotation have not been fabricated.
+
+Confirmed defects and corrections, without expanding the corpus:
+
+- Review helper lacked an explicit rejection for diagnostics supplied in place of
+  resolved edges. It now refuses missing destinations/diagnostic reasons before
+  changing any verification flags.
+- The external-instrument grammar missed `Article n, point (...), of Regulation`.
+  Three original diagnostics were misclassified, and three unreviewed candidates
+  incorrectly resolved to included Article 2. They were never among the 12 verified
+  occurrences. Corrected extractor version **explicit_text_v1.0.1** yields **124
+  resolved / 12 verified / 112 unreviewed / 57 unresolved**, with unresolved split
+  **46 outside subset + 11 external**. The manifest records this extractor version
+  and the regenerated reference/diagnostic hashes; source and section hashes did
+  not change. Initial regeneration deliberately stopped when the proposed count
+  assertion exposed the additional three candidates; the full delta was inspected
+  before any artifact replacement.
+
+Final checks: **54 tests passed** (49 previous tests + five reference-readiness
+regressions), Ruff lint/format, frontend lint/typecheck, OpenAPI consistency and
+pinned snapshot validation. Dedicated ingestion/readiness tests: **20 passed**.
+Docker build/start/database/HTTP checks also passed; see `docs/g0-verification.md`.
+
+These checks establish the G1 serialization/review boundary. G2 DB importer and G3
+traversal do not yet exist and must enforce the same rejection rules; no claim is
+made that future code has already passed traversal tests. Hierarchical containment
+and overlapping root/child indexing require deliberate handling in those goals.
+
+G1 remains ready for local G2 work after approval. No database corpus ingestion,
+embedding weights, vector indexes or OpenAI calls were introduced in this review.

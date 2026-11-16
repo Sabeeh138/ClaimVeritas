@@ -96,7 +96,7 @@ def test_snapshot_references_are_grounded_and_reviewed(snapshot):
     assert not any(e["verified"] for e in edges)
     apply_review(edges, audit, manifest["raw_sha256"])
     assert sum(e["verified"] for e in edges) == len(audit["references"]) == 12
-    assert len(edges) == 127 and len(unresolved) == 54
+    assert len(edges) == 124 and len(unresolved) == 57
     assert any(
         e["from_section_id"].endswith(":ART_6_P3") and e["target_label"] == "ART_6_P2"
         for e in edges
@@ -261,4 +261,10 @@ def test_repeat_build_is_byte_identical_and_detects_tampering(tmp_path):
     assert before == after
     (target / "parsed/sections.json").write_text("[]")
     with pytest.raises(ValueError, match="missing or changed"):
+        module.build(target, check=True)
+    manifest_path = target / "source_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest.pop("reference_extractor_version")
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    with pytest.raises(ValueError, match="Reference extractor version"):
         module.build(target, check=True)

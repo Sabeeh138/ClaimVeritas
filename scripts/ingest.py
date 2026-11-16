@@ -21,6 +21,8 @@ def encoded(value) -> bytes:
 
 def build(data_dir: Path, *, check: bool = False, fetch_missing: bool = False) -> dict:
     manifest = source.load_manifest(data_dir / "source_manifest.json")
+    if manifest.get("reference_extractor_version") != references.REFERENCE_EXTRACTOR_VERSION:
+        raise ValueError("Reference extractor version differs from the pinned manifest.")
     raw = source.load_source(data_dir, manifest, fetch_missing=fetch_missing)
     sections = parser_module.parse_sections(raw, manifest["selected_source_ids"])
     expected = manifest["selected_section_ids"]

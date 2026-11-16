@@ -92,7 +92,7 @@ design; G2 must choose search/indexing units without double-counting parent text
 
 ## References and review
 
-`data/parsed/references.json`: **127 resolved occurrences**, including explicit
+`data/parsed/references.json`: **124 resolved occurrences**, including explicit
 article/paragraph/point targets, article lists/ranges, annex lists and same-article
 paragraph mentions. References are extracted once from each selected root and
 assigned to its smallest unambiguous containing section. Mention offsets reconstruct
@@ -103,20 +103,57 @@ target section. Repeated occurrences remain distinct; no DB duplication is invol
 context, structural label and destination heading. The audit is explicit in
 `data/qa/source_review.json`, tied to the raw checksum and exact mention offset.
 This is mechanical source-reference review, **not independent human legal review**
-and not evidence entailment validation. The other **115** resolved occurrences are
+and not evidence entailment validation. The other **112** resolved occurrences are
 unreviewed candidates (`verified=false`); future traversal must ignore them until
 reviewed. Inspected paths include Article 16(f) → Article 43, Article 43(2) → Annex VI
 and Annex VI(2) → Article 17. The Article 6(2)/Annex III cycle is preserved as source
 data; bounded traversal/visited sets belong to G3, not G1.
 
-`data/parsed/diagnostics.json`: **54 unresolved occurrences** (49 outside subset,
-5 explicit external-instrument references), plus the two ambiguous Article 43 point
+`data/parsed/diagnostics.json`: **57 unresolved occurrences** (46 outside subset,
+11 explicit external-instrument references), plus the two ambiguous Article 43 point
 labels. Malformed ranges, missing subdivisions and ambiguous relative context also
 produce typed diagnostics when encountered; regression tests exercise these cases.
 Extraction is intentionally conservative, not a complete legal citation grammar:
 implied references, chapters/sections, relative point-only phrases, complex mixed
 citations and every external-instrument context are not fully resolved. Unreviewed
 candidates can still require correction; only reviewed edges may be traversed.
+
+Readiness correction on 2026-11-16: the original 54 diagnostics were reviewed in
+source context. Three GDPR definitions were misclassified as missing AI Act Article 4
+because an intervening `point (n)` hid the external-instrument qualifier. The same
+grammar defect affected three unreviewed candidates in definitions 27, 28 and 62,
+which incorrectly resolved to included Article 2. They are now external diagnostics.
+Thus 127 candidates/54 diagnostics became 124 candidates/57 diagnostics; all 12
+inspected edges and all 347 section IDs/text hashes are unchanged. Reference
+extractor `explicit_text_v1.0.1` is pinned in the manifest, with refreshed derived
+artifact hashes. Diagnostic records cannot be passed to the review helper: it
+rejects them before mutation. Regression tests include a same-numbered local target
+to prove an external instrument is not silently resolved into this corpus.
+
+The 12 inspected occurrences cover seven article-to-annex, three annex-to-article,
+and two cross-article references. They are a useful structural sample, not a complete
+review of all 112 remaining candidates. They do not yet cover every same-article
+paragraph/exception edge or legal interpretation; independent team review remains
+needed before treating these as human-approved legal evidence.
+
+Referenced targets can be whole articles/annexes while their outgoing references
+are attached to descendant paragraphs/items. Future G2 must preserve parent/root
+metadata, and G3 must account explicitly for containment when following references.
+Containment is not an invented legal-reference edge. The current artifacts alone
+do not implement executable two-hop traversal. This matters for paths such as
+Article 43(2) → Annex VI → Article 17, and Article 11(1) → Annex IV → Article 9.
+These are structurally suitable candidates for later multi-hop evaluation, not
+measured retrieval results or pre-labelled benchmark cases.
+
+Coverage remains suitable for a bounded, high-risk-system benchmark with six
+supported, four contradicted, five multi-hop and five insufficient case-selection
+buckets. Gold verdicts/evidence still require independent annotation and a freeze
+in G8. Do not choose claims requiring omitted provisions as if coverage were
+complete: important unresolved targets include Articles 40/41 (standards/common
+specifications), 47–49 (conformity/marking/registration), 72–74 (monitoring/incidents/
+surveillance) and external data-protection instruments. The raw full-act archive
+must not be silently indexed in place of the selected subset. No expansion is
+necessary for the present prototype.
 
 ## Commands and reproducibility
 

@@ -395,8 +395,8 @@
   ],
   "artifacts_sha256": {
     "sections.json": "e89e09b7c959c72432e49c5be1231cd962c887b7bf276b79ee9bd016044e5445",
-    "references.json": "a041c37d4c0b2a4d2555a8c333ffbcf707acd8c27da6ef167f224184a471082c",
-    "diagnostics.json": "a33a9fc15bc455f3d9c5e1b1064ab36317db5cb2e5b26943006633c7ecf0aeec"
+    "references.json": "e32a8822c8af07450f0d7ad704afc0eac6e23d2806be8238a9ccccad4c962394",
+    "diagnostics.json": "2dc26fc05fc679d7108a77c8cbad02dba4e7f7ecde851a3a01f242b4f144527e"
   },
   "attribution": {
     "author": "European Parliament and Council of the European Union",
@@ -405,5 +405,6 @@
     "reuse_note": "Official regulatory text reproduced with attribution; no third-party artwork, logos or stylesheet assets copied. Retain source identification and do not imply EU endorsement.",
     "legal_notice_url": "https://eur-lex.europa.eu/content/legal-notice/legal-notice.html",
     "legal_notice_access_note": "Legal-notice page returned a browser verification page on 2026-11-11; no bespoke open-source license is asserted for the source text."
-  }
+  },
+  "reference_extractor_version": "explicit_text_v1.0.1"
 }
