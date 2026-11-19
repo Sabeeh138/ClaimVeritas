@@ -8,14 +8,15 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G4 deterministic quotation verification.**
-See [G4 verification](docs/g4-verification.md), [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
+**Current stage: G5 offline LangGraph workflow.**
+See [G5 verification](docs/g5-verification.md), [G4 verification](docs/g4-verification.md), [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
 for acceptance evidence and limitations.
 G0 Docker operations passed; provider-account checks remain open.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
 and versioned filesystem source parsing are implemented alongside PostgreSQL corpus
 ingestion/indexing, read-only hybrid retrieval/reference traversal and source-span checks.
-LangGraph assessment and persistent review remain future goals.
+LangGraph now connects the tools using scripted mock assessments. Persistent
+review and the claim-submission UI/API integration remain later goals.
 The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
@@ -165,6 +166,25 @@ See the [G4 matching rules, retrieval adapter and serialization contract](docs/g
 
 ## Contracts and checks
 
+The G5 workflow can be inspected with explicit mock-response fixtures against
+the existing local PostgreSQL corpus and cached CPU encoder.
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/run_workflow.py scripts/fixtures/g5-direct.json
+.\backend\.venv\Scripts\python.exe scripts/run_workflow.py scripts/fixtures/g5-retry.json
+.\backend\.venv\Scripts\python.exe scripts/run_workflow.py scripts/fixtures/g5-review.json
+docker compose up -d --build --wait backend
+docker compose exec -T backend python scripts/run_workflow.py scripts/fixtures/g5-direct.json
+```
+
+Each scenario file supplies the input and every model response. The runner uses a
+disposable process with a 90-second deadline, one retry per atomic claim and fresh
+G4 citation checks before output. It returns structured tool events, original
+source quotations and clearly labelled mock judgments. A completed run exits 0,
+including completed review/insufficient outcomes. A failed run exits 1. This CLI
+requires the G2 database and cache. The unit suite uses synthetic local tools.
+See [workflow contracts, limits and actual results](docs/g5-verification.md).
+
 ```powershell
 .\backend\.venv\Scripts\python.exe scripts/export_contract.py
 npm --prefix frontend run types:generate
@@ -217,4 +237,4 @@ result. G4 checks regulatory quotations through its Python service and read-only
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. G5 requires separate approval.
+for the $100 cap and actual costs. G6 and G7 require separate approval.

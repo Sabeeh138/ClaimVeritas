@@ -201,3 +201,23 @@ floor is an uncalibrated development setting, not confidence or entailment.
 Expose this work as a backend service and read-only CLI; do not change final UI/API
 contracts before G6/G7 or implement G4/G5 early. Actual results and limitations:
 [G3 verification](g3-verification.md).
+
+## D011 — G5 offline orchestration, approved 2026-11-18
+
+Implement the roadmap graph with strict Pydantic state and explicitly scripted G0
+mock responses. Preserve atomic claims as verbatim input spans, and return review
+for ambiguous or incomplete decomposition. Use the G3 top five and up to ten
+audited linked sections. Supply up to 3,000 code points per selection window,
+preserving absolute offsets and reporting the full original section length.
+
+Require each model-selected span to pass G4, and revalidate all final citations
+on serialization. Keep model judgments bound to evidence IDs. Conflicting or
+uncertain judgments require review. Insufficiency permits one query reformulation
+per claim. Process claims sequentially, with separate results and retry counters.
+
+Use the existing read-only service/CLI architecture for G5. A disposable spawned
+process provides the hard wall deadline for blocking synchronous dependencies.
+Keep HTTP run persistence and frontend work at their existing G6/G7 gates.
+The existing provider guard remains disabled. Offline byte allocations and mock
+call caps are separate from future approved provider token and spend accounting.
+Full decisions, limitations and tests are in [G5 verification](g5-verification.md).

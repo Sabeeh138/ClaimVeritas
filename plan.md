@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G4 DONE (2026-11-16). Deterministic quotation checks passed for all 347 pinned sections. G3 is synchronized to GitHub. G4 is a local checkpoint. G0 provider-account checks remain open. Await approval for G5.**
+> State: **G5 DONE (2026-11-19). Offline LangGraph, bounded retry, original-source citations and failure routing verified. G4 is synchronized to GitHub. G5 is a local checkpoint. G0 provider-account checks remain open. Await approval for G6/G7.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -69,7 +69,7 @@ The project is not complete until **all** of these are true:
 - [x] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records. **Verified G2:** frozen source/vector inventory and zero-insert rerun, rechecked unchanged in G3.
 - [x] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. **Verified G3:** backend service/CLI and container execution; see `docs/g3-verification.md`. UI/claim workflow integration remains G6/G7.
 - [ ] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI.
-- [ ] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases.
+- [x] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5:** actual local corpus tools with scripted mock assessments, isolated-process deadline and 63 new workflow cases. Model accuracy and HTTP/UI integration remain later gates.
 - [ ] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note.
 - [ ] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo.
 - [ ] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets.
@@ -362,21 +362,30 @@ persisted-run evaluation. See [G4 verification](docs/g4-verification.md).
 
 **Tasks**
 
-- [ ] **G5.1** Define typed graph state: input, atomic claims, current index, queries, retrieved/linked section IDs, verified spans, assessment, retry count, verdict, review flag, errors and tool-event trace.
-- [ ] **G5.2** Implement nodes with narrow responsibilities: `decompose` → `retrieve` → `follow_references` → `select_and_verify_spans` → `assess_evidence` → `decide`; optional `reformulate` back to retrieval **once**, then finish or mark review.
-- [ ] **G5.3** Validate model output through Pydantic. Reject unsupported references, unknown verdict tokens, ungrounded spans or hallucinated section IDs. Never require a model to output its private reasoning.
-- [ ] **G5.4** Use a compact evidence-based critic prompt which can say **insufficient** or **mixed**. Only verified evidence can be cited in the final response. Ask it to consider exceptions/definitions found by traversal.
-- [ ] **G5.5** Add retry policy: retry **only** when search/evidence is inadequate and `retry_count==0`; ensure no more than two searches total per atomic claim and an overall graph step/time cap.
-- [ ] **G5.6** Route conflicting evidence, unresolvable citations, low-confidence judgment or provider failure to `NEEDS_REVIEW`/controlled failure; no confident fabricated answer.
-- [ ] **G5.7** Run separate atomic results for multi-claim input; preserve original text and decomposition order. Handle bad decomposition conservatively (review/clear error, no invented extra obligations).
-- [ ] **G5.8** Record compact trace metadata: node names, timestamps, tool status, section IDs, hop paths and retry count. **Do not** log credentials, hidden chain-of-thought or sensitive input beyond the defined prototype policy.
+- [x] **G5.1** Define typed graph state: input, atomic claims, current index, queries, retrieved/linked section IDs, verified spans, assessment, retry count, verdict, review flag, errors and tool-event trace.
+- [x] **G5.2** Implement nodes with narrow responsibilities: `decompose` → `retrieve` → `follow_references` → `select_and_verify_spans` → `assess_evidence` → `decide`; optional `reformulate` back to retrieval **once**, then finish or mark review.
+- [x] **G5.3** Validate model output through Pydantic. Reject unsupported references, unknown verdict tokens, ungrounded spans or hallucinated section IDs. Never require a model to output its private reasoning.
+- [x] **G5.4** Use a compact evidence-based critic prompt which can say **insufficient** or **mixed**. Only verified evidence can be cited in the final response. Ask it to consider exceptions/definitions found by traversal.
+- [x] **G5.5** Add retry policy: retry **only** when search/evidence is inadequate and `retry_count==0`; ensure no more than two searches total per atomic claim and an overall graph step/time cap.
+- [x] **G5.6** Route conflicting evidence, unresolvable citations, low-confidence judgment or provider failure to `NEEDS_REVIEW`/controlled failure; no confident fabricated answer.
+- [x] **G5.7** Run separate atomic results for multi-claim input; preserve original text and decomposition order. Handle bad decomposition conservatively (review/clear error, no invented extra obligations).
+- [x] **G5.8** Record compact trace metadata: node names, timestamps, tool status, section IDs, hop paths and retry count. **Do not** log credentials, hidden chain-of-thought or sensitive input beyond the defined prototype policy.
 
 **Exit checks**
 
-- [ ] Mock-LLM tests prove direct success, contradiction, insufficient evidence, mixed review, one retry, provider timeout, invalid JSON, empty retrieval and two atomic claims.
-- [ ] No graph test exceeds **one** reformulation per atomic claim or **two** reference hops.
-- [ ] Every citation in all graph outputs passes G4; no LLM generated quote is directly rendered.
-- [ ] Workflow terminates predictably; run status is recorded even when a tool fails.
+- [x] Mock-LLM tests prove direct success, contradiction, insufficient evidence, mixed review, one retry, provider timeout, invalid JSON, empty retrieval and two atomic claims.
+- [x] No graph test exceeds **one** reformulation per atomic claim or **two** reference hops.
+- [x] Every citation in all graph outputs passes G4; no LLM generated quote is directly rendered.
+- [x] Workflow terminates predictably; run status is recorded even when a tool fails.
+
+**G5 sign-off, 2026-11-19.** All 219 backend cases passed with DB/model opt-ins
+on 18 November, including 63 new G5 cases. Default offline checks passed 183
+tests with 36 opt-ins skipped. Actual local and container CLI runs preserved
+the Article 11(1) slice and a two-hop Article 9 quotation. Scripted direct,
+retry and uncertain-review traces are documented in `docs/g5-verification.md`.
+Ruff, frozen-source/OpenAPI validation, frontend lint/types/render and Docker
+DB/API/UI smoke passed. Assessments are explicitly mock outputs. Separate
+approval is required for G6/G7.
 
 ### G6 — Deliver the FastAPI and frontend experience [P0, parallel work]
 
@@ -584,6 +593,10 @@ G3 execution entries:
 | 2026-11-16 | G3 final operational / sign-off | Docker build/start/migration exit 0, DB/API/frontend smoke and actual container hybrid/path CLI passed. Technical-documentation query adds Annex IV then Article 9; explicit Article 43(2) seed reaches Article 17 via Annex VI. Seven ordered-row fingerprints unchanged, corpus/model files have no diff. | **107 tests passed (11.98 s)**; default **84 passed / 23 opt-in skips**; Ruff/OpenAPI/frozen-source/ESLint/TypeScript passed. Observed cached load 1.204 s, warm queries 20–27 ms; not benchmark metrics. | Codex for team | **G3 DONE; local checkpoint only; stop before G4 pending approval** |
 | 2026-11-16 | G4 checkpoint and implementation | Verified a clean G3 at `b8549bce61a4651075336949b3730d03d209eccd`, pushed normally and confirmed the remote SHA. Temporarily disabled Foundation checks for this push with owner approval and restored it to active. Created `goal/g4-quotation-verification` from that commit. Implemented original-offset matching, G3 hit binding, fresh citation serialization and the fixture render guard. | Read-only CLI accepted Article 11(1) at [30, 100) and rejected attribution of the same words to Article 17. | Codex for team | G4 only |
 | 2026-11-16 | G4 acceptance | Checked every section against its root, a cross-chunk span, an actual two-hop hit, malformed and ambiguous proposals, and forged display data. | 156 backend tests passed with DB/model enabled. Default 126 passed and 30 opt-ins skipped. React render, Docker DB/API/UI/CLI, Ruff, ESLint, TypeScript, OpenAPI and frozen snapshot checks passed. All seven database hashes matched G3. | Codex for team | **G4 DONE. Await G5 approval.** |
+
+| 2026-11-18 | G5 checkpoint / implementation | Verified clean G4 at `e73ef84d08ad43e5563d988e6182d6d6eefe8958`. With user approval, temporarily disabled Foundation checks for the normal G4 push and restored active state. Verified remote equality and created `goal/g5-langgraph-workflow`. Added strict state/output schemas, explicit LangGraph nodes/edges, G3/G4 adapters, isolated offline runner and scripted scenarios. | Real local corpus and cached CPU encoder returned Article 11(1) plus Article 9 through two audited hops. Direct, one-retry and review runs completed with exact source citations. | Codex for team | G5 only |
+| 2026-11-18 | G5 acceptance tests | Tested malformed decomposition/assessment, source/offset rejection, mixed/conflicting/uncertain outcomes, resource limits, blocking calls, two/five claims, deterministic execution and reference trust. Initial process timeout test and adversarial diagnostic expectation corrected with failures retained in the G5 report. | **219 passed**, including 63 new G5 cases; default **183 passed / 36 opt-in skips**. Ruff, source/OpenAPI, frontend lint/types/render, backend production build, container workflow and Docker smoke passed. | Codex for team | Offline acceptance PASS |
+| 2026-11-19 | G5 documentation / local checkpoint | Recorded state, node contracts, conditional edges, resource ceilings, source windows, failure behavior and timestamped traces. Preserved frozen source/vector files and database state. Docker restarted for final persistence comparison after continuation. | Detailed results and limits in `docs/g5-verification.md`. Real provider accuracy and final persisted-run UI evaluation remain open at later gates. | Codex for team | **G5 DONE. Await G6/G7 approval.** |
 
 ### Goal sign-off template
 

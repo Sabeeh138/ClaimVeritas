@@ -1,8 +1,8 @@
 # ClaimVeritas architecture
 
-Status: G0–G4 foundation, storage, retrieval and deterministic quotation verification.
+Status: G0–G5 foundation, storage, retrieval, quotation verification and offline LangGraph.
 The authoritative contract is [plan.md](../plan.md);
-[G4 verification](g4-verification.md) records the current acceptance checks.
+[G5 verification](g5-verification.md) records the current acceptance checks.
 
 ```mermaid
 flowchart TD
@@ -20,18 +20,19 @@ flowchart TD
 The diagram describes the target workflow. Implemented components are the health endpoint,
 typed contracts, synthetic preview, offline budget guard, frozen source parser and G2
 PostgreSQL/CPU embedding ingestion, hybrid search, audited reference traversal and quotation
-verification. LangGraph execution and assessment remain future work.
+verification. LangGraph connects these tools with scripted mock assessments.
+Provider integration and persisted API/UI runs remain later work.
 
 The critical path is G0 → G1 corpus → G2 persistence/indexing → G3 retrieval/traversal
 → G4 quote integrity → G5 orchestration → G7 integration → G8 evaluation → G9 submission.
 G6 frontend/API work can start after G0 contract approval, independently of G1–G5.
-G4 stops for approval before G5.
+G5 stops for approval before G6/G7.
 
 The future workflow decomposes at most five claims, retrieves ranked candidates,
 follows checked references at most two hops (ten extra sections per claim), selects
 and verifies original spans, then assesses evidence. Weak retrieval permits one
 reformulation per claim. Failure, conflict or ambiguity produces review/abstention.
-Graph step and wall-time bounds must be implemented and tested in G5.
+G5 enforces per-claim retries, graph steps, call allocations and an isolated-process deadline.
 
 Quote integrity proves only that a substring exists in the pinned source. It does
 not prove entailment, legal accuracy, applicability dates or completeness. Store and
@@ -70,7 +71,7 @@ explicit downward containment steps and visited sets. `scripts/retrieve.py` runs
 these interfaces in a read-only repeatable-read transaction with bounded SQL time.
 
 No stored rows or embeddings change. No quotation/verdict is asserted by retrieval.
-G4/G5 and API/UI integration remain separate gates. Full contracts, ranking choices,
+API/UI integration remains a later gate. Full contracts, ranking choices,
 sample paths and known recall limitations are in [G3 verification](g3-verification.md).
 
 ## G4 quotation boundary
@@ -83,3 +84,22 @@ The read-only CLI uses this path for regulatory text. The standalone fixture
 preview checks its own synthetic source before rendering a quote block. Later
 run persistence and API integration must call the backend serializer on read.
 See the [G4 rules and verification evidence](g4-verification.md).
+
+## G5 workflow boundary
+
+`app.workflow.schemas` defines validated graph state and model outputs.
+`nodes` implements decomposition, retrieval, traversal, source-span selection,
+assessment, routing, reformulation, review and final source revalidation.
+`graph` compiles the explicit LangGraph edges. `tools` adapts G3/G4 without
+changing their storage or trust policies. `offline` opens read-only database
+dependencies with the cached encoder and G0 mock model. `runner` contains
+synchronous execution in a spawned process with a parent-enforced wall deadline.
+
+The graph handles each atomic claim in input order. Only insufficient evidence
+can lead to one alternative query. Conflict, uncertainty and invalid model/tool
+output route to review. Final evidence passes G4 serialization again.
+The returned internal report includes attempt rankings, original citations and
+observable trace events. `scripts/run_workflow.py` exercises that path with JSON
+mock scenarios. Future HTTP integration must retain the process/deadline boundary
+and source revalidation. The [G5 report](g5-verification.md) records state fields,
+node contracts, the transition diagram, failure behavior and measured checks.
