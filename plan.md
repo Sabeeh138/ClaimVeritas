@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G5 DONE (2026-11-19). Offline LangGraph, bounded retry, original-source citations and failure routing verified. G4 is synchronized to GitHub. G5 is a local checkpoint. G0 provider-account checks remain open. Await approval for G6/G7.**
+> State: **G6 DONE (2026-11-21). Offline API and responsive submission/results/reviewer UI verified with PostgreSQL source evidence and append-only reviews. G5 is synchronized to GitHub. G0 provider-account checks remain open. Await approval for G7.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -393,21 +393,29 @@ approval is required for G6/G7.
 
 **Tasks**
 
-- [ ] **G6.1 Backend (Abbas):** Implement typed FastAPI routes from Section 3, input validation, stable error codes, DB session management, health/readiness and a mock workflow adapter.
-- [ ] **G6.2 Frontend (Sabeeh):** Build a clean submission page with examples, character/claim limit guidance, validation, loading, timeout, empty and error states.
-- [ ] **G6.3 Frontend:** Build per-atomic-claim verdict cards and a clear distinct badge for `SUPPORTED`, `CONTRADICTED`, `INSUFFICIENT_EVIDENCE`, `NEEDS_REVIEW`. Avoid confidence percentages not backed by calibration.
-- [ ] **G6.4 Frontend:** Build evidence panels with original quoted text, article/paragraph/annex identifier, official link, corpus edition, retrieved-via method, and expandable reference path/hop count. Visually separate **quote verified** from **claim verdict**.
-- [ ] **G6.5 Backend + frontend:** Build a **simple local reviewer** form with allowed verdict choice, a short note (e.g., ≤1,000 chars), submission status and stored review history/effective outcome. Keep machine verdict immutable.
-- [ ] **G6.6 Frontend:** Make keyboard interactions, focus, contrast, mobile layout, copyable citation and no-result states usable; use semantic labels and accessible status text.
-- [ ] **G6.7 Integration:** Generate/maintain TS types from OpenAPI, configure same-origin/restricted CORS, avoid raw HTML rendering of untrusted legal/model text, and map backend errors to friendly messages.
-- [ ] **G6.8 Deployment safety:** For a **local single-reviewer demo**, clearly label review controls. If remotely hosted without authentication, make reviewer mutations unavailable or restrict access; do not expose an anonymous public override endpoint.
+- [x] **G6.1 Backend (Abbas):** Implement typed FastAPI routes from Section 3, input validation, stable error codes, DB session management, health/readiness and a mock workflow adapter.
+- [x] **G6.2 Frontend (Sabeeh):** Build a clean submission page with examples, character/claim limit guidance, validation, loading, timeout, empty and error states.
+- [x] **G6.3 Frontend:** Build per-atomic-claim verdict cards and a clear distinct badge for `SUPPORTED`, `CONTRADICTED`, `INSUFFICIENT_EVIDENCE`, `NEEDS_REVIEW`. Avoid confidence percentages not backed by calibration.
+- [x] **G6.4 Frontend:** Build evidence panels with original quoted text, article/paragraph/annex identifier, official link, corpus edition, retrieved-via method, and expandable reference path/hop count. Visually separate **quote verified** from **claim verdict**.
+- [x] **G6.5 Backend + frontend:** Build a **simple local reviewer** form with allowed verdict choice, a short note (e.g., ≤1,000 chars), submission status and stored review history/effective outcome. Keep machine verdict immutable.
+- [x] **G6.6 Frontend:** Make keyboard interactions, focus, contrast, mobile layout, copyable citation and no-result states usable; use semantic labels and accessible status text.
+- [x] **G6.7 Integration:** Generate/maintain TS types from OpenAPI, configure same-origin/restricted CORS, avoid raw HTML rendering of untrusted legal/model text, and map backend errors to friendly messages.
+- [x] **G6.8 Deployment safety:** For a **local single-reviewer demo**, clearly label review controls. If remotely hosted without authentication, make reviewer mutations unavailable or restrict access; do not expose an anonymous public override endpoint.
 
 **Exit checks**
 
-- [ ] Frontend lint/typecheck pass; component tests or equivalent smoke checks cover all four verdicts and no evidence.
-- [ ] Mock API yields all required UI states including verified citations and review notes.
-- [ ] A real local API run renders exact DB source text and saves a review without rewriting the original verdict.
-- [ ] A reviewer can trace the result back to the precise official section in **two clicks or fewer** from the result panel.
+- [x] Frontend lint/typecheck pass; component tests or equivalent smoke checks cover all four verdicts and no evidence.
+- [x] Mock API yields all required UI states including verified citations and review notes.
+- [x] A real local API run renders exact DB source text and saves a review without rewriting the original verdict.
+- [x] A reviewer can trace the result back to the precise official section in **two clicks or fewer** from the result panel.
+
+**G6 sign-off, 2026-11-21.** All 221 backend cases passed; offline suite 183 passed
+with 38 opt-ins skipped. UI render checks cover verdicts, loading/error/empty
+states and invalid evidence responses. Browser submission, original source quote,
+review save and reload passed. Mobile width inspection passed. Schema
+`0003_runs_reviews` adds run/review persistence. The seven frozen corpus table
+fingerprints match G5. G6 uses an explicit fixture adapter. LangGraph-to-HTTP
+integration remains G7. See `docs/g6-verification.md`.
 
 ### G7 — Integrate the minimum end-to-end vertical slice [P0]
 
@@ -597,6 +605,9 @@ G3 execution entries:
 | 2026-11-18 | G5 checkpoint / implementation | Verified clean G4 at `e73ef84d08ad43e5563d988e6182d6d6eefe8958`. With user approval, temporarily disabled Foundation checks for the normal G4 push and restored active state. Verified remote equality and created `goal/g5-langgraph-workflow`. Added strict state/output schemas, explicit LangGraph nodes/edges, G3/G4 adapters, isolated offline runner and scripted scenarios. | Real local corpus and cached CPU encoder returned Article 11(1) plus Article 9 through two audited hops. Direct, one-retry and review runs completed with exact source citations. | Codex for team | G5 only |
 | 2026-11-18 | G5 acceptance tests | Tested malformed decomposition/assessment, source/offset rejection, mixed/conflicting/uncertain outcomes, resource limits, blocking calls, two/five claims, deterministic execution and reference trust. Initial process timeout test and adversarial diagnostic expectation corrected with failures retained in the G5 report. | **219 passed**, including 63 new G5 cases; default **183 passed / 36 opt-in skips**. Ruff, source/OpenAPI, frontend lint/types/render, backend production build, container workflow and Docker smoke passed. | Codex for team | Offline acceptance PASS |
 | 2026-11-19 | G5 documentation / local checkpoint | Recorded state, node contracts, conditional edges, resource ceilings, source windows, failure behavior and timestamped traces. Preserved frozen source/vector files and database state. Docker restarted for final persistence comparison after continuation. | Detailed results and limits in `docs/g5-verification.md`. Real provider accuracy and final persisted-run UI evaluation remain open at later gates. | Codex for team | **G5 DONE. Await G6/G7 approval.** |
+
+| 2026-11-21 | G6 checkpoint / API / UI | Verified clean G5 at `8aed6534b7566739f499e1a63a98095bf4c2cde2`, pushed normally with owner-approved temporary workflow disable and restored active state. Added PostgreSQL run/review migration, fixture API adapter, original-source citation revalidation, same-origin Next proxy and responsive claim/results/review UI. | 221 backend cases passed, including actual API persistence checks; default 183 passed / 38 opt-ins skipped. Frontend lint/types, source/OpenAPI and renderer checks passed. | Codex for team | G6 only |
+| 2026-11-21 | G6 acceptance / correction | Browser initially exposed Docker origin mismatch. Corrected and verified four outcomes, loading/error states, real Article 11(1) text, review save/reload and mobile layout. Schema head is 0003_runs_reviews. Seven frozen table fingerprints match G5. | Production builds/startup and local availability passed; details and remaining mock limitations in `docs/g6-verification.md`. | Codex for team | **G6 DONE. Await G7 approval.** |
 
 ### Goal sign-off template
 

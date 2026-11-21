@@ -32,6 +32,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-claimveritas}:${POSTGRES_PASSWORD:-local-demo-only}@db:5432/${POSTGRES_DB:-claimveritas}
       LIVE_LLM_ENABLED: "false"
+      LOCAL_REVIEW_ENABLED: "true"
       LLM_MAX_CALLS: "0"
       LLM_MAX_TOTAL_TOKENS: "0"
       HF_HUB_OFFLINE: "1"
@@ -50,6 +51,8 @@ services:
       timeout: 3s
       retries: 12
   frontend:
+    environment:
+      BACKEND_URL: http://backend:8000
     build:
       context: .
       dockerfile: frontend/Dockerfile

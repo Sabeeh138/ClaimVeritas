@@ -64,7 +64,7 @@ class EvidenceSpan(Contract):
     end: int = Field(gt=0, strict=True)
     verified: Literal[True]
     role: Literal["supports", "contradicts", "context"]
-    retrieval_method: Literal["lexical", "semantic", "hybrid", "reference_hop"]
+    retrieval_method: Literal["lexical", "semantic", "hybrid", "reference_hop", "fixture"]
     retrieval_path: list[ReferenceStep] = Field(max_length=MAX_REFERENCE_HOPS)
 
     @model_validator(mode="after")
@@ -94,6 +94,7 @@ class AtomicResult(Contract):
     retry_count: int = Field(ge=0, le=1)
     evidence: list[EvidenceSpan] = Field(max_length=15)
     review_decision: ReviewDecision | None = None
+    review_history: list[ReviewDecision] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def check_review(self) -> "AtomicResult":

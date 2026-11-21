@@ -27,11 +27,17 @@ def test_validation_does_not_echo_input():
         assert "a" * 1501 not in response.text
 
 
-def test_unimplemented_workflow_is_explicit():
-    with TestClient(create_app()) as client:
+def test_workflow_dependency_errors_are_sanitized():
+    def unavailable():
+        raise RuntimeError("private-db-error")
+
+    with TestClient(
+        create_app(service_factory=unavailable), raise_server_exceptions=False
+    ) as client:
         response = client.post("/api/v1/verify", json={"text": "Synthetic claim"})
-        assert response.status_code == 501
-        assert response.json()["error"]["code"] == "NOT_IMPLEMENTED"
+        assert response.status_code == 500
+        assert response.json()["error"]["code"] == "INTERNAL_ERROR"
+        assert "private-db-error" not in response.text
         assert client.get("/missing").status_code == 404
         assert client.post("/api/v1/health").json()["error"]["code"] == "METHOD_NOT_ALLOWED"
         assert client.get("/api/v1/runs/not-a-uuid").status_code == 422

@@ -8,15 +8,17 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G5 offline LangGraph workflow.**
+**Current stage: G6 offline API and frontend workspace.**
+See [G6 verification](docs/g6-verification.md) for API, UI and persistence checks.
 See [G5 verification](docs/g5-verification.md), [G4 verification](docs/g4-verification.md), [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
 for acceptance evidence and limitations.
 G0 Docker operations passed; provider-account checks remain open.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
 and versioned filesystem source parsing are implemented alongside PostgreSQL corpus
 ingestion/indexing, read-only hybrid retrieval/reference traversal and source-span checks.
-LangGraph now connects the tools using scripted mock assessments. Persistent
-review and the claim-submission UI/API integration remain later goals.
+LangGraph connects the tools using scripted mock assessments. G6 adds a separate
+fixture API adapter, claim submission/results UI and append-only PostgreSQL review
+history. Connecting the LangGraph service to HTTP remains G7.
 The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
@@ -62,9 +64,14 @@ In another terminal at repository root:
 npm --prefix frontend run dev
 ```
 
-Open http://localhost:3000 for the synthetic preview, http://localhost:8000/docs for
+Open http://localhost:3000 for the offline workspace, http://localhost:8000/docs for
 the initial contract, and http://localhost:8000/api/v1/health for liveness.
-The preview reads a versioned JSON fixture; no DB, key or model download is needed.
+The workspace needs the existing migrated G2 database and source snapshot.
+Use one nonempty line per claim, up to five lines and 1,500 characters.
+Select an offline example or Try all four outcomes, submit, then inspect evidence
+and save a reviewer note. Copy the saved run ID to load the result later.
+For host-only review writes set LOCAL_REVIEW_ENABLED=true in the backend environment.
+Compose enables review writes for its loopback-bound local demo.
 
 ## Docker setup (verified on Windows Docker Desktop on 2026-11-16)
 
@@ -211,12 +218,14 @@ authorize or trigger paid usage. Keep keys out of chat, source and logs.
 
 ## Current API behavior
 
-| Route | G0 behavior |
+| Route | G6 behavior |
 |---|---|
 | `GET /api/v1/health` | 200 liveness JSON |
-| `POST /api/v1/verify` | Validates request; 501 `NOT_IMPLEMENTED` for valid input |
-| `GET /api/v1/runs/{run_id}` | Validates UUID; 501 until persistence exists |
-| `POST /api/v1/results/{result_id}/reviews` | Validates request; 501 until review service exists |
+| `POST /api/v1/verify` | Creates a persisted offline fixture run |
+| `GET /api/v1/runs/{run_id}` | Loads a saved run with freshly verified citations and review history |
+| `GET /api/v1/runs/{run_id}/evidence` | Returns verified evidence |
+| `POST /api/v1/results/{result_id}/reviews` | Appends a local review when explicitly enabled |
+| `GET /api/v1/ready` | Checks database connection and run-table availability |
 
 Errors use a stable `error.code` / `error.message` envelope. The fixture covers all
 four verdicts, exact synthetic text and a synthetic review; it is not an evaluation
@@ -228,13 +237,13 @@ result. G4 checks regulatory quotations through its Python service and read-only
   check `docker version` / `docker compose version`. No system installation is performed by G0.
 - Frozen dependency mismatch: regenerate the relevant lockfile deliberately, review
   changes, and rerun checks; do not bypass the lockfile in CI or Docker.
-- `501`: expected for future-goal endpoints; the G0 preview does not submit claims.
+- Disabled reviewer writes return 403. Enable them only for the local single-reviewer demo.
 - Missing model cache: no cache is needed for normal offline foundation/unit tests.
   Real inference requires explicit `prepare-model`; cached inference makes no downloads.
-- Database corpus readiness is separate from process liveness and the synthetic UI.
+- Database corpus readiness is separate from process liveness.
   No final benchmark, legal accuracy or application quote-integrity performance
   claims can be made from source parsing checks.
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. G6 and G7 require separate approval.
+for the $100 cap and actual costs. G7 requires separate approval.

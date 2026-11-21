@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ClaimVeritas | Foundation preview",
-  description: "Offline synthetic API contract preview for ClaimVeritas.",
+  title: "ClaimVeritas | Research workspace",
+  description: "Inspect original source quotations and record reviewable claim decisions.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

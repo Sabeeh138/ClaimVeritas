@@ -221,3 +221,14 @@ Keep HTTP run persistence and frontend work at their existing G6/G7 gates.
 The existing provider guard remains disabled. Offline byte allocations and mock
 call caps are separate from future approved provider token and spend accounting.
 Full decisions, limitations and tests are in [G5 verification](g5-verification.md).
+
+## D012 — G6 API and local review, approved 2026-11-21
+
+Use the existing contracts with additive review history and fixture provenance.
+Implement an explicit fixture adapter at the API boundary while G7 owns actual
+LangGraph integration. Each nonempty line is one mock atomic claim. Exact demo
+statements exercise three outcomes; unmatched text receives a labelled insufficient
+fixture result. Source evidence is selected from Article 11(1) and checked through G4.
+Use four additive PostgreSQL tables, immutable-row triggers and append-only reviews.
+Keep review writes disabled by default and enable them only in the local demo.
+Use a same-origin Next proxy and preserve provider zero-call defaults.

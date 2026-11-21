@@ -18,6 +18,7 @@ class Settings(BaseSettings):
         "postgresql+psycopg://claimveritas:local-demo-only@127.0.0.1:5432/claimveritas"
     )
     live_llm_enabled: bool = False
+    local_review_enabled: bool = False
     llm_provider: str = "openai"
     llm_model: str = "gpt-6.1-sol"
     llm_api_key: SecretStr = SecretStr("")

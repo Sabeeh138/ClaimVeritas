@@ -1,26 +1,41 @@
 """Foundation HTTP application. Verification and review are future-goal contracts."""
 
 import logging
+from functools import lru_cache
 from uuid import UUID
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from sqlalchemy import create_engine, text
 from starlette.exceptions import HTTPException
 
 from app.api.schemas import (
     ErrorResponse,
+    EvidenceSpan,
     HealthResponse,
     ReviewDecision,
     ReviewRequest,
     RunResponse,
     VerifyRequest,
 )
+from app.api.service import DemoService
+from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
 
 
-def create_app() -> FastAPI:
+@lru_cache
+def demo_service():
+    engine = create_engine(
+        Settings().database_url.get_secret_value(),
+        connect_args={"connect_timeout": 5},
+        hide_parameters=True,
+    )
+    return DemoService(engine)
+
+
+def create_app(service_factory=demo_service) -> FastAPI:
     app = FastAPI(title="ClaimVeritas", version="0.1.0", debug=False)
 
     @app.exception_handler(RequestValidationError)
@@ -42,6 +57,9 @@ def create_app() -> FastAPI:
             404: ("NOT_FOUND", "Route not found."),
             405: ("METHOD_NOT_ALLOWED", "Method not allowed."),
             501: ("NOT_IMPLEMENTED", "Available in a later goal."),
+            503: ("INTERNAL_ERROR", "Local data is unavailable. Check database readiness."),
+            403: ("INVALID_INPUT", "Reviewer writes are disabled."),
+            422: ("INVALID_INPUT", "Use at most five nonempty lines."),
         }.get(exc.status_code, ("INTERNAL_ERROR", "The request could not be completed."))
         return JSONResponse(
             status_code=exc.status_code,
@@ -76,17 +94,39 @@ def create_app() -> FastAPI:
 
     @app.post("/api/v1/verify", response_model=RunResponse, responses=errors)
     def verify(_body: VerifyRequest) -> RunResponse:
-        raise HTTPException(status_code=501)
+        return service_factory().submit(_body.text)
 
     @app.get("/api/v1/runs/{run_id}", response_model=RunResponse, responses=errors)
     def get_run(run_id: UUID) -> RunResponse:
-        raise HTTPException(status_code=501)
+        return service_factory().get(run_id)
+
+    @app.get("/api/v1/runs/{run_id}/evidence", response_model=list[EvidenceSpan])
+    def evidence(run_id: UUID):
+        return [
+            e for result in service_factory().get(run_id).atomic_results for e in result.evidence
+        ]
+
+    @app.get("/api/v1/ready")
+    def readiness():
+        with service_factory().engine.connect() as connection:
+            connection.execute(text("SELECT 1 FROM runs LIMIT 1"))
+        return {"status": "ok", "mode": "offline"}
 
     @app.post(
         "/api/v1/results/{result_id}/reviews", response_model=ReviewDecision, responses=errors
     )
-    def review(result_id: UUID, _body: ReviewRequest) -> ReviewDecision:
-        raise HTTPException(status_code=501)
+    def review(result_id: UUID, _body: ReviewRequest, request: Request) -> ReviewDecision:
+        if not Settings().local_review_enabled:
+            raise HTTPException(403)
+        origin = request.headers.get("origin")
+        if origin and origin not in {
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        }:
+            raise HTTPException(403)
+        return service_factory().review(result_id, _body)
 
     return app
 

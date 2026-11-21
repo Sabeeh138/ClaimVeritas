@@ -1,8 +1,8 @@
 # ClaimVeritas architecture
 
-Status: G0–G5 foundation, storage, retrieval, quotation verification and offline LangGraph.
+Status: G0–G6 foundation, storage, retrieval, quotation verification, offline LangGraph and UI/API.
 The authoritative contract is [plan.md](../plan.md);
-[G5 verification](g5-verification.md) records the current acceptance checks.
+[G6 verification](g6-verification.md) records the current acceptance checks.
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,7 @@ Provider integration and persisted API/UI runs remain later work.
 The critical path is G0 → G1 corpus → G2 persistence/indexing → G3 retrieval/traversal
 → G4 quote integrity → G5 orchestration → G7 integration → G8 evaluation → G9 submission.
 G6 frontend/API work can start after G0 contract approval, independently of G1–G5.
-G5 stops for approval before G6/G7.
+G6 stops for approval before G7.
 
 The future workflow decomposes at most five claims, retrieves ranked candidates,
 follows checked references at most two hops (ten extra sections per claim), selects
@@ -103,3 +103,14 @@ observable trace events. `scripts/run_workflow.py` exercises that path with JSON
 mock scenarios. Future HTTP integration must retain the process/deadline boundary
 and source revalidation. The [G5 report](g5-verification.md) records state fields,
 node contracts, the transition diagram, failure behavior and measured checks.
+
+## G6 application boundary
+
+Next.js uses a same-origin server proxy to call the FastAPI fixture adapter.
+PostgreSQL stores runs, ordered atomic results, complete G4 evidence proofs and
+append-only reviewer decisions. The API revalidates quotations against the pinned
+source on writes and reads. The responsive client renders individual outcomes,
+original quotations, direct official links and review history. Local reviewer
+writes require an explicit setting and approved loopback browser origin.
+The G6 adapter uses explicit scripted statements and labels every outcome as mock.
+G7 will replace it with the existing LangGraph service.
