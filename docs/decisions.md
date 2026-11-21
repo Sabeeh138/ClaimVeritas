@@ -232,3 +232,19 @@ fixture result. Source evidence is selected from Article 11(1) and checked throu
 Use four additive PostgreSQL tables, immutable-row triggers and append-only reviews.
 Keep review writes disabled by default and enable them only in the local demo.
 Use a same-origin Next proxy and preserve provider zero-call defaults.
+
+## D013 — G7 integrated offline execution, approved 2026-11-21
+
+Replace the production fixture submission path with the existing isolated G5
+LangGraph and G3/G4 dependencies. Keep the hosted LLM explicitly mocked through
+a visible scenario choice, with conservative default insufficiency. Derive source
+selections from actual tool windows. Preserve model judgments separately from
+quotation integrity. Account/model entitlement remains separate provider work.
+
+Extend the G6 relational tables through Alembic. Reserve an idempotent running UUID,
+persist complete validated outputs atomically and permit one terminal transition.
+Preserve claim offsets, retries, attempts, trace, usage and original suggestions.
+Include containment steps separately from the two legal hops in API paths and
+revalidate persisted provenance against the frozen audit. Restore saved results
+from a URL run ID. Keep development feature work frozen after G7, pending G8
+evaluation approval. Evidence and limits are documented in the G7 report.

@@ -32,7 +32,7 @@ async function proxy(
             ? { Origin: request.headers.get("origin")! }
             : {}),
         },
-        signal: AbortSignal.timeout(20000),
+        signal: AbortSignal.timeout(120000),
         cache: "no-store",
       },
     );

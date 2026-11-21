@@ -12,6 +12,11 @@ def _worker(pipe, factory, text, limits):
     def progress(state):
         # Only structured events and claim mapping cross before final quote serialization.
         data = state.model_dump(exclude={"initial", "linked", "evidence", "results", "assessment"})
+        # Keep completed claim retry/attempt metadata for a later hard timeout.
+        # No evidence or model explanations cross this progress boundary.
+        data["results"] = [
+            result.model_dump(exclude={"evidence", "assessment"}) for result in state.results
+        ]
         pipe.send(("progress", data))
 
     try:

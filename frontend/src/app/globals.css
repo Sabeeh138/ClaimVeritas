@@ -156,6 +156,7 @@ summary {
   color: #624515;
 }
 .evidence {
+  overflow-wrap: anywhere;
   margin-top: 24px;
   padding-top: 20px;
   border-top: 1px solid #dde1d8;

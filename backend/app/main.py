@@ -1,4 +1,4 @@
-"""Foundation HTTP application. Verification and review are future-goal contracts."""
+"""Integrated offline ClaimVeritas HTTP application with source-checked evidence."""
 
 import logging
 from functools import lru_cache
@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine
 from starlette.exceptions import HTTPException
 
 from app.api.schemas import (
@@ -19,7 +19,7 @@ from app.api.schemas import (
     RunResponse,
     VerifyRequest,
 )
-from app.api.service import DemoService
+from app.api.workflow_service import WorkflowService
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -32,10 +32,16 @@ def demo_service():
         connect_args={"connect_timeout": 5},
         hide_parameters=True,
     )
-    return DemoService(engine)
+    return WorkflowService(engine)
 
 
 def create_app(service_factory=demo_service) -> FastAPI:
+    application_logger = logging.getLogger("app")
+    if not application_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+        application_logger.addHandler(handler)
+    application_logger.setLevel(logging.INFO)
     app = FastAPI(title="ClaimVeritas", version="0.1.0", debug=False)
 
     @app.exception_handler(RequestValidationError)
@@ -60,7 +66,26 @@ def create_app(service_factory=demo_service) -> FastAPI:
             503: ("INTERNAL_ERROR", "Local data is unavailable. Check database readiness."),
             403: ("INVALID_INPUT", "Reviewer writes are disabled."),
             422: ("INVALID_INPUT", "Use at most five nonempty lines."),
+            409: ("INVALID_INPUT", "Request ID already belongs to a different submission."),
         }.get(exc.status_code, ("INTERNAL_ERROR", "The request could not be completed."))
+        remedies = {
+            "CORPUS_UNAVAILABLE": (
+                "Pinned source unavailable. Check data/ and run scripts/ingest.py --check."
+            ),
+            "MODEL_CACHE_UNAVAILABLE": (
+                "Embedding cache unavailable. Restore the pinned .cache/fastembed files."
+            ),
+            "DATABASE_UNAVAILABLE": (
+                "Database unavailable or unprepared. Start Docker, apply migrations "
+                "and run scripts/corpus_db.py check."
+            ),
+            "PROVIDER_DISABLED": (
+                "Hosted calls are disabled. Set LIVE_LLM_ENABLED=false. "
+                "Offline mode needs no API key."
+            ),
+        }
+        if exc.status_code == 503 and exc.detail in remedies:
+            message = remedies[exc.detail]
         return JSONResponse(
             status_code=exc.status_code,
             content={
@@ -85,7 +110,7 @@ def create_app(service_factory=demo_service) -> FastAPI:
             },
         )
 
-    errors = {422: {"model": ErrorResponse}, 501: {"model": ErrorResponse}}
+    errors = {status: {"model": ErrorResponse} for status in (403, 404, 409, 422, 500, 503)}
 
     @app.get("/api/v1/health", response_model=HealthResponse)
     def health() -> HealthResponse:
@@ -94,7 +119,7 @@ def create_app(service_factory=demo_service) -> FastAPI:
 
     @app.post("/api/v1/verify", response_model=RunResponse, responses=errors)
     def verify(_body: VerifyRequest) -> RunResponse:
-        return service_factory().submit(_body.text)
+        return service_factory().submit_request(_body)
 
     @app.get("/api/v1/runs/{run_id}", response_model=RunResponse, responses=errors)
     def get_run(run_id: UUID) -> RunResponse:
@@ -108,9 +133,7 @@ def create_app(service_factory=demo_service) -> FastAPI:
 
     @app.get("/api/v1/ready")
     def readiness():
-        with service_factory().engine.connect() as connection:
-            connection.execute(text("SELECT 1 FROM runs LIMIT 1"))
-        return {"status": "ok", "mode": "offline"}
+        return service_factory().ready()
 
     @app.post(
         "/api/v1/results/{result_id}/reviews", response_model=ReviewDecision, responses=errors

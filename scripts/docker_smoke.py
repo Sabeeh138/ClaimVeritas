@@ -57,12 +57,17 @@ def main() -> None:
         )
     )
     stage = database["migration_versions"]
-    if stage not in (["0001_vector_extension"], ["0002_corpus_storage"], ["0003_runs_reviews"]):
+    if stage not in (
+        ["0001_vector_extension"],
+        ["0002_corpus_storage"],
+        ["0003_runs_reviews"],
+        ["0004_workflow_runs"],
+    ):
         raise RuntimeError("Unexpected Alembic migration version.")
     if not database["vector_version"]:
         raise RuntimeError("pgvector extension is unavailable.")
     expected = ["alembic_version"]
-    if stage in (["0002_corpus_storage"], ["0003_runs_reviews"]):
+    if stage in (["0002_corpus_storage"], ["0003_runs_reviews"], ["0004_workflow_runs"]):
         expected += [
             "documents",
             "embedding_chunks",
@@ -72,7 +77,7 @@ def main() -> None:
             "section_references",
             "sections",
         ]
-    if stage == ["0003_runs_reviews"]:
+    if stage in (["0003_runs_reviews"], ["0004_workflow_runs"]):
         expected += ["runs", "atomic_results", "evidence_spans", "review_decisions"]
     if database["public_tables"] != sorted(expected) or database["vector_indexes"]:
         raise RuntimeError("Unexpected application tables or approximate vector indexes.")
@@ -91,7 +96,7 @@ assert not s.live_llm_enabled and s.llm_max_calls == 0 and s.llm_max_total_token
 print(json.dumps({'backend_database_connection': True, 'live_calls_disabled': True}))
 """
     print(compose("exec", "-T", "backend", "python", "-c", backend_probe))
-    if stage in (["0002_corpus_storage"], ["0003_runs_reviews"]):
+    if stage in (["0002_corpus_storage"], ["0003_runs_reviews"], ["0004_workflow_runs"]):
         print(compose("exec", "-T", "backend", "python", "scripts/corpus_db.py", "check"))
     with urllib.request.urlopen("http://127.0.0.1:8000/api/v1/health", timeout=10) as response:
         health = json.load(response)

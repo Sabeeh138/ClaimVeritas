@@ -8,6 +8,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from app.api.provenance import present_retrieval
 from app.api.schemas import ReviewDecision, ReviewRequest, RunResponse, Verdict
 from app.ingestion.snapshot import load_snapshot
 from app.verification.service import QuoteVerifier
@@ -29,13 +30,17 @@ class DemoService:
     def verifier(self, connection):
         return QuoteVerifier(connection, load_snapshot(ROOT / "data"))
 
+    def submit_request(self, body):
+        return self.submit(body.text)
+
     def submit(self, statement):
         claims = [line.strip() for line in statement.splitlines() if line.strip()]
         if len(claims) > 5:
             raise HTTPException(422)
         run_id, now = uuid4(), datetime.now(UTC)
         with self.engine.begin() as conn:
-            verifier = self.verifier(conn)
+            snapshot = load_snapshot(ROOT / "data")
+            verifier = QuoteVerifier(conn, snapshot)
             doc = verifier.document
             conn.execute(
                 text("""
@@ -95,7 +100,8 @@ class DemoService:
             )
             if run is None:
                 raise HTTPException(404)
-            verifier = self.verifier(conn)
+            snapshot = load_snapshot(ROOT / "data")
+            verifier = QuoteVerifier(conn, snapshot)
             if (
                 run["document_id"] != verifier.document["id"]
                 or run["corpus_sha256"] != verifier.document["raw_sha256"]
@@ -117,6 +123,15 @@ class DemoService:
                         or proof["canonical_section_id"] != stored["section_id"]
                     ):
                         raise HTTPException(503)
+                    provenance = {
+                        "role": "context",
+                        "retrieval_method": "fixture",
+                        "retrieval_path": [],
+                    }
+                    if run["model_id"] == "offline-scripted-mock":
+                        provenance = present_retrieval(
+                            verifier, snapshot, stored["retrieval"], proof
+                        )
                     evidence.append(
                         {
                             **{
@@ -131,9 +146,7 @@ class DemoService:
                                     "verified",
                                 )
                             },
-                            "role": "context",
-                            "retrieval_method": "fixture",
-                            "retrieval_path": [],
+                            **provenance,
                         }
                     )
                 reviews = [
@@ -153,7 +166,8 @@ class DemoService:
                         machine_verdict=row["machine_verdict"],
                         needs_review=row["needs_review"],
                         reasoning=row["reasoning"],
-                        retry_count=0,
+                        retry_count=row["retry_count"],
+                        workflow_metadata=row["workflow_metadata"],
                         evidence=evidence,
                         review_decision=reviews[-1] if reviews else None,
                         review_history=reviews,
@@ -162,13 +176,25 @@ class DemoService:
             return RunResponse(
                 run_id=run["id"],
                 input_text=run["input_text"],
-                status="completed",
+                status=run["status"],
                 document_version=run["document_id"],
                 corpus_sha256=run["corpus_sha256"],
                 model_id=run["model_id"],
                 started_at=run["started_at"],
                 completed_at=run["completed_at"],
-                duration_ms=0,
+                duration_ms=max(
+                    0,
+                    int(
+                        (
+                            (run["completed_at"] or datetime.now(UTC)) - run["started_at"]
+                        ).total_seconds()
+                        * 1000
+                    ),
+                ),
+                mock_scenario=run["mock_scenario"],
+                trace=run["trace"],
+                usage=run["usage"],
+                errors=run["errors"],
                 atomic_results=results,
             )
 

@@ -6,9 +6,19 @@ reservation and approved usage accounting before it may implement this interface
 
 from collections import deque
 from collections.abc import Iterable
-from typing import Protocol, TypeVar
+from typing import Literal, Protocol, TypeVar
 
 from pydantic import BaseModel
+
+MockScenario = Literal[
+    "insufficient",
+    "supported",
+    "contradicted",
+    "review",
+    "linked",
+    "retry_success",
+    "retry_abstain",
+]
 
 ResponseT = TypeVar("ResponseT", bound=BaseModel)
 

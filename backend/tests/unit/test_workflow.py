@@ -361,6 +361,54 @@ def test_invalid_state_and_repeat_retry_rejected():
     assert final.phase == "mark_review" and final.errors == ["retry_limit"]
 
 
+def test_worker_progress_preserves_retry_metadata_without_quotations():
+    import copy
+    from contextlib import contextmanager
+
+    from app.workflow.runner import _worker
+    from tests.workflow_support import CLAIM, SyntheticTools, assessment, decomposition, selection
+
+    class Pipe:
+        messages = []
+
+        def send(self, message):
+            self.messages.append(copy.deepcopy(message))
+
+        def close(self):
+            pass
+
+    @contextmanager
+    def factory():
+        yield (
+            MockModelClient(
+                [
+                    decomposition(CLAIM),
+                    selection(),
+                    assessment("insufficient"),
+                    {"query": "assessment requirements"},
+                    selection(),
+                    assessment(),
+                ]
+            ),
+            SyntheticTools(),
+        )
+
+    pipe = Pipe()
+    _worker(pipe, factory, CLAIM, Limits())
+    progress = [
+        payload for kind, payload in pipe.messages if kind == "progress" and payload["results"]
+    ]
+    assert progress
+    recorded = progress[-1]["results"][0]
+    assert recorded["retry_count"] == 1 and len(recorded["queries"]) == 2
+    assert "evidence" not in recorded and "assessment" not in recorded
+    from app.workflow.nodes import abort
+
+    recovered = abort(State.model_validate(progress[-1]), "deadline")
+    assert recovered.results[0].retry_count == 1
+    assert recovered.results[0].evidence == []
+
+
 def test_invalid_model_instance_is_revalidated():
     class ForgedModel(MockModelClient):
         def complete(self, **kwargs):

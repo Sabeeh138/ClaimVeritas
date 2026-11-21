@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import type { components } from "@/lib/api.generated";
 type Run = components["schemas"]["RunResponse"];
 type Result = components["schemas"]["AtomicResult"];
@@ -10,26 +10,68 @@ const verdicts = [
   "NEEDS_REVIEW",
 ] as const;
 const examples = [
-  "Technical documentation must be prepared before market placement.",
-  "Technical documentation may always be prepared after market placement.",
-  "The requirements have uncertain applicability to my system.",
-  "The corpus establishes a worldwide tax rate.",
-];
+  {
+    text: "Technical documentation must be prepared before market placement.",
+    scenario: "supported",
+  },
+  {
+    text: "Technical documentation may always be prepared after market placement.",
+    scenario: "contradicted",
+  },
+  {
+    text: "technical documentation prepared before placing a system on the market",
+    scenario: "linked",
+  },
+  {
+    text: "The requirements have uncertain applicability to my system.",
+    scenario: "review",
+  },
+  {
+    text: "The corpus establishes a worldwide tax rate.",
+    scenario: "insufficient",
+  },
+] as const;
+type Scenario = NonNullable<
+  components["schemas"]["VerifyRequest"]["mock_scenario"]
+>;
+
+function rememberRun(id: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("run", id);
+  window.history.replaceState(null, "", url);
+}
 
 export function parseRun(value: unknown): Run {
   const run = value as Run;
   if (
     !run ||
     typeof run.run_id !== "string" ||
-    run.model_id !== "offline-g6-fixture" ||
+    !["offline-g6-fixture", "offline-scripted-mock"].includes(run.model_id) ||
+    !["running", "completed", "failed"].includes(run.status) ||
+    typeof run.document_version !== "string" ||
+    !/^[a-f0-9]{64}$/.test(run.corpus_sha256) ||
+    (run.trace !== undefined &&
+      (!Array.isArray(run.trace) ||
+        run.trace.length > 5000 ||
+        run.trace.some(
+          (event) =>
+            !event ||
+            typeof event.node !== "string" ||
+            typeof event.operation !== "string" ||
+            typeof event.status !== "string",
+        ))) ||
     !Array.isArray(run.atomic_results) ||
-    !run.atomic_results.length ||
+    (run.status === "completed" && !run.atomic_results.length) ||
     run.atomic_results.length > 5
   )
     throw new Error("Invalid API result.");
   for (const result of run.atomic_results) {
     if (
       !verdicts.includes(result.machine_verdict) ||
+      typeof result.result_id !== "string" ||
+      !Number.isInteger(result.retry_count) ||
+      result.retry_count < 0 ||
+      result.retry_count > 1 ||
       typeof result.atomic_claim !== "string" ||
       typeof result.reasoning !== "string" ||
       !Array.isArray(result.evidence) ||
@@ -47,11 +89,36 @@ export function parseRun(value: unknown): Run {
         e.start < 0 ||
         e.end - e.start !== Array.from(e.quote).length ||
         !e.canonical_section_id.startsWith(run.document_version + ":") ||
+        !Array.isArray(e.retrieval_path) ||
+        e.retrieval_path.length > 128 ||
+        e.retrieval_path.filter((p) => (p.kind ?? "reference") === "reference")
+          .length > 2 ||
         !e.source_url.startsWith(
           "https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng#",
         )
       )
         throw new Error("Invalid evidence response.");
+      let previousTarget: string | undefined;
+      for (const step of e.retrieval_path) {
+        if (
+          !step ||
+          !["reference", "containment"].includes(step.kind ?? "reference") ||
+          step.verified !== true ||
+          typeof step.from_section_id !== "string" ||
+          typeof step.to_section_id !== "string" ||
+          !step.from_section_id.startsWith(run.document_version + ":") ||
+          !step.to_section_id.startsWith(run.document_version + ":") ||
+          (previousTarget !== undefined &&
+            step.from_section_id !== previousTarget)
+        )
+          throw new Error("Invalid retrieval path.");
+        previousTarget = step.to_section_id;
+      }
+      if (
+        previousTarget !== undefined &&
+        previousTarget !== e.canonical_section_id
+      )
+        throw new Error("Incorrect evidence attribution.");
     }
   }
   return run;
@@ -61,15 +128,26 @@ export async function api(path: string, body?: unknown): Promise<unknown> {
     method: body === undefined ? "GET" : "POST",
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(125000),
     cache: "no-store",
   });
-  if (!response.ok)
-    throw new Error(
+  if (!response.ok) {
+    let message =
       response.status === 404
         ? "Result not found."
-        : "Request failed. Check the local services and retry.",
-    );
+        : "Request failed. Check the local services and retry.";
+    try {
+      const problem = await response.json();
+      if (
+        typeof problem?.error?.message === "string" &&
+        problem.error.message.length <= 600
+      )
+        message = problem.error.message;
+    } catch {
+      /* A non-JSON failure retains the safe fallback. */
+    }
+    throw new Error(message);
+  }
   return response.json();
 }
 function Review({
@@ -157,9 +235,7 @@ export function ResultCards({
           <h2>{result.atomic_claim}</h2>
           <p>{result.reasoning}</p>
           {result.needs_review && <p>Human review requested</p>}
-          {!result.evidence.length && (
-            <p>No verified evidence for this fixture.</p>
-          )}
+          {!result.evidence.length && <p>No verified evidence available.</p>}
           {result.evidence
             .filter((e) => e.verified === true)
             .map((e, i) => (
@@ -179,11 +255,18 @@ export function ResultCards({
                   {e.retrieval_path.length ? (
                     e.retrieval_path.map((p, n) => (
                       <p key={n}>
-                        {p.from_section_id} → {p.to_section_id}
+                        {p.kind ?? "reference"} · {p.from_section_id} →{" "}
+                        {p.to_section_id}
+                        {p.reference_id && (
+                          <span className="metadata">
+                            {" "}
+                            · occurrence {p.reference_id}
+                          </span>
+                        )}
                       </p>
                     ))
                   ) : (
-                    <p>Direct source selection in offline fixture.</p>
+                    <p>Initial retrieval result.</p>
                   )}
                   <button
                     onClick={() =>
@@ -198,6 +281,7 @@ export function ResultCards({
               </section>
             ))}
           <Review result={result} refresh={refresh} />
+          <p className="metadata">Retrieval retries · {result.retry_count}/1</p>
         </article>
       ))}
     </section>
@@ -226,9 +310,35 @@ export function ResultArea({
       ) : run ? (
         <>
           <p className="metadata">
-            Offline mock assessment · saved run {run.run_id}
+            Offline mock assessment · {run.mock_scenario} · saved run{" "}
+            {run.run_id}
           </p>
+          <p className="metadata">
+            Run {run.status} · {(run.duration_ms / 1000).toFixed(2)} s ·{" "}
+            {run.usage?.model_calls ?? 0} mock model calls
+          </p>
+          {run.status === "running" && (
+            <p role="status">
+              Processing continues. Load this saved run again shortly.
+            </p>
+          )}
+          {run.status === "failed" && (
+            <p role="alert">
+              The workflow stopped safely. Check local services.
+              {run.errors?.join(", ")}
+            </p>
+          )}
           <ResultCards run={run} refresh={refresh} />
+          <details>
+            <summary>Execution trace</summary>
+            {(run.trace ?? []).map((event, i) => (
+              <p className="metadata" key={i}>
+                {String(event.node)} · {String(event.operation)} ·{" "}
+                {String(event.status)}· claim {Number(event.claim_index) + 1} ·
+                retry {String(event.retry_count)}
+              </p>
+            ))}
+          </details>
         </>
       ) : (
         <div className="empty">
@@ -242,14 +352,56 @@ export function ResultArea({
   );
 }
 
-export function Workspace() {
+export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
   const [text, setText] = useState("");
   const [run, setRun] = useState<Run | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(Boolean(initialRunId));
   const [error, setError] = useState("");
-  const [savedId, setSavedId] = useState("");
+  const [savedId, setSavedId] = useState(initialRunId);
+  const [scenario, setScenario] = useState<Scenario>("insufficient");
+  const lastRequest = useRef({ key: "", id: "" });
+  const [readiness, setReadiness] = useState("Checking local dependencies…");
+  useEffect(() => {
+    let active = true;
+    api("ready")
+      .then(() => {
+        if (active) setReadiness("Local corpus and CPU cache ready.");
+      })
+      .catch((error) => {
+        if (active)
+          setReadiness(
+            error instanceof Error
+              ? error.message
+              : "Local services unavailable. Start Docker and check readiness.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  useEffect(() => {
+    const id = initialRunId;
+    if (!id) return;
+    let active = true;
+    api("runs/" + encodeURIComponent(id))
+      .then((data) => {
+        const loaded = parseRun(data);
+        if (active) setRun(loaded);
+      })
+      .catch(() => {
+        if (active) setError("Cannot load that saved result.");
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialRunId]);
   async function load() {
-    setRun(parseRun(await api("runs/" + encodeURIComponent(savedId))));
+    const loaded = parseRun(await api("runs/" + encodeURIComponent(savedId)));
+    setRun(loaded);
+    rememberRun(loaded.run_id);
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -265,12 +417,26 @@ export function Workspace() {
     setBusy(true);
     setRun(null);
     try {
-      const data = parseRun(await api("verify", { text }));
+      const key = JSON.stringify([text, scenario]);
+      if (lastRequest.current.key !== key)
+        lastRequest.current = { key, id: crypto.randomUUID() };
+      setSavedId(lastRequest.current.id);
+      rememberRun(lastRequest.current.id);
+      const data = parseRun(
+        await api("verify", {
+          text,
+          mock_scenario: scenario,
+          request_id: lastRequest.current.id,
+        }),
+      );
       setRun(data);
       setSavedId(data.run_id);
-    } catch {
+    } catch (error) {
       setError(
-        "Submission failed or timed out. Check local services and retry.",
+        (error instanceof Error
+          ? error.message
+          : "Submission failed or timed out.") +
+          " Load the saved run ID to check progress before retrying.",
       );
     } finally {
       setBusy(false);
@@ -279,6 +445,9 @@ export function Workspace() {
   return (
     <div className="workspace">
       <section className="input-panel">
+        <p role="status" className="metadata">
+          {readiness}
+        </p>
         <form onSubmit={submit}>
           <label htmlFor="claim">What would you like to check?</label>
           <textarea
@@ -295,19 +464,48 @@ export function Workspace() {
           <button disabled={busy || !text.trim()}>
             {busy ? "Checking source…" : "Check claim"}
           </button>
+          <label>
+            Offline mock assessment scenario
+            <select
+              value={scenario}
+              onChange={(e) => setScenario(e.target.value as Scenario)}
+            >
+              <option value="insufficient">Insufficient evidence</option>
+              <option value="supported">Controlled support</option>
+              <option value="contradicted">Controlled contradiction</option>
+              <option value="review">Conflicting / needs review</option>
+              <option value="linked">Support with a referenced section</option>
+              <option value="retry_success">One retry then support</option>
+              <option value="retry_abstain">One retry then insufficient</option>
+            </select>
+          </label>
         </form>
         <details>
           <summary>Try an offline example</summary>
           {examples.map((e) => (
-            <button className="example" key={e} onClick={() => setText(e)}>
-              {e}
+            <button
+              className="example"
+              key={e.text}
+              onClick={() => {
+                setText(e.text);
+                setScenario(e.scenario);
+              }}
+            >
+              {e.text}
             </button>
           ))}
           <button
             className="example"
-            onClick={() => setText(examples.join("\n"))}
+            onClick={() =>
+              setText(
+                examples
+                  .slice(0, 2)
+                  .map((e) => e.text)
+                  .join("\n"),
+              )
+            }
           >
-            Try all four outcomes
+            Try multiple claims
           </button>
         </details>
         <form

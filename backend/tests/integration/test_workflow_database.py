@@ -73,7 +73,7 @@ def test_real_workflow_paths_quotes_and_original_database(actual_tools, name, ve
     )
     assert repo.connection.execute(
         text("SELECT version_num FROM alembic_version")
-    ).scalar_one() == ("0003_runs_reviews")
+    ).scalar_one() == ("0004_workflow_runs")
 
 
 @pytest.mark.parametrize("include_diagnostics", [False, True])

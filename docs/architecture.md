@@ -1,8 +1,8 @@
 # ClaimVeritas architecture
 
-Status: G0–G6 foundation, storage, retrieval, quotation verification, offline LangGraph and UI/API.
+Status: G0–G7 integrated offline application.
 The authoritative contract is [plan.md](../plan.md);
-[G6 verification](g6-verification.md) records the current acceptance checks.
+[G7 verification](g7-verification.md) records the current acceptance checks.
 
 ```mermaid
 flowchart TD
@@ -21,12 +21,13 @@ The diagram describes the target workflow. Implemented components are the health
 typed contracts, synthetic preview, offline budget guard, frozen source parser and G2
 PostgreSQL/CPU embedding ingestion, hybrid search, audited reference traversal and quotation
 verification. LangGraph connects these tools with scripted mock assessments.
-Provider integration and persisted API/UI runs remain later work.
+Persisted API/UI runs now invoke LangGraph and the real source tools. Hosted-provider
+transport remains disabled and the hosted model is explicitly mocked.
 
 The critical path is G0 → G1 corpus → G2 persistence/indexing → G3 retrieval/traversal
 → G4 quote integrity → G5 orchestration → G7 integration → G8 evaluation → G9 submission.
 G6 frontend/API work can start after G0 contract approval, independently of G1–G5.
-G6 stops for approval before G7.
+G7 stops for approval before G8.
 
 The future workflow decomposes at most five claims, retrieves ranked candidates,
 follows checked references at most two hops (ten extra sections per claim), selects
@@ -71,7 +72,7 @@ explicit downward containment steps and visited sets. `scripts/retrieve.py` runs
 these interfaces in a read-only repeatable-read transaction with bounded SQL time.
 
 No stored rows or embeddings change. No quotation/verdict is asserted by retrieval.
-API/UI integration remains a later gate. Full contracts, ranking choices,
+Full contracts, ranking choices,
 sample paths and known recall limitations are in [G3 verification](g3-verification.md).
 
 ## G4 quotation boundary
@@ -112,5 +113,21 @@ append-only reviewer decisions. The API revalidates quotations against the pinne
 source on writes and reads. The responsive client renders individual outcomes,
 original quotations, direct official links and review history. Local reviewer
 writes require an explicit setting and approved loopback browser origin.
-The G6 adapter uses explicit scripted statements and labels every outcome as mock.
-G7 will replace it with the existing LangGraph service.
+The historical G6 adapter remains for regression compatibility.
+
+## G7 integrated execution boundary
+
+The production API constructs `WorkflowService`, which reserves a running UUID,
+uses the G5 isolated worker with shared real corpus dependencies, and finalizes
+source-validated results in one transaction. Original text, retries, attempts,
+rankings, full reference/containment paths, trace and usage survive persistence.
+G4 proofs and audited path occurrences are rechecked on every saved result read.
+Run transitions are guarded by migration `0004_workflow_runs`.
+
+The explicit offline model scenario controls mock judgment behavior. It selects
+offsets solely from actual retrieved windows. The default insufficiency route
+performs at most one retry. The UI retains run IDs in the URL, restores saved
+results on refresh and displays runtime and call counts. Interrupted reservations
+expire on read. Per-process admission and request IDs bound concurrent/duplicate
+work. Full contracts, trace examples, failure handling and test evidence are in
+[G7 verification](g7-verification.md).

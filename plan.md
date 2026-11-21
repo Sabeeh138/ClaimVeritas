@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G6 DONE (2026-11-21). Offline API and responsive submission/results/reviewer UI verified with PostgreSQL source evidence and append-only reviews. G5 is synchronized to GitHub. G0 provider-account checks remain open. Await approval for G7.**
+> State: **G7 DONE (2026-11-21). Actual LangGraph, hybrid retrieval, audited traversal, quotation checks and persisted results/reviews are connected through the API and UI. Fresh Compose/CPU ingestion verified. Hosted assessments remain explicit mocks. G6 is synchronized to GitHub. G0 provider-account checks remain open. Await approval for G8.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -67,12 +67,12 @@ The project is not complete until **all** of these are true:
 
 - [x] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
 - [x] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records. **Verified G2:** frozen source/vector inventory and zero-insert rerun, rechecked unchanged in G3.
-- [x] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. **Verified G3:** backend service/CLI and container execution; see `docs/g3-verification.md`. UI/claim workflow integration remains G6/G7.
-- [ ] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI.
-- [x] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5:** actual local corpus tools with scripted mock assessments, isolated-process deadline and 63 new workflow cases. Model accuracy and HTTP/UI integration remain later gates.
-- [ ] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note.
-- [ ] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo.
-- [ ] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets.
+- [x] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. **Verified G3/G7:** backend, container and integrated API/UI execution; see `docs/g3-verification.md` and `docs/g7-verification.md`.
+- [x] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI. **Verified G4/G7:** adversarial unit/API/render checks and 18/18 quotes in eight integrated development probes. G8 benchmark measurement remains separate.
+- [x] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5/G7:** actual local corpus tools with explicit mock assessments, isolated-process deadline and integrated HTTP/UI persistence. Real-model accuracy remains unmeasured.
+- [x] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note. **Verified G6/G7:** renderer regressions and actual browser submissions, saved URL reload and reviewer override.
+- [x] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo. **Verified G6/G7:** append-only reviews, local loopback configuration and exact result/review reload after DB/API/frontend restarts.
+- [x] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets. **Verified G7:** 246 full backend tests, frontend/static/contract checks, eight HTTP probes, five browser scenarios and credential-signature scan; see `docs/g7-verification.md`.
 - [ ] **D9:** A **frozen 20-claim benchmark** and evaluation script produce real counts, confusion matrix, retrieval@5, insufficient-evidence recall, quote integrity, tool success, review rate and latency.
 - [ ] **D10:** Measured results are compared honestly with proposal targets; misses and limitations are documented, not edited out.
 - [ ] **D11:** README, setup steps, environment template, architecture diagram, sample claims, known limitations and budget record are complete.
@@ -423,18 +423,30 @@ integration remains G7. See `docs/g6-verification.md`.
 
 **Tasks**
 
-- [ ] **G7.1** Replace mock workflow adapter with LangGraph service; align request/response schemas with frontend types.
-- [ ] **G7.2** Apply migrations and ingest pinned corpus in Docker; confirm CPU embedding works from a clean environment.
-- [ ] **G7.3** Verify five golden scenarios through the UI: directly supported, contradicted, requires a linked section, out of corpus, conflicting/needs review.
-- [ ] **G7.4** Add graceful startup validation (missing API key, missing corpus, DB down), timeout error UI, and human-readable setup remedies.
-- [ ] **G7.5** Resolve contract/drift issues, run integration tests, and record five demo run IDs/screenshots if useful to the team (do not embed secrets).
+- [x] **G7.1** Replace mock workflow adapter with LangGraph service; align request/response schemas with frontend types. New production submissions use actual G5/G3/G4 tools; only hosted model behavior is mocked. OpenAPI and generated frontend types match.
+- [x] **G7.2** Apply migrations and ingest pinned corpus in Docker; confirm CPU embedding works from a clean environment. Separate Compose project/new volume automatically migrated to 0004 and imported all 347 sections / 375 actual CPU chunks in 101.437 s; zero-insert rerun. Existing cache restored read-only; second physical machine remains untested.
+- [x] **G7.3** Verify five golden scenarios through the UI: directly supported, contradicted, requires a linked section, out of corpus, conflicting/needs review. Actual browser runs are recorded in `docs/g7-verification.md`; labels are controlled mock assessments, not real-model accuracy.
+- [x] **G7.4** Add graceful startup validation (missing API key, missing corpus, DB down), timeout error UI, and human-readable setup remedies. Offline mode needs no API key and refuses enabled live calls. Source, cache, database/migration, malformed output, timeout and interrupted-run cases pass.
+- [x] **G7.5** Resolve contract/drift issues, run integration tests, and record five demo run IDs/screenshots if useful to the team (do not embed secrets). Eight HTTP traces and five browser run IDs documented; 246 full backend tests and frontend/static checks pass.
 
 **Exit checks**
 
-- [ ] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs.
-- [ ] All visible quotes in golden runs pass offset validation; each citation link opens the correct official source edition/location.
-- [ ] Reviewer decisions persist after refresh; errors are survivable; latency and model call count are visible in logs.
-- [ ] **Freeze new feature development** after this gate unless a P0 defect blocks correctness.
+- [x] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Separate production-container project/new volume used normal migrations and ingestion; real G3/G4 evidence and audited two-hop result persisted through the frontend HTTP proxy. Only hosted model behavior is explicitly mocked, as authorized. Five browser scenarios passed on the normal local stack.
+- [x] All visible quotes in golden runs pass offset validation; each citation link opens the correct official source edition/location. G4 proof and official link/anchor binding are rechecked at persistence/read boundaries; all 18 development-probe quotations match original text.
+- [x] Reviewer decisions persist after refresh; errors are survivable; latency and model call count are visible in logs. Eight recorded results/reviews survived all three container restarts; browser restored its saved override from the run URL; sanitized production timing log observed.
+- [x] **Freeze new feature development** after this gate unless a P0 defect blocks correctness. G8/G9 remain unstarted and require separate approval.
+
+**G7 sign-off (2026-11-21):** 246 full backend tests passed (195.66 s),
+including 25 cases added since G6. Default offline checks passed 190 tests with
+56 explicit database/model opt-in skips (19.40 s); Ruff lint/format, snapshot,
+OpenAPI, ESLint, TypeScript and both React render suites passed. Eight HTTP
+development probes and five browser scenarios exercised the actual graph, CPU
+retrieval and source verifier. All 18 probe quotations matched their original
+source slices; all seven frozen database fingerprints matched G6. Original
+suggestions and reviewer history survived database/API/frontend restarts.
+Fresh Compose and fresh-schema CPU ingestion passed. G0 provider checks,
+real-model accuracy, independent teammate setup and assistive-technology auditing
+remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 
 ### G8 — Evaluate, stabilize and document limitations [P0/P1]
 
@@ -608,6 +620,10 @@ G3 execution entries:
 
 | 2026-11-21 | G6 checkpoint / API / UI | Verified clean G5 at `8aed6534b7566739f499e1a63a98095bf4c2cde2`, pushed normally with owner-approved temporary workflow disable and restored active state. Added PostgreSQL run/review migration, fixture API adapter, original-source citation revalidation, same-origin Next proxy and responsive claim/results/review UI. | 221 backend cases passed, including actual API persistence checks; default 183 passed / 38 opt-ins skipped. Frontend lint/types, source/OpenAPI and renderer checks passed. | Codex for team | G6 only |
 | 2026-11-21 | G6 acceptance / correction | Browser initially exposed Docker origin mismatch. Corrected and verified four outcomes, loading/error states, real Article 11(1) text, review save/reload and mobile layout. Schema head is 0003_runs_reviews. Seven frozen table fingerprints match G5. | Production builds/startup and local availability passed; details and remaining mock limitations in `docs/g6-verification.md`. | Codex for team | **G6 DONE. Await G7 approval.** |
+
+| 2026-11-21 | G7 checkpoint / approved G6 push | Verified clean G6 at `9069f0cce72ef235d0a3c9f55f3ff66a0e0a943d`. Owner approved temporarily disabling Foundation checks for the normal G6 push; restored its prior active state and confirmed remote equality. Created `goal/g7-system-integration` from that checkpoint. | No force-push, merge, paid API or hosted assessment. | Codex for team | G7 only |
+| 2026-11-21 | G7 implementation / corrections | Connected actual isolated LangGraph/G3/G4 tools to API/UI, explicit mock scenarios, idempotent run reservations, atomic finalization, audited path revalidation, trace/usage persistence and saved URL/reviewer reload. Added migration 0004. Initial new negative test incorrectly assumed one evidence row and was corrected; final audit repaired G5 timeout progress losing completed claims' retry metadata. | Initial new cases 18 pass / 1 failed assumption; preliminary full suite 240 passed. Final regression **246 passed in 195.66 s**; targeted workflow/recovery **59 passed in 30.99 s**. Failures and corrections retained in `docs/g7-verification.md`. | Codex for team | Offline integration PASS |
+| 2026-11-21 | G7 acceptance / operational | Eight actual HTTP and five browser scenarios covered source-backed support/contradiction, linked evidence, review, insufficiency, retry and multiple claims using controlled mock judgments. All 18 probe quotes matched original slices. Eight results/reviews survived DB/API/frontend restarts; browser restored its override. Seven frozen corpus/vector fingerprints match G6. Separate fresh Compose project/new volume migrated and generated all 347 section vectors / 375 chunks on CPU in 101.437 s; zero-insert rerun and linked result/review persistence passed. | Default **190 passed / 56 opt-in skips**; Ruff lint/format, source/OpenAPI, ESLint/TypeScript, React renders, production images/startup and Docker smoke passed. No credential-signature findings across 138 candidate files. Real-model accuracy/provider checks and independent teammate-machine setup remain open. | Codex for team | **G7 DONE. Feature freeze; await G8 approval.** |
 
 ### Goal sign-off template
 

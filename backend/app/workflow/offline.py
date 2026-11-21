@@ -24,12 +24,19 @@ class Scenario(StrictModel):
 
 @contextmanager
 def local_dependencies(root: Path, scenario: Scenario):
+    settings = Settings(_env_file=root / ".env")
+    with corpus_dependencies(root, settings.database_url.get_secret_value()) as tools:
+        yield MockModelClient(scenario.responses), tools
+
+
+@contextmanager
+def corpus_dependencies(root: Path, database_url: str):
+    """Shared G5 CLI / G7 API dependency path, always read-only and cached CPU."""
     snapshot = load_snapshot(root / "data")
     pin = load_pin(root / "data/embedding_model.json")
     encoder = FastEmbedCPU(root / ".cache/fastembed", pin)
-    settings = Settings(_env_file=root / ".env")
     db = create_engine(
-        settings.database_url.get_secret_value(),
+        database_url,
         connect_args={"connect_timeout": 5},
         hide_parameters=True,
     )
@@ -43,6 +50,6 @@ def local_dependencies(root: Path, scenario: Scenario):
                     RetrievalService(repository, encoder),
                     QuoteVerifier(connection, snapshot),
                 )
-                yield MockModelClient(scenario.responses), tools
+                yield tools
     finally:
         db.dispose()

@@ -63,6 +63,13 @@ def abort(state: State, code: str) -> State:
                 needs_review=True,
                 retry_count=len(queries) - 1,
                 queries=queries,
+                attempts=(
+                    previous.attempts
+                    if previous
+                    else state.attempts
+                    if index == state.current_index
+                    else []
+                ),
                 reason=code,
                 errors=[code],
             )

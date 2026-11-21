@@ -51,6 +51,11 @@ for (const verdict of [
 assert.ok(html.includes("No verified evidence"));
 assert.ok(html.includes("Local reviewer decision"));
 const empty = renderToStaticMarkup(React.createElement(Workspace));
+const restoring = renderToStaticMarkup(React.createElement(Workspace, {
+  initialRunId: "22eca546-4af8-497f-b127-23cab65ddca2",
+}));
+assert.ok(restoring.includes('aria-busy="true"') &&
+  restoring.includes("22eca546-4af8-497f-b127-23cab65ddca2"));
 assert.ok(
   empty.includes('aria-live="polite"') &&
     empty.includes('aria-describedby="limits"'),
@@ -72,6 +77,34 @@ for (const change of [
   assert.throws(() => parseRun(bad));
 }
 assert.throws(() => parseRun({}));
+for (const status of ["running", "failed"]) {
+  const terminal = {
+    ...run,
+    model_id: "offline-scripted-mock",
+    status,
+    atomic_results: [],
+  };
+  parseRun(terminal);
+  const terminalHtml = renderToStaticMarkup(
+    React.createElement(ResultArea, {
+      busy: false,
+      error: "",
+      run: terminal,
+      refresh: async () => {},
+    }),
+  );
+  assert.ok(
+    terminalHtml.includes(
+      status === "running" ? "Processing continues" : "workflow stopped safely",
+    ),
+  );
+}
+for (const malformed of [
+  { ...run, status: "unknown" },
+  { ...run, trace: [null] },
+  { ...run, corpus_sha256: "broken" },
+])
+  assert.throws(() => parseRun(malformed));
 const loading = renderToStaticMarkup(
   React.createElement(ResultArea, {
     busy: true,
@@ -100,6 +133,16 @@ try {
     globalThis.fetch = async () => new Response("{}", { status });
     await assert.rejects(api("runs/unknown"));
   }
+  globalThis.fetch = async () =>
+    Response.json(
+      {
+        error: {
+          message: "Embedding cache unavailable. Restore the pinned cache.",
+        },
+      },
+      { status: 503 },
+    );
+  await assert.rejects(api("ready"), /Embedding cache unavailable/);
   globalThis.fetch = async () => {
     throw new TypeError("Failed to fetch");
   };
@@ -112,5 +155,5 @@ try {
   globalThis.fetch = originalFetch;
 }
 console.log(
-  "G6 render checks passed: four verdicts, empty state, review controls and seven invalid responses.",
+  "Workspace render checks passed: verdicts, lifecycle states, review controls and invalid responses.",
 );

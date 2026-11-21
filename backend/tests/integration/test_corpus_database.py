@@ -74,7 +74,7 @@ def test_clean_migration_empty_downgrade_and_upgrade():
         with engine.connect() as connection:
             assert connection.execute(
                 text("SELECT version_num FROM alembic_version")
-            ).scalar_one() == ("0003_runs_reviews")
+            ).scalar_one() == ("0004_workflow_runs")
             assert (
                 connection.execute(
                     text("SELECT '[1,0,0]'::vector <=> '[0,1,0]'::vector")

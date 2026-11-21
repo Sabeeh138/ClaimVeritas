@@ -8,17 +8,17 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G6 offline API and frontend workspace.**
-See [G6 verification](docs/g6-verification.md) for API, UI and persistence checks.
+**Current stage: G7 integrated offline workflow.**
+See [G7 verification](docs/g7-verification.md) for the integrated API/UI, traces and checks.
 See [G5 verification](docs/g5-verification.md), [G4 verification](docs/g4-verification.md), [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
 for acceptance evidence and limitations.
 G0 Docker operations passed; provider-account checks remain open.
 Liveness, API contracts, synthetic fixture rendering, offline operational guards
 and versioned filesystem source parsing are implemented alongside PostgreSQL corpus
 ingestion/indexing, read-only hybrid retrieval/reference traversal and source-span checks.
-LangGraph connects the tools using scripted mock assessments. G6 adds a separate
-fixture API adapter, claim submission/results UI and append-only PostgreSQL review
-history. Connecting the LangGraph service to HTTP remains G7.
+The UI now invokes the actual bounded LangGraph pipeline, hybrid retrieval,
+audited reference traversal and quotation verifier. PostgreSQL persists its outputs
+and append-only reviewer history. The hosted model is explicitly mocked.
 The application does not yet produce legal verdicts or model judgments.
 See [plan.md](plan.md), [decisions](docs/decisions.md),
 [architecture](docs/architecture.md) and [G0 verification](docs/g0-verification.md).
@@ -65,11 +65,15 @@ npm --prefix frontend run dev
 ```
 
 Open http://localhost:3000 for the offline workspace, http://localhost:8000/docs for
-the initial contract, and http://localhost:8000/api/v1/health for liveness.
-The workspace needs the existing migrated G2 database and source snapshot.
-Use one nonempty line per claim, up to five lines and 1,500 characters.
-Select an offline example or Try all four outcomes, submit, then inspect evidence
-and save a reviewer note. Copy the saved run ID to load the result later.
+the API contract, and http://localhost:8000/api/v1/health for liveness.
+The workspace requires the migrated database, pinned source and existing CPU cache.
+Enter a sentence or short paragraph, within 1,500 characters and five atomic claims.
+Choose an offline example or enter text and select an explicit mock assessment scenario.
+Submit, inspect the original evidence and record a reviewer note. Mock scenarios
+control model judgments, while all retrieval and source verification use real tools.
+The default scenario ends with insufficiency after the bounded retry.
+The run ID is retained in the URL and reloaded on refresh. It can also be copied
+into the Saved run ID field. A repeated request ID reuses its saved execution.
 For host-only review writes set LOCAL_REVIEW_ENABLED=true in the backend environment.
 Compose enables review writes for its loopback-bound local demo.
 
@@ -78,6 +82,8 @@ Compose enables review writes for its loopback-bound local demo.
 ```powershell
 docker compose config --quiet
 docker compose up --build --wait
+# On a new migrated database with the prepared local cache, import once (repeat is a no-op).
+docker compose exec -T backend python scripts/corpus_db.py ingest
 Invoke-RestMethod http://localhost:8000/api/v1/health
 .\backend\.venv\Scripts\python.exe scripts/docker_smoke.py
 docker compose exec db psql -U claimveritas -d claimveritas -c "SELECT extversion FROM pg_extension WHERE extname = 'vector';"
@@ -89,13 +95,16 @@ the Alembic migrations, then starts the API and frontend. Default DB
 credentials are local-demo placeholders; change them only before first volume
 initialization and keep `DATABASE_URL` consistent. URL-encode special characters
 in a connection URL. `down` preserves data; do not remove volumes casually.
-The health route checks process liveness only; use `corpus_db.py check` for corpus readiness.
+The health route checks process liveness only; use `/api/v1/ready` for workflow
+readiness or `corpus_db.py check` for detailed corpus inventory.
 
 Docker/Compose builds and startup, PostgreSQL 17.10, pgvector 0.8.2, actual Alembic
 revision `0001_vector_extension`, HTTP/render smoke and database restart persistence
 passed at the G0 checkpoint. G2 adds `0002_corpus_storage` and seven corpus tables.
-`scripts/docker_smoke.py` is read-only and accepts the known G0 or G2 schema; at G2
-it also checks the complete imported corpus. It does not start services or migrate them.
+G6 adds `0003_runs_reviews`; G7 adds `0004_workflow_runs`.
+`scripts/docker_smoke.py` is read-only and accepts these known migration checkpoints;
+from G2 onward it also checks the complete imported corpus. It does not start
+services or migrate them.
 See the [readiness report](docs/readiness-2026-11-16.md). Remaining provider-account
 checks do not require or authorize a live model call during local DB preparation.
 
@@ -152,7 +161,7 @@ is a development heuristic. Raw scores/RRF are not probabilities or legal judgme
 Use `--mode semantic` for dense-only search, `--no-follow` to disable expansion, and
 `--limit` (1–20) to adjust displayed search results. Lexical-only without expansion
 needs no encoder. Full source text is returned for inspection; it is not a verified
-quotation. APIs/UI remain on the original contract until later goals. See
+quotation. G7 integrates these tools into the source-checked workflow API/UI. See
 [algorithms, bounds, diagnostics and sample paths](docs/g3-verification.md).
 
 ## G4 quotation verification
@@ -218,18 +227,21 @@ authorize or trigger paid usage. Keep keys out of chat, source and logs.
 
 ## Current API behavior
 
-| Route | G6 behavior |
+| Route | G7 behavior |
 |---|---|
 | `GET /api/v1/health` | 200 liveness JSON |
-| `POST /api/v1/verify` | Creates a persisted offline fixture run |
+| `POST /api/v1/verify` | Runs LangGraph with real source tools and an explicit mock assessment scenario |
 | `GET /api/v1/runs/{run_id}` | Loads a saved run with freshly verified citations and review history |
 | `GET /api/v1/runs/{run_id}/evidence` | Returns verified evidence |
 | `POST /api/v1/results/{result_id}/reviews` | Appends a local review when explicitly enabled |
-| `GET /api/v1/ready` | Checks database connection and run-table availability |
+| `GET /api/v1/ready` | Validates database/migration, frozen corpus and pinned CPU cache |
 
-Errors use a stable `error.code` / `error.message` envelope. The fixture covers all
-four verdicts, exact synthetic text and a synthetic review; it is not an evaluation
-result. G4 checks regulatory quotations through its Python service and read-only CLI.
+Errors use a stable `error.code` / `error.message` envelope. G4 checks evidence on
+graph output, persistence and saved-result reads. Running and failed runs are
+explicit. After a timeout, load the saved ID before resubmitting.
+Development probes with actual trace output are available through
+`backend/.venv/Scripts/python.exe scripts/g7_smoke.py`. Use `--reload` to verify
+the recorded results after a restart. See the G7 report for commands and limitations.
 
 ## Troubleshooting and limits
 
@@ -246,4 +258,4 @@ result. G4 checks regulatory quotations through its Python service and read-only
 
 Research and decision-support prototype; **not legal advice or compliance certification**.
 Quote integrity and model interpretation are separate guarantees. See [budget](docs/budget.md)
-for the $100 cap and actual costs. G7 requires separate approval.
+for the $100 cap and actual costs. G8 requires separate approval.

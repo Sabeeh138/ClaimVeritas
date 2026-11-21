@@ -12,6 +12,7 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
 from app.core.config import MAX_ATOMIC_CLAIMS, MAX_INPUT_CHARACTERS, MAX_REFERENCE_HOPS
+from app.core.model import MockScenario
 
 
 class Contract(BaseModel):
@@ -27,11 +28,13 @@ class Verdict(StrEnum):
 
 class VerifyRequest(Contract):
     text: Annotated[str, Field(strict=True, min_length=1, max_length=MAX_INPUT_CHARACTERS)]
+    mock_scenario: MockScenario = "insufficient"
+    request_id: UUID | None = None
 
     @field_validator("text")
     @classmethod
     def require_content(cls, value: str) -> str:
-        if not value.strip():
+        if not value.strip() or "\0" in value:
             raise ValueError("Enter a claim containing non-whitespace characters.")
         return value
 
@@ -53,6 +56,8 @@ class ReferenceStep(Contract):
     to_section_id: str = Field(min_length=1)
     reference_label: str = Field(min_length=1)
     verified: Literal[True]
+    kind: Literal["reference", "containment"] = "reference"
+    reference_id: str | None = None
 
 
 class EvidenceSpan(Contract):
@@ -65,10 +70,14 @@ class EvidenceSpan(Contract):
     verified: Literal[True]
     role: Literal["supports", "contradicts", "context"]
     retrieval_method: Literal["lexical", "semantic", "hybrid", "reference_hop", "fixture"]
-    retrieval_path: list[ReferenceStep] = Field(max_length=MAX_REFERENCE_HOPS)
+    retrieval_path: list[ReferenceStep] = Field(max_length=128)
+    retrieval_metadata: dict = Field(default_factory=dict)
+    source_provenance: dict = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_span_and_path(self) -> "EvidenceSpan":
+        if sum(s.kind == "reference" for s in self.retrieval_path) > MAX_REFERENCE_HOPS:
+            raise ValueError("Reference path exceeds the two-hop limit.")
         if self.end - self.start != len(self.quote):
             raise ValueError("Span length must match quote code-point length.")
         for previous, current in zip(self.retrieval_path, self.retrieval_path[1:], strict=False):
@@ -95,6 +104,7 @@ class AtomicResult(Contract):
     evidence: list[EvidenceSpan] = Field(max_length=15)
     review_decision: ReviewDecision | None = None
     review_history: list[ReviewDecision] = Field(default_factory=list)
+    workflow_metadata: dict = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def check_review(self) -> "AtomicResult":
@@ -111,18 +121,23 @@ class AtomicResult(Contract):
 class RunResponse(Contract):
     run_id: UUID
     input_text: str = Field(min_length=1, max_length=MAX_INPUT_CHARACTERS)
-    status: Literal["completed", "failed"]
+    status: Literal["running", "completed", "failed"]
     document_version: str = Field(min_length=1)
     corpus_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     model_id: str = Field(min_length=1)
     started_at: datetime
-    completed_at: datetime
+    completed_at: datetime | None
     duration_ms: int = Field(ge=0)
     atomic_results: list[AtomicResult] = Field(max_length=MAX_ATOMIC_CLAIMS)
+    assessment_mode: Literal["mock"] = "mock"
+    mock_scenario: str = "legacy_fixture"
+    trace: list[dict] = Field(default_factory=list)
+    usage: dict[str, int] = Field(default_factory=dict)
+    errors: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def check_results(self) -> "RunResponse":
-        if self.completed_at < self.started_at:
+        if self.completed_at is not None and self.completed_at < self.started_at:
             raise ValueError("Completion cannot precede start.")
         if self.status == "completed" and not self.atomic_results:
             raise ValueError("Completed runs require atomic results.")

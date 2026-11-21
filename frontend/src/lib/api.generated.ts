@@ -136,6 +136,10 @@ export interface components {
             review_decision?: components["schemas"]["ReviewDecision"] | null;
             /** Review History */
             review_history?: components["schemas"]["ReviewDecision"][];
+            /** Workflow Metadata */
+            workflow_metadata?: {
+                [key: string]: unknown;
+            };
         };
         /** ErrorDetail */
         ErrorDetail: {
@@ -185,6 +189,14 @@ export interface components {
             retrieval_method: "lexical" | "semantic" | "hybrid" | "reference_hop" | "fixture";
             /** Retrieval Path */
             retrieval_path: components["schemas"]["ReferenceStep"][];
+            /** Retrieval Metadata */
+            retrieval_metadata?: {
+                [key: string]: unknown;
+            };
+            /** Source Provenance */
+            source_provenance?: {
+                [key: string]: unknown;
+            };
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -219,6 +231,14 @@ export interface components {
              * @constant
              */
             verified: true;
+            /**
+             * Kind
+             * @default reference
+             * @enum {string}
+             */
+            kind: "reference" | "containment";
+            /** Reference Id */
+            reference_id?: string | null;
         };
         /** ReviewDecision */
         ReviewDecision: {
@@ -261,7 +281,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "completed" | "failed";
+            status: "running" | "completed" | "failed";
             /** Document Version */
             document_version: string;
             /** Corpus Sha256 */
@@ -273,15 +293,33 @@ export interface components {
              * Format: date-time
              */
             started_at: string;
-            /**
-             * Completed At
-             * Format: date-time
-             */
-            completed_at: string;
+            /** Completed At */
+            completed_at: string | null;
             /** Duration Ms */
             duration_ms: number;
             /** Atomic Results */
             atomic_results: components["schemas"]["AtomicResult"][];
+            /**
+             * Assessment Mode
+             * @default mock
+             * @constant
+             */
+            assessment_mode: "mock";
+            /**
+             * Mock Scenario
+             * @default legacy_fixture
+             */
+            mock_scenario: string;
+            /** Trace */
+            trace?: {
+                [key: string]: unknown;
+            }[];
+            /** Usage */
+            usage?: {
+                [key: string]: number;
+            };
+            /** Errors */
+            errors?: string[];
         };
         /** ValidationError */
         ValidationError: {
@@ -305,6 +343,14 @@ export interface components {
         VerifyRequest: {
             /** Text */
             text: string;
+            /**
+             * Mock Scenario
+             * @default insufficient
+             * @enum {string}
+             */
+            mock_scenario: "insufficient" | "supported" | "contradicted" | "review" | "linked" | "retry_success" | "retry_abstain";
+            /** Request Id */
+            request_id?: string | null;
         };
     };
     responses: never;
@@ -357,6 +403,33 @@ export interface operations {
                     "application/json": components["schemas"]["RunResponse"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Unprocessable Entity */
             422: {
                 headers: {
@@ -366,8 +439,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -397,6 +479,33 @@ export interface operations {
                     "application/json": components["schemas"]["RunResponse"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Unprocessable Entity */
             422: {
                 headers: {
@@ -406,8 +515,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -492,6 +610,33 @@ export interface operations {
                     "application/json": components["schemas"]["ReviewDecision"];
                 };
             };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             /** @description Unprocessable Entity */
             422: {
                 headers: {
@@ -501,8 +646,17 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-            /** @description Not Implemented */
-            501: {
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

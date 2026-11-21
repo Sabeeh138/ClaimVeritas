@@ -49,6 +49,36 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "422": {
             "description": "Unprocessable Entity",
             "content": {
@@ -59,8 +89,18 @@
               }
             }
           },
-          "501": {
-            "description": "Not Implemented",
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
             "content": {
               "application/json": {
                 "schema": {
@@ -99,6 +139,36 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -109,7 +179,7 @@
             },
             "description": "Unprocessable Entity"
           },
-          "501": {
+          "500": {
             "content": {
               "application/json": {
                 "schema": {
@@ -117,7 +187,17 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         }
       }
@@ -219,6 +299,36 @@
               }
             }
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
           "422": {
             "content": {
               "application/json": {
@@ -229,7 +339,7 @@
             },
             "description": "Unprocessable Entity"
           },
-          "501": {
+          "500": {
             "content": {
               "application/json": {
                 "schema": {
@@ -237,7 +347,17 @@
                 }
               }
             },
-            "description": "Not Implemented"
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
           }
         }
       }
@@ -306,6 +426,11 @@
             },
             "type": "array",
             "title": "Review History"
+          },
+          "workflow_metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Workflow Metadata"
           }
         },
         "additionalProperties": false,
@@ -425,8 +550,18 @@
               "$ref": "#/components/schemas/ReferenceStep"
             },
             "type": "array",
-            "maxItems": 2,
+            "maxItems": 128,
             "title": "Retrieval Path"
+          },
+          "retrieval_metadata": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Retrieval Metadata"
+          },
+          "source_provenance": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Source Provenance"
           }
         },
         "additionalProperties": false,
@@ -498,6 +633,26 @@
             "type": "boolean",
             "const": true,
             "title": "Verified"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "containment"
+            ],
+            "title": "Kind",
+            "default": "reference"
+          },
+          "reference_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference Id"
           }
         },
         "additionalProperties": false,
@@ -586,6 +741,7 @@
           "status": {
             "type": "string",
             "enum": [
+              "running",
               "completed",
               "failed"
             ],
@@ -612,8 +768,15 @@
             "title": "Started At"
           },
           "completed_at": {
-            "type": "string",
-            "format": "date-time",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Completed At"
           },
           "duration_ms": {
@@ -628,6 +791,39 @@
             "type": "array",
             "maxItems": 5,
             "title": "Atomic Results"
+          },
+          "assessment_mode": {
+            "type": "string",
+            "const": "mock",
+            "title": "Assessment Mode",
+            "default": "mock"
+          },
+          "mock_scenario": {
+            "type": "string",
+            "title": "Mock Scenario",
+            "default": "legacy_fixture"
+          },
+          "trace": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "usage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Usage"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
           }
         },
         "additionalProperties": false,
@@ -703,6 +899,32 @@
             "maxLength": 1500,
             "minLength": 1,
             "title": "Text"
+          },
+          "mock_scenario": {
+            "type": "string",
+            "enum": [
+              "insufficient",
+              "supported",
+              "contradicted",
+              "review",
+              "linked",
+              "retry_success",
+              "retry_abstain"
+            ],
+            "title": "Mock Scenario",
+            "default": "insufficient"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
           }
         },
         "additionalProperties": false,

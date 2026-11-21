@@ -1,5 +1,12 @@
 import { Workspace } from "@/components/workspace";
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ run?: string }>;
+}) {
+  const { run } = await searchParams;
+  const initialRunId =
+    typeof run === "string" && /^[0-9a-f-]{36}$/i.test(run) ? run : "";
   return (
     <main>
       <header>
@@ -15,11 +22,12 @@ export default function Home() {
         </p>
       </header>
       <p className="notice">
-        <strong>Offline demonstration</strong> · Verdicts use explicit scripted
-        fixtures. New statements receive an insufficient-evidence fixture
-        outcome.
+        <strong>Offline demonstration</strong> · Choose the mock assessment
+        behavior. Every submission runs real retrieval, reference traversal and
+        quotation checks. Mock verdicts demonstrate routing and require
+        independent human interpretation.
       </p>
-      <Workspace />
+      <Workspace initialRunId={initialRunId} />
       <footer>
         University research prototype. Not legal advice or compliance
         certification.
