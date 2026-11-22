@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G7 DONE (2026-11-21). Actual LangGraph, hybrid retrieval, audited traversal, quotation checks and persisted results/reviews are connected through the API and UI. Fresh Compose/CPU ingestion verified. Hosted assessments remain explicit mocks. G6 is synchronized to GitHub. G0 provider-account checks remain open. Await approval for G8.**
+> State: **G8-A offline evaluation preparation (2026-11-22); G8 remains PARTIAL. G7 is synchronized to GitHub. Twenty source-bound candidates and blind annotation forms are prepared; human gold labels and final dataset freezing remain pending. Provider protocol preparation stays disconnected, with zero live API calls. G0 account/billing checks remain open. G9 is not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -452,6 +452,17 @@ remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 
 **Outcome:** Honest, reproducible quality measurements and a safe, stable demo.
 
+**G8-A scope (2026-11-22):** Owner approved offline work only. Candidate dataset
+and blind forms are in `evaluation/`; no human labels or final frozen benchmark
+are claimed. `scripts/evaluate.py` and `app.evaluation` implement repeatable offline
+execution, annotation freezing and metric definitions. Draft runs suppress accuracy,
+confusion matrix, retrieval@5 and insufficient recall. A disconnected OpenAI
+protocol adapter is tested using injected responses only. Application model mode
+and frozen corpus/retrieval/quotation code remain unchanged. See
+`docs/g8-verification.md` for verification and live-enablement requirements.
+Keep the complete G8 criteria below open until human annotation and approved
+real evaluation establish their actual results. No provider spending is approved.
+
 **Tasks**
 
 - [ ] **G8.1 Dataset (Zaid leads):** Create **20 labelled claims** using the proposal's selection buckets: **6 supported, 4 contradicted, 5 multi-hop, 5 insufficient**. Include independent `gold_verdict`, expected section IDs, `requires_cross_reference`, case notes and source edition. Treat multi-hop as a *flag/selection category*, not a fifth verdict.
@@ -624,6 +635,9 @@ G3 execution entries:
 | 2026-11-21 | G7 checkpoint / approved G6 push | Verified clean G6 at `9069f0cce72ef235d0a3c9f55f3ff66a0e0a943d`. Owner approved temporarily disabling Foundation checks for the normal G6 push; restored its prior active state and confirmed remote equality. Created `goal/g7-system-integration` from that checkpoint. | No force-push, merge, paid API or hosted assessment. | Codex for team | G7 only |
 | 2026-11-21 | G7 implementation / corrections | Connected actual isolated LangGraph/G3/G4 tools to API/UI, explicit mock scenarios, idempotent run reservations, atomic finalization, audited path revalidation, trace/usage persistence and saved URL/reviewer reload. Added migration 0004. Initial new negative test incorrectly assumed one evidence row and was corrected; final audit repaired G5 timeout progress losing completed claims' retry metadata. | Initial new cases 18 pass / 1 failed assumption; preliminary full suite 240 passed. Final regression **246 passed in 195.66 s**; targeted workflow/recovery **59 passed in 30.99 s**. Failures and corrections retained in `docs/g7-verification.md`. | Codex for team | Offline integration PASS |
 | 2026-11-21 | G7 acceptance / operational | Eight actual HTTP and five browser scenarios covered source-backed support/contradiction, linked evidence, review, insufficiency, retry and multiple claims using controlled mock judgments. All 18 probe quotes matched original slices. Eight results/reviews survived DB/API/frontend restarts; browser restored its override. Seven frozen corpus/vector fingerprints match G6. Separate fresh Compose project/new volume migrated and generated all 347 section vectors / 375 chunks on CPU in 101.437 s; zero-insert rerun and linked result/review persistence passed. | Default **190 passed / 56 opt-in skips**; Ruff lint/format, source/OpenAPI, ESLint/TypeScript, React renders, production images/startup and Docker smoke passed. No credential-signature findings across 138 candidate files. Real-model accuracy/provider checks and independent teammate-machine setup remain open. | Codex for team | **G7 DONE. Feature freeze; await G8 approval.** |
+
+| 2026-11-22 | G8-A checkpoint / preparation | Verified clean G7 and G6 parent. With explicit owner approval, temporarily disabled Foundation checks for the normal G7 push, restored active state and confirmed remote SHA. Created `goal/g8-offline-evaluation`. Prepared 20 source-backed machine-proposed candidates, two blind annotation forms, adjudication/freeze validation, metric functions and offline runner. Provider protocol adapter remains disconnected with fake transports only. | All gold labels remain null. Actual independent annotation and account/billing checks pending; no frozen final benchmark or real-model score. | Codex for team | G8-A only; G8 PARTIAL |
+| 2026-11-22 | G8-A reliability / acceptance | Corrected initial snapshot-key and UTF-8 loader errors. Docker was initially stopped; interrupted failed setup runs, started verified per-user Docker Desktop and reran. Final 20-case real-tool/mock-model run completed: 40/40 original-slice checks, 200/200 tool attempts, p50 3.832 s / p95 7.161 s. Accuracy/retrieval/recall remain unscored. Seven post-test fingerprints match G7; eight original results/reviews reload exactly. | **263 full tests passed (210.72 s)**; focused framework/protocol **17 passed**; default **207 passed / 56 opt-in skips** (28.83 s). Ruff, snapshot/OpenAPI, frontend lint/types/render, Docker builds/startup and DB/API/UI smoke passed. No credential-signature findings across 151 files. | Codex for team | **G8-A offline checkpoint verified; G8 remains PARTIAL. Await human labels and separate live-test approval. G9 not started.** |
 
 ### Goal sign-off template
 

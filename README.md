@@ -8,7 +8,11 @@ offline with `backend/.venv/Scripts/python.exe scripts/ingest.py --check` (use
 A university Agentic AI prototype for checking short claims against a pinned EU AI
 Act subset and returning exact source-backed evidence with human review.
 
-**Current stage: G7 integrated offline workflow.**
+**Current stage: G8-A offline evaluation preparation; full G8 remains pending.**
+See [G8-A verification](docs/g8-verification.md) and
+[benchmark/annotation instructions](evaluation/README.md). Twenty candidate cases
+await independent human labels; no real-model accuracy is claimed. Provider
+protocol preparation remains disconnected and paid calls stay disabled.
 See [G7 verification](docs/g7-verification.md) for the integrated API/UI, traces and checks.
 See [G5 verification](docs/g5-verification.md), [G4 verification](docs/g4-verification.md), [G3 verification](docs/g3-verification.md) and [G2 verification](docs/g2-verification.md)
 for acceptance evidence and limitations.

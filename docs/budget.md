@@ -12,6 +12,12 @@ optional domain $10, storage/monitoring $5, contingency $20. Allocations do not
 authorize spending. User approval is required before any paid API usage.
 This record covers actions performed for ClaimVeritas, not the user's Codex subscription.
 
+G8-A (22 November 2026) used local CPU inference, Docker, offline tests and public
+provider documentation. Paid model/hosting spending by these actions: $0.00.
+G7 was pushed with explicitly approved temporary CI disable and restoration.
+No G8 CI run, API inference request or hosting purchase was triggered. The live
+trial estimate in `g8-verification.md` is a proposal, not spending authorization.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);
