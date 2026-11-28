@@ -9,37 +9,11 @@ import json
 from threading import Lock
 
 from app.core.budget import BudgetDenied, CallBudget
+from app.core.structured import strict_schema
 
 
 def request_body(prompt, schema, model, max_output_tokens):
-    # Pydantic bounds remain enforced locally. Provider JSON Schema is structural.
-    def structural(node):
-        if isinstance(node, dict):
-            result = {
-                k: structural(v)
-                for k, v in node.items()
-                if k
-                not in {
-                    "minimum",
-                    "maximum",
-                    "minLength",
-                    "maxLength",
-                    "minItems",
-                    "maxItems",
-                    "pattern",
-                    "title",
-                    "default",
-                }
-            }
-            if result.get("type") == "object":
-                result["additionalProperties"] = False
-                result["required"] = list(result.get("properties", {}))
-            return result
-        if isinstance(node, list):
-            return [structural(v) for v in node]
-        return node
-
-    shape = structural(schema.model_json_schema())
+    shape = strict_schema(schema)
     return dict(
         model=model,
         input=prompt,

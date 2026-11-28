@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-A offline evaluation preparation (2026-11-22); G8 remains PARTIAL. G7 is synchronized to GitHub. Twenty source-bound candidates and blind annotation forms are prepared; human gold labels and final dataset freezing remain pending. Provider protocol preparation stays disconnected, with zero live API calls. G0 account/billing checks remain open. G9 is not started.**
+> State: **G8-B1 DONE offline (2026-11-28); G8 remains PARTIAL. Preferred provider is GroqCloud, primary openai/gpt-oss-120b, explicit alternative openai/gpt-oss-20b. Hosted calls remain disabled. G8-A human annotation/final freeze and G0 account/quota/usage-ledger checks remain pending. Stop for separate approval before live testing. G9 is not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -247,6 +247,7 @@ flowchart TD
   - **RESOLVED 2026-11-11:** approved original OJ bytes, metadata, checksum and precise selected section inventory now pinned in `data/source_manifest.json`; source validation and sample QA passed in G1.
 - [ ] **G0.3** Select **one hosted model provider and model ID**, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git.
   - **PARTIAL 2026-11-08:** user selected OpenAI `gpt-6.1-sol`; official model/pricing docs checked. Offline schema-validating mock model client/fixtures, zero-call defaults and tested token/call reservation logging exist. Account entitlement/rate limits/retention and durable project usage accounting remain unverified; no live transport or paid call enabled.
+  - **APPROVED CHANGE 2026-11-28:** owner prefers GroqCloud because OpenAI credits are unavailable. Primary `openai/gpt-oss-120b`, explicit alternative `openai/gpt-oss-20b`; see `docs/providers.md` and D014. OpenAI adapter preserved and disabled. Documentation/fake-transport compatibility does not verify account access or spending permission.
 - [x] **G0.4** Choose and pin one FastEmbed model; determine embedding dimension and compatibility with pgvector; document first model download size and offline/cache handling. **Verified:** FastEmbed 0.9.1 registry confirms `BAAI/bge-small-en-v1.5`, 384 dimensions, published 0.067 GB; cache policy documented, weights not downloaded.
 - [x] **G0.5** Create repository skeleton, Python environment lockfile, frontend package lockfile, `.gitignore`, `.env.example`, Compose services, DB migrations, Makefile or documented scripts, CI lint/test basics. **Created and locally checked:** lockfile installs, Alembic offline SQL, scripts/CI and static YAML. Container builds/actual migration execution remain unverified under the exit gate below.
 - [x] **G0.6** Freeze initial request/result/error schemas and hand mock JSON fixtures to the frontend owner. Clarify input size and max atomic-claim count. Default: **1,500 characters / max five claims**, with friendly validation errors; adjust only with team agreement. **Verified:** Pydantic/OpenAPI/generated TypeScript and shared synthetic JSON used by frontend; schema tests/typecheck/render pass. Artifacts ready for Sabeeh; team review still pending.
@@ -463,6 +464,28 @@ and frozen corpus/retrieval/quotation code remain unchanged. See
 Keep the complete G8 criteria below open until human annotation and approved
 real evaluation establish their actual results. No provider spending is approved.
 
+**G8-B1 approved scope (2026-11-28):** GroqCloud adapter, environment configuration,
+shared strict-schema preparation, bounded fake-transport tests, and LangGraph/G4
+integration verification. This phase supplies no live sender, live application
+mode, model calls or account upgrades. Provider selection remains independent of
+LangGraph tool orchestration. The historical OpenAI adapter and offline mock remain
+available; no fallback is automatic. `docs/providers.md` documents official model
+compatibility, free-plan constraints and the separately approved first-test procedure.
+
+**G8-B1 offline sign-off:** 322 full backend tests passed (732.13 s), including
+59 additional Groq cases. Fake HTTP replies exercised both models through the
+original LangGraph and mandatory G4 checks; six cases used actual corpus tools.
+Production builds/startup, DB/API/frontend smoke, container fake protocol and
+eight saved-run/review reloads passed. All seven frozen table fingerprints match
+G8-A. Source, embeddings, reference classifications, retrieval/verification/workflow,
+API contracts and draft benchmark are unchanged. Live sender, model/account access,
+durable usage ledger, non-mock contracts and human gold labels remain pending.
+No hosted calls, paid services, account upgrades, CI changes or G9 work occurred.
+Default offline verification passed 260 tests with 62 explicit opt-in skips
+(65.26 s), plus Ruff lint/format (85 Python files), OpenAPI/snapshot checks and
+frontend lint/types/render checks. Existing worker timing assertions remain intact;
+the transient loaded-run failure and the later passing runs are documented.
+
 **Tasks**
 
 - [ ] **G8.1 Dataset (Zaid leads):** Create **20 labelled claims** using the proposal's selection buckets: **6 supported, 4 contradicted, 5 multi-hop, 5 insufficient**. Include independent `gold_verdict`, expected section IDs, `requires_cross_reference`, case notes and source edition. Treat multi-hop as a *flag/selection category*, not a fifth verdict.
@@ -638,6 +661,8 @@ G3 execution entries:
 
 | 2026-11-22 | G8-A checkpoint / preparation | Verified clean G7 and G6 parent. With explicit owner approval, temporarily disabled Foundation checks for the normal G7 push, restored active state and confirmed remote SHA. Created `goal/g8-offline-evaluation`. Prepared 20 source-backed machine-proposed candidates, two blind annotation forms, adjudication/freeze validation, metric functions and offline runner. Provider protocol adapter remains disconnected with fake transports only. | All gold labels remain null. Actual independent annotation and account/billing checks pending; no frozen final benchmark or real-model score. | Codex for team | G8-A only; G8 PARTIAL |
 | 2026-11-22 | G8-A reliability / acceptance | Corrected initial snapshot-key and UTF-8 loader errors. Docker was initially stopped; interrupted failed setup runs, started verified per-user Docker Desktop and reran. Final 20-case real-tool/mock-model run completed: 40/40 original-slice checks, 200/200 tool attempts, p50 3.832 s / p95 7.161 s. Accuracy/retrieval/recall remain unscored. Seven post-test fingerprints match G7; eight original results/reviews reload exactly. | **263 full tests passed (210.72 s)**; focused framework/protocol **17 passed**; default **207 passed / 56 opt-in skips** (28.83 s). Ruff, snapshot/OpenAPI, frontend lint/types/render, Docker builds/startup and DB/API/UI smoke passed. No credential-signature findings across 151 files. | Codex for team | **G8-A offline checkpoint verified; G8 remains PARTIAL. Await human labels and separate live-test approval. G9 not started.** |
+
+| 2026-11-28 | G8-B1 GroqCloud integration | Verified G8-A `1bcb0c018bf7c860dc056590e0f04adc41ca4ace`; created `codex/g8-b1-groq-provider`. Preserved unrelated README/tmp edits. Owner approved GroqCloud primary 120B / explicit alternative 20B because OpenAI credits are unavailable. Added injected-transport adapter, preferred environment settings, shared strict schemas/reservations/locking, safe HTTP/rate errors and telemetry, offline selector and graph/G4 verification. | **322 full tests passed (732.13 s)**; **260 default passed / 62 opt-in skips** (65.26 s); Ruff/OpenAPI/snapshot/frontend checks, production builds/smoke, fake container protocol and eight saved run/review reloads passed. Seven frozen table hashes match G8-A. Early lint/marker issues, superseded run, loaded timing failure and transient reload 503 are retained in `docs/g8-verification.md`; original timing test unchanged and later passed. | Codex for team | **G8-B1 DONE offline. G8 PARTIAL; no hosted calls, sender, CI/account changes or G9. Stop for separate live-test approval.** |
 
 ### Goal sign-off template
 

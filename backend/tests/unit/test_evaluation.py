@@ -158,6 +158,8 @@ def settings(**values):
     return Settings(
         _env_file=None,
         live_llm_enabled=True,
+        llm_provider="openai",
+        llm_model="gpt-6.1-sol",
         llm_api_key="fake-test-key",
         llm_max_calls=1,
         llm_max_total_tokens=4096,

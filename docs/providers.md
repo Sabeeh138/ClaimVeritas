@@ -1,0 +1,125 @@
+# Hosted model configuration — G8-B1, 28 November 2026
+
+The owner changed the preferred provider to **GroqCloud**, because Groq access is
+available and OpenAI API credits are unavailable. This is Groq, not xAI's Grok.
+The `openai/` prefix in these Groq model IDs identifies the model family, not an
+OpenAI API account. This change does not require OpenAI credits or embeddings.
+
+## Documented compatibility
+
+Primary `openai/gpt-oss-120b` and explicit alternative `openai/gpt-oss-20b` are
+listed as production models. Account-specific availability remains untested.
+[Official model catalogue](https://console.groq.com/docs/models).
+
+Both are listed for strict JSON-schema output. We send Chat Completions
+`response_format.type=json_schema`, `json_schema.strict=true`, every property in
+`required`, and `additionalProperties=false` for objects. Pydantic still validates
+the original contracts and their bounds locally. Provider tools/streaming are
+omitted; LangGraph owns orchestration. This is structural compatibility, not a
+claim about model accuracy or an account-level inference test.
+[Structured outputs](https://console.groq.com/docs/structured-outputs).
+
+The adapter uses `/chat/completions` under the configured Groq API base.
+[OpenAI-compatible endpoint](https://console.groq.com/docs/openai).
+`max_completion_tokens` and high reasoning are requested; unsupported parameters
+such as `store`, log probabilities and Responses-API `text.format` are omitted.
+[API reference](https://console.groq.com/docs/api-reference).
+
+## Offline configuration
+
+Copy the relevant placeholders from `.env.example` into the ignored local `.env`
+when configuring later; do not overwrite existing credentials or commit that file.
+No real key is needed for this phase.
+
+```dotenv
+LLM_PROVIDER=groq
+LLM_MODEL=openai/gpt-oss-120b
+GROQ_API_BASE=https://api.groq.com/openai/v1
+GROQ_API_KEY=
+LIVE_LLM_ENABLED=false
+LLM_MAX_CALLS=0
+LLM_MAX_TOTAL_TOKENS=0
+LLM_MAX_TOKENS_PER_CALL=4096
+LLM_MAX_INPUT_TOKENS=4096
+LLM_MAX_OUTPUT_TOKENS=1024
+LLM_TIMEOUT_SECONDS=30
+LLM_MAX_RETRIES=0
+```
+
+`LLM_API_KEY` is reserved for the preserved OpenAI adapter. Groq never falls back
+to it. `GROQ_API_BASE` accepts only the official HTTPS URL. An existing `.env`
+containing the historical OpenAI selection overrides new defaults until its owner
+updates it; this phase does not edit the real `.env`. Compose still runs the mock
+application and does not forward a Groq key. No live switch is exposed in the UI.
+
+`build_model(settings)` returns the existing mock. Explicit `mode="groq-offline"`
+requires an injected fake transport and the Groq selection. No automatic provider
+or model fallback exists. The factory rejects LIVE_LLM_ENABLED=true and all live
+modes. Standalone `GroqClient` implements the existing `ModelClient` contract;
+without offline mode it also requires the existing live gate and Groq credential,
+but no HTTP sender is supplied. This phase cannot enable hosted application runs
+merely by changing environment variables. Future activation requires separately
+approved implementation/testing of transport and non-mock output contracts.
+
+The transport contract is `(body, url, api_key, timeout, retries) -> GroqReply`.
+Fake mode passes no credential, even when a local key is configured. A future
+sender must honor the deadline, send one request without redirects/retries or
+payload logging, and return status/headers/data without exposing provider bodies.
+
+## Limits, error handling and telemetry
+
+Call/token reservations are charged before each attempt and never refunded on
+failure. Input envelope UTF-8 bytes plus 512 framing units provide a conservative
+allocation; this is not a provider tokenizer or measured usage. Oversize requests
+fail before dispatch; no silent truncation of evidence occurs. Output is capped
+in the request and returned usage is checked against both allocations. Counts
+default to zero; the configuration ceiling is 26 calls. Per-request timeout is at
+most 30 seconds, retries zero. A shared `CallBudget` shares both atomic reservations
+and a nonblocking request lock across clients. Use one client/budget per workflow.
+Separate budgets/processes are not a durable project-wide spending limit.
+
+HTTP failures (including 400/401/403/404/413/422/429 and server errors) block that
+client, with no retry, sleep or fallback. A successful reply reporting exhausted
+request/token allowance also blocks subsequent calls. Only numeric/time-like
+allowlisted rate headers are retained. Unknown headers and provider error text
+are discarded. Timeouts and transport exceptions are sanitized. Missing content,
+tool calls, wrong model, incomplete output, duplicate JSON keys, nonstandard JSON,
+missing/inconsistent usage and Pydantic failures never produce a validated result.
+
+`client.records` retains provider/model identity, `offline_fake` or hosted mode,
+reserved input/output, request count, measured latency, status/error category,
+safe rate headers and known token usage (including unsuccessful parse attempts).
+Those records contain no prompts, response text, keys or private reasoning.
+This phase's usage numbers are controlled fake values, not billed API usage.
+The existing graph report remains mock-labelled; a hosted result must not be fed
+into that mock-only API/persistence path without separately approved contracts.
+
+G5's isolated worker remains the hard runtime boundary for a blocking transport;
+the client detects late returns but cannot interrupt an arbitrary Python callable
+by itself. Do not use an unbounded transport outside that worker for live work.
+
+## GroqCloud account limits and first-test gate
+
+The checked free-plan table lists both models at 30 RPM, 1,000 RPD, 8,000 TPM and
+200,000 TPD. Limits apply to the organization, with the first exhausted limit
+governing. The owner's actual plan, credit balance, remaining quota and model
+permissions have not been inspected. Check the console's Limits page; do not
+substitute Developer-plan limits for free-tier availability. 429 and `retry-after`
+mean stop this run, not automatically upgrade or retry.
+[Rate limits and header definitions](https://console.groq.com/docs/rate-limits).
+Existing full-workflow prompts can exceed a small account's token allowance;
+the first isolated trial must not be taken as proof that a full workflow fits.
+Measure usage before proposing any allocation increase or context-window change.
+
+After separate approval, the minimum proposed trial is one synthetic decomposition
+on the primary model, one process, one request, zero retries, a small input fitting
+the account's remaining TPM and a 512–1,024 output-token cap including reasoning.
+First privately configure a project key and inspect plan/credit/quota permissions.
+Approve exact reservation and credit/cost limits, install/test a bounded sender,
+and establish a durable project usage ledger before enabling shared live work.
+Record actual identity/usage/latency and G4-check any later source citations. Stop
+on refusal, truncation, malformed JSON, quota/authentication error or missing usage.
+For the first decomposition trial, also check that returned claim offsets map
+exactly to the synthetic input; structural validity does not prove interpretation.
+No fallback to 20B occurs automatically; selecting it requires an explicit setting.
+No 20-claim live benchmark, tier upgrade or G9 work is authorized by G8-B1.

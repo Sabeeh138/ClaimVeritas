@@ -29,6 +29,9 @@ and referenced annexes; they are not yet an approved section list.
 
 ## D002 — hosted provider/model: selected by user on 2026-11-08
 
+Historical selection, superseded by D014 on 2026-11-28. The OpenAI adapter remains
+preserved and disabled; this entry records the original decision.
+
 Selected provider: **OpenAI**; exact model ID: **gpt-6.1-sol**.
 Official model documentation checked on 2026-11-08 confirms structured outputs and
 Responses API support: https://developers.openai.com/api/docs/models/gpt-6.1-sol
@@ -248,3 +251,15 @@ Include containment steps separately from the two legal hops in API paths and
 revalidate persisted provenance against the frozen audit. Restore saved results
 from a URL run ID. Keep development feature work frozen after G7, pending G8
 evaluation approval. Evidence and limits are documented in the G7 report.
+
+## D014 — GroqCloud preferred provider, approved 2026-11-28
+
+Owner has Groq access but cannot use OpenAI API credits. Prefer GroqCloud (not
+xAI Grok), primary `openai/gpt-oss-120b`, explicit alternative `openai/gpt-oss-20b`,
+base `https://api.groq.com/openai/v1`, private `GROQ_API_KEY`. Keep the historical
+OpenAI adapter disabled and mock application mode available. Use a Chat Completions
+adapter with shared strict-schema preparation and original Pydantic validation.
+Provider tools remain separate from LangGraph tool calls. No fallback, live sender,
+paid calls, account upgrade or benchmark inference is enabled in G8-B1. Documentation
+compatibility and fake-transport graph verification do not establish account access
+or legal accuracy. See `providers.md` and the G8-B1 section of `g8-verification.md`.

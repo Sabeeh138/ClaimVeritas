@@ -18,6 +18,14 @@ G7 was pushed with explicitly approved temporary CI disable and restoration.
 No G8 CI run, API inference request or hosting purchase was triggered. The live
 trial estimate in `g8-verification.md` is a proposal, not spending authorization.
 
+G8-B1 (28 November 2026) changed the preferred provider to GroqCloud using public
+documentation and fake HTTP replies only. Local CPU regression tests and Docker
+public image/dependency refreshes used no hosted inference or paid services.
+Groq/OpenAI API requests: zero. Paid API/hosting spend for this phase: $0.00.
+No CI workflow settings or account tier were changed. Account credit balance and
+limits remain unverified; the older OpenAI trial estimate is historical, not a
+current provider selection or authorization to spend.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);

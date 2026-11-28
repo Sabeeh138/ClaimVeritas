@@ -12,7 +12,7 @@ flowchart TD
   RET --> DB[(PostgreSQL 17 + pgvector)]
   GRAPH --> QUOTE[Deterministic source-span verifier]
   QUOTE --> DB
-  GRAPH --> LLM[OpenAI gpt-6.1-sol - calls disabled]
+  GRAPH --> LLM[GroqCloud gpt-oss-120b preferred - hosted calls disabled]
   API --> REVIEW[Append-only local review service]
   REVIEW --> DB
 ```

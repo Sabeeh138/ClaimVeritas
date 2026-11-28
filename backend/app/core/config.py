@@ -1,5 +1,7 @@
 """Safe defaults: boot and test without secrets, network or a downloaded model."""
 
+from typing import Literal
+
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -19,9 +21,18 @@ class Settings(BaseSettings):
     )
     live_llm_enabled: bool = False
     local_review_enabled: bool = False
-    llm_provider: str = "openai"
-    llm_model: str = "gpt-6.1-sol"
+    llm_provider: str = "groq"
+    llm_model: str = "openai/gpt-oss-120b"
     llm_api_key: SecretStr = SecretStr("")
-    llm_max_calls: int = Field(default=0, ge=0)
+    groq_api_key: SecretStr = SecretStr("")
+    groq_api_base: Literal["https://api.groq.com/openai/v1"] = "https://api.groq.com/openai/v1"
+    llm_max_input_tokens: int = Field(default=4096, ge=1, le=30000)
+    llm_max_output_tokens: int = Field(default=1024, ge=1, le=8192)
+    llm_timeout_seconds: float = Field(default=30, gt=0, le=30, allow_inf_nan=False)
+    llm_max_retries: Literal[0] = 0
+    llm_max_calls: int = Field(default=0, ge=0, le=26)
     llm_max_total_tokens: int = Field(default=0, ge=0)
     llm_max_tokens_per_call: int = Field(default=4096, ge=1, le=32768)
+
+    def provider_key(self) -> SecretStr:
+        return self.groq_api_key if self.llm_provider == "groq" else self.llm_api_key

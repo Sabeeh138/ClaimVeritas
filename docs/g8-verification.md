@@ -1,5 +1,10 @@
 # G8-A offline evaluation and reliability verification
 
+**Provider update, 28 November 2026:** GroqCloud supersedes the original OpenAI
+selection. The OpenAI preparation/trial discussion below is historical and is
+not the current live-test recommendation. See the G8-B1 section at the end and
+[current provider configuration](providers.md). No hosted calls are approved.
+
 Date: 22 November 2026. Scope is offline G8-A, not completed G8 or G9.
 Clean G7 checkpoint `99b0c104c21a45cfa46cd9aeef20087bbcfd20ba` was verified
 with parent `9069f0cce72ef235d0a3c9f55f3ff66a0e0a943d`.
@@ -147,3 +152,139 @@ Final review found no credential-signature matches across 151 repository files;
 local secrets, weights and run artifacts remain ignored. The final exporter
 wording additionally distinguishes pending from adjudicated gold metadata when a
 future frozen dataset is supplied; this does not change the recorded draft run.
+
+## G8-B1 — GroqCloud provider integration, offline only
+
+Owner approved GroqCloud (not xAI Grok), primary `openai/gpt-oss-120b` and explicit
+alternative `openai/gpt-oss-20b`, on 28 November 2026. The G8-A checkpoint was
+`1bcb0c018bf7c860dc056590e0f04adc41ca4ace`, with G7 parent
+`99b0c104c21a45cfa46cd9aeef20087bbcfd20ba`.
+Work is on `codex/g8-b1-groq-provider`. Inspection found unrelated README and
+`tmp/` changes already present; they are preserved and excluded from this commit.
+There is no remote push or GitHub Actions setting change in this phase.
+
+### Implementation and boundaries
+
+`core.groq.GroqClient` implements the original ModelClient interface, using an
+injected HTTP-shaped transport returning `GroqReply`. It constructs strict Chat
+Completions schemas and revalidates JSON structure plus original Pydantic contracts.
+Shared schema preparation replaces duplication with the preserved OpenAI adapter.
+Nested defaulted fields are required on the wire; missing/extra keys fail locally.
+The shared budget supports explicit offline reservations and a shared request lock.
+Groq obtains only `GROQ_API_KEY`; an OpenAI key cannot substitute for it.
+
+`core.providers.build_model` selects the existing mock by default or explicitly
+selects Groq with a fake transport, using the configured provider/model. It rejects
+live modes and enabled live settings. No HTTP sender is installed or invoked.
+Neither the existing API dependency factory nor UI is switched to hosted execution.
+The direct adapter also defaults to disabled live access; fake mode is explicit
+and passes no local credential to its fake transport. Caller-supplied fake replies
+are the only model outputs exercised in G8-B1.
+
+Both IDs are allowlisted; no fallback exists. Requests omit provider tools and
+unsupported Responses-API parameters. Existing LangGraph owns decomposition,
+retrieval, traversal, selection, quotation checks, assessment and one retry.
+Configured input/output allocations, per-request/total reservations and request
+counts are enforced before calls. Responses are checked for correct model identity,
+single complete content, token-usage consistency and configured limits. Records
+retain safe identity/usage/latency/status/error and rate metadata, not payloads or keys.
+HTTP errors, quota exhaustion, malformed outputs or transport failures stop further
+requests on the client. No provider failure initiates a retry or fallback.
+
+The process-local reservation and lock are shared only by clients using that budget;
+they are not a persistent organization-wide spend ledger. Input envelope bytes are
+an allocation heuristic rather than measured tokens. Transport timeouts are checked
+on return; the G5 isolated worker supplies the hard deadline for blocking calls.
+Live activation still requires account/quota checks, an approved bounded sender,
+durable usage accounting and non-mock workflow/persistence contracts. Existing G7
+graph/API results remain correctly mock-labelled in these fake-transport tests.
+Provider identity is retained separately in adapter telemetry for later evaluation.
+
+### Verification scope
+
+Fake HTTP tests cover both models and all four structured response types, disabled
+defaults, credential isolation/redaction, provider/model/endpoint rejection, token
+and count caps, shared concurrency, HTTP 400/401/403/404/413/422/429/5xx, rate headers,
+no retries/fallback, missing/empty/refused/truncated/tool-call responses, wrong model,
+invalid usage, duplicate JSON properties and malformed/schema-invalid output.
+The hard worker deadline is tested with a blocking fake Groq transport.
+
+Six database/model opt-in cases reuse the actual G1–G4 tools and pinned CPU cache:
+direct support, one retry then support and NEEDS_REVIEW, each through both Groq model
+identifiers. All returned source spans are freshly serialized by G4 and compared
+to original stored text; two-hop paths remain within the frozen audit allowlist.
+Separate graph cases reject wrong-source selection, failed G4 checks and stale
+citations with no displayable evidence. These are scripted routing tests, not model
+performance or human benchmark labels.
+
+The initial targeted run passed 77 and skipped one parametrized case because its
+identifier `model` collided with the repository's opt-in marker detection. Renaming
+the test identifier removed that accidental skip; the combined targeted run passed
+84 cases in 15.49 s. Early lint findings (formatting, fixture alias and a captured
+loop variable) were corrected. No algorithm failure was hidden. A subsequent focused
+run after strict required/default-field validation passed 78 cases in 23.03 s.
+Docker was initially stopped and was started from its installed per-user location.
+An in-progress full suite was superseded after the strict-schema/error-category
+audit. During overlapping CPU tests and image builds, one default-suite worker
+fixture reached the configured deadline before it could report its intentional
+worker failure (259 passed / one failed / 62 skipped). No evidence escaped and the
+test assertion was not weakened. Final sequential results are recorded below.
+A persistence reload attempted during backend recreation returned 503; after the
+health check succeeded, all eight saved runs/reviews reloaded exactly. Final
+production images and DB/API/frontend smoke checks passed, and a container-side
+Groq protocol probe used a fake reply, no credential and no network sender.
+
+### Remaining approvals
+
+Account/model entitlement, remaining credits, actual rate limits, live inference
+and verdict accuracy remain unverified. Human annotation and final benchmark freeze
+remain pending; G8 is still PARTIAL. The official compatibility/rate-limit links and
+proposed one-request trial are documented in `providers.md`. No live Groq/OpenAI
+calls, hosting costs, account upgrades, weight downloads, 20-claim live benchmark,
+CI changes or G9 work are authorized or performed here.
+
+### Final G8-B1 evidence
+
+The final complete backend suite passed **322 tests in 732.13 seconds**, including
+all original G1–G8-A tests and 59 additional Groq cases (53 unit/protocol/graph
+cases and six real-corpus graph cases). The unchanged worker-failure timing test
+passed in that run. This suite includes local CPU re-embedding in a disposable
+schema; its runtime is not a hosted-model latency measurement.
+The subsequent sequential default verification passed **260 tests / 62 explicit
+database/model opt-in skips in 65.26 seconds**, including the unchanged timing
+assertion. Ruff lint/format checked 85 Python files; source/OpenAPI validation,
+ESLint, TypeScript and both React render checks passed. Earlier failed/interrupted
+checks above remain documented rather than being counted as passes.
+
+Production Docker builds/startup, PostgreSQL 17.10 / pgvector 0.8.2, migration head
+`0004_workflow_runs`, DB/API/frontend smoke and the container fake-Groq probe passed.
+All eight original saved runs and reviews reloaded exactly. Final complete-row
+fingerprints matched the G8-A baseline across all seven frozen corpus tables:
+1 document, 347 sections, 1 embedding profile, 347 section vectors, 375 chunks,
+124 resolved references and 57 diagnostics. The 12 audited / 112 unreviewed / 57
+unresolved distinction is unchanged. No source, embedding, reference classification,
+retrieval, G4/G5/G7 implementation, benchmark-candidate or API-contract changes exist.
+Existing model/dependency lockfiles and Compose configuration are unchanged.
+
+Reproduction from the repository root:
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/verify.py
+.\backend\.venv\Scripts\python.exe scripts/docker_smoke.py
+.\backend\.venv\Scripts\python.exe scripts/g7_smoke.py --reload
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest --run-db --run-model
+```
+
+The persisted-run reload command uses the ignored local G7 smoke record; on a new
+checkout, prepare an explicit local mock run before testing persistence. All tests
+disable sockets by default; opt-in corpus tests allow only loopback DB access.
+No Groq SDK or new project dependency was added; no HTTP sender was installed.
+Public Docker images and
+locked Python/npm dependencies were refreshed during production builds; cached
+embedding weights were reused and were not downloaded.
+The staged-file credential-signature scan includes Groq, OpenAI, GitHub, AWS and
+private-key patterns; no matching signatures were found in the 17 scoped files.
+No `.env` secret, cache, build output, local run artifact, unrelated README change
+or `tmp/` content is included. The pre-existing README's content hash still matches
+the pre-task hash. G8-B1 is a local checkpoint only; G8 remains PARTIAL.
