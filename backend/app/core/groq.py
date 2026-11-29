@@ -18,6 +18,7 @@ from app.core.provider_diagnostics import sanitize_diagnostics
 from app.core.structured import strict_schema, validate_structure
 
 MODELS = frozenset({"openai/gpt-oss-120b", "openai/gpt-oss-20b"})
+REASONING_EFFORTS = frozenset({"high", "low"})
 CATEGORIES = frozenset(
     {
         "invalid_envelope",
@@ -77,11 +78,15 @@ def rate_headers(headers):
     return result
 
 
-def request_body(prompt: str, schema: type[BaseModel], settings) -> dict:
+def request_body(
+    prompt: str, schema: type[BaseModel], settings, *, reasoning_effort="high"
+) -> dict:
     if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("A nonempty prompt is required")
     if settings.llm_provider != "groq" or settings.llm_model not in MODELS:
         raise ValueError("Unsupported Groq provider or model")
+    if not isinstance(reasoning_effort, str) or reasoning_effort not in REASONING_EFFORTS:
+        raise ValueError("Unsupported configured reasoning effort")
     shape = strict_schema(schema)
     return dict(
         model=settings.llm_model,
@@ -95,7 +100,7 @@ def request_body(prompt: str, schema: type[BaseModel], settings) -> dict:
             },
         },
         max_completion_tokens=settings.llm_max_output_tokens,
-        reasoning_effort="high",
+        reasoning_effort=reasoning_effort,
         stream=False,
     )
 
@@ -112,9 +117,14 @@ def _json_pairs(pairs):
 class GroqClient:
     """Implements ModelClient. One shared client/budget per isolated workflow run."""
 
-    def __init__(self, settings, *, transport=None, offline=False, budget=None):
+    def __init__(
+        self, settings, *, transport=None, offline=False, budget=None, reasoning_effort="high"
+    ):
         if type(offline) is not bool:
             raise ValueError("Offline mode must be a boolean")
+        if not isinstance(reasoning_effort, str) or reasoning_effort not in REASONING_EFFORTS:
+            raise ValueError("Unsupported configured reasoning effort")
+        self.reasoning_effort = reasoning_effort
         self.settings = settings
         self.transport = transport
         self.offline = offline
@@ -133,7 +143,9 @@ class GroqClient:
                 raise BudgetDenied("No approved Groq transport is installed")
             if self.blocked:
                 raise BudgetDenied("Groq client blocked after provider or rate-limit failure")
-            body = request_body(prompt, response_schema, self.settings)
+            body = request_body(
+                prompt, response_schema, self.settings, reasoning_effort=self.reasoning_effort
+            )
             # Envelope bytes + framing reserve are an allocation bound, not an
             # actual provider token count. Never truncate source windows silently.
             input_bound = len(json.dumps(body, ensure_ascii=True).encode()) + 512

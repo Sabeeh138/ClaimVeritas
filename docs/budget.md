@@ -48,6 +48,20 @@ cost remain unknown for this request too. No quota reservation is reported as
 actual usage. No paid-tier upgrade or new service was enabled. Both reservations
 remain consumed; no additional request is authorized.
 
+Third-trial preparation, later 29 November: owner approved an independent
+low-effort allocation only. Reserved input bound 1,451 + output cap 1,024 = 2,475
+under the unchanged 4,096 ceiling. This is neither actual usage nor billing.
+No third request, hosted call, new paid service or tier change occurred. The
+allocation is prepared/dispatch unauthorized; execution requires new explicit
+approval. Historical failed-request usage/credits/cost remain unknown.
+
+Third-trial later execution: owner separately approved one request on the existing
+prepared allocation. HTTP 200, actual provider usage **221 input / 218 completion /
+439 total tokens**, no retry. These are actual tokens, not the 1,451 input bound or
+1,024 output cap. Invoice/credit impact was not queried or inferred from token
+counts. No tier upgrade or new paid service. All three guards remain consumed;
+no further request is authorized. No full workflow or benchmark ran.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);

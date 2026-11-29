@@ -450,3 +450,54 @@ fingerprints/migration and five immutable trial artifacts match before/after;
 README unchanged and main live flag false. No new hosted request, allocation,
 benchmark, push/CI, weight download, paid service or G9 work. No runtime payload
 defect was confirmed or speculative provider setting activated.
+
+## Third low-effort trial preparation — 29 November 2026
+
+Owner approved preparation only from `dfe0e05`. See
+[third-trial preflight](g8-b2-third-trial-preparation.md). Added explicit per-client
+high/low effort selection, retaining high by default and leaving application
+inference disabled. Production HTTPS bytes through a fake connection differ only
+by high-to-low effort; prior payload digest matches second allocation, proposed
+digest is `0e797665c8fad224d2ab136497d8a8f274ba3e9c427f806c2d071566a894c59c`.
+Prompt/model/schema/strict flag/caps unchanged. Body shrinks from 940 to 939 bytes;
+input reservation 1,451 is a bound, not actual usage.
+
+Default regression **365 passed / 62 opt-in skips (32.43 s)**; targeted real local
+DB/G4/Groq fake-protocol cases **13 passed (5.98 s)**. Includes 12 new preparation
+cases, safe low-effort failure, exclusive allocation and no-dispatch boundary.
+Ruff (98 files), source/OpenAPI/frontend lint/types/render checks passed.
+Seven DB fingerprints/migration and five historical trial artifacts match; README
+unchanged. Credential present privately, app live flag false. No hosted requests.
+
+`third-groq-low-effort-decomposition-v1` is durably prepared under ignored
+`artifacts/groq-diagnostic-trial3/allocation.json`; dispatch_authorized=false.
+No dispatch guard/result, worker or execution entrypoint exists for this trial.
+Both previous allocations remain consumed. New code/docs are uncommitted local
+changes; no push/CI, benchmark, account upgrade, model download or G9. G8 PARTIAL;
+stop for a separate explicit authorization before third-trial execution.
+
+## Third separately authorized live request — 29 November 2026
+
+Owner explicitly approved exactly one low-effort request using the prepared third
+allocation. Added an exclusive/fsynced dispatch guard bound to allocation/payload
+digests, parent read-back, child revalidation and isolated 20-second worker.
+Fake tests prove durable consumption before network, blocked concurrent/repeated
+dispatch, failure-before-network on missing/invalid guard or fsync failure, and
+no reservation reset after process/deadline failure. Default regression **380
+passed / 62 explicit opt-ins skipped (58.00 s)** including 15 new execution cases;
+focused protocol set **171 passed (27.66 s)** before the final two failure cases
+were added. Ruff (99 files), source/OpenAPI and frontend lint/types/render passed.
+
+Exactly one live request: **HTTP 200**, GPT-OSS 120B/low/strict, schema + Pydantic +
+original input mapping passed. Returned one verbatim synthetic claim with offsets
+0..36 and ambiguous=false. Actual provider tokens: **221 input / 218 completion /
+439 total**. Adapter latency **1,031 ms**, no provider error, no retry. See
+[full report and accepted response](g8-b2-third-trial-result.md).
+
+The third allocation/guard/result are ignored local artifacts. Guard is consumed;
+the original prepared allocation and both historical trials' five artifacts retain
+their hashes. No key, full prompt, headers or raw reasoning/error are saved.
+README/tmp preserved, main live flag false. Credit/billing impact not queried.
+This is one decomposition success, not causal proof for prior 400s, real verdict
+accuracy or full-workflow readiness. No further request, workflow, benchmark,
+model/limit change, upgrade, push/CI or G9. G8 remains PARTIAL; stop for review.

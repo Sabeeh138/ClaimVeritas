@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B2 offline wire audit (2026-11-29): reconstructed HTTPS bytes confirm explicit strict=true and match the second consumed allocation's digest; no request-schema defect confirmed. Historical second result remains 400/json_validate_failed, usage unknown. Both allocations consumed; no further requests authorized. G8 PARTIAL; application mock-only, human annotation/final freeze pending. G9 not started.**
+> State: **G8-B2 third separately authorized trial succeeded (2026-11-29): HTTP 200, low-effort strict synthetic decomposition validated; 221 input / 218 completion tokens, 1,031 ms. All three dispatch guards consumed; no further requests approved. G8 PARTIAL, application mock-only, annotation/final evaluation pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -694,6 +694,35 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8-B2 third-trial execution journal, 2026-11-29: Owner separately approved exactly
+one low-effort request on the prepared allocation. Added and offline-tested
+exclusive/fsynced guard, digest binding, parent read-back, child revalidation,
+single-use low-effort worker and 20-second deadline; no reset/retry/fallback.
+Default **380 passed / 62 opt-in skips (58.00 s)**, including 15 execution cases;
+initial focused **171 passed (27.66 s)** before final two failure fixtures. Ruff,
+source/OpenAPI/frontend checks passed. One actual request: **HTTP 200**, strict
+schema/Pydantic/input mapping passed, one verbatim synthetic claim at offsets
+0..36. Actual tokens **221 input / 218 completion / 439 total**, latency **1,031 ms**.
+Guard consumed; six old/prepared artifact hashes and README unchanged; no key,
+full prompt, headers/raw errors/reasoning exposed. Main app offline, all work local
+uncommitted. No additional request, workflow, benchmark, model/limit change,
+upgrade, push/CI or G9. G8 PARTIAL; prior 400 cause still unproven. See
+`docs/g8-b2-third-trial-result.md`. Stop for owner review, no further request approved.
+
+G8-B2 third-trial preparation journal, 2026-11-29: Verified `dfe0e05` on
+`codex/groq-error-diagnostics`, preserving unrelated README/tmp. Owner approved
+preparation only. Added explicit per-client high/low effort selection (default
+high), a preparation-only module/CLI and exclusive third allocation. Captured
+production transport bytes via fake HTTPS: only reasoning effort high→low;
+939 bytes and strict=true, model/prompt/schema/caps unchanged. Default regression
+**365 passed / 62 opt-in skips (32.43 s)**; targeted local DB/G4/Groq fake-protocol
+**13 passed (5.98 s)**; Ruff/source/OpenAPI/frontend checks passed. Seven DB hashes,
+migration and five consumed-trial artifacts unchanged; README preserved. Key
+available privately, main live flag false. New allocation prepared, no dispatch
+guard/result/execution entrypoint; no live request, benchmark, push/CI, model
+download, tier change or G9. Code/docs local uncommitted. Stop and request explicit
+third-trial dispatch authorization. See `docs/g8-b2-third-trial-preparation.md`.
 
 G8-B2 offline wire audit journal, 2026-11-29: Verified `34902a5`; preserved related
 uncommitted second-trial work and unrelated README/tmp. Captured production HTTPS

@@ -1,5 +1,20 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Third-trial execution, 29 November:** Separate explicit approval authorized one
+low-effort strict request. Guard/worker passed offline checks; HTTP 200, schema/
+Pydantic/input mapping passed, 221 input + 218 completion tokens, latency 1,031 ms.
+The third guard remains consumed. Main application stays offline and default
+effort high; no automatic mode/model change. See
+[actual execution report](g8-b2-third-trial-result.md). No further call is approved;
+preparation-only statements below describe earlier checkpoints.
+
+**Third-trial preparation, 29 November:** Owner approved preparing a low-effort
+comparison only. Per-client effort can explicitly select high/low; existing
+clients still default high and the main application stays offline. An independent
+allocation is recorded, with no dispatch authorization or execution entrypoint.
+See [preflight and exact parameter difference](g8-b2-third-trial-preparation.md).
+Earlier hypothetical/unallocated statements below describe historical checkpoints.
+
 **Offline wire audit, 29 November:** Captured production sender bytes through a
 fake connection: 940 bytes, explicit JSON boolean strict=true, identical digest
 to the second consumed allocation. No schema/request defect is confirmed; server

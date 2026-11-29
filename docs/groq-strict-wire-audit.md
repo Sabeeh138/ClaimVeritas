@@ -1,5 +1,10 @@
 # Offline Groq strict-output wire audit
 
+Subsequent owner-approved third-trial preparation is now documented in
+[its preflight report](g8-b2-third-trial-preparation.md). Historical recommendations
+below were not executions: only a separate low-effort allocation was later prepared,
+and dispatch still requires explicit authorization.
+
 29 November 2026. Starting checkpoint `34902a5` on `codex/groq-error-diagnostics`.
 This audit makes no hosted request and creates no live-trial allocation. The
 verified second-trial changes were still uncommitted at the start; they and this
