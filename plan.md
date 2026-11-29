@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B2 third separately authorized trial succeeded (2026-11-29): HTTP 200, low-effort strict synthetic decomposition validated; 221 input / 218 completion tokens, 1,031 ms. All three dispatch guards consumed; no further requests approved. G8 PARTIAL, application mock-only, annotation/final evaluation pending. G9 not started.**
+> State: **G8-B3 offline preparation verified (2026-11-29): 479 tests pass; 120B/low fake-HTTPS workflow, original G3/G4 and API persistence validated. Successful third trial preserved at `3683c36`. No new live grant/calls; all historical guards consumed. G8 PARTIAL; main app mock-only, live-admission/quota gates and annotation/final evaluation pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -694,6 +694,34 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8-B3 offline preparation journal, 2026-11-29: User approved offline integration
+only. Verified successful third result/guard and **223 relevant regressions
+(29.39 s)**; committed checkpoint `3683c36`, preserving README/tmp and all eight
+historical trial artifacts. Added 120B/low fake-HTTPS profile for the original
+four contracts, bounded serial requests, closed audit metadata and existing API
+persistence/read validation. G3/G4/model schemas/routes unchanged. Corrected
+duplicated path metadata overflowing Selection's provider input guard; all legal
+text/quote/offset/provenance retained, full paths still in backend/API. New 33 unit
+cases and four prepared API cases pass; failed test fixtures and immutable-result
+setup are recorded in `docs/g8-b3-verification.md`. Docker builds/start/migration,
+offline container graph/source proof, DB/API/frontend smoke and static/contract/
+source/frontend checks pass. Full regression and final fingerprints are recorded
+at sign-off after completion. The six-request future plan is design only; no live
+allocation, API calls, benchmark, tier changes, push/CI or G9. Main app stays offline.
+See `docs/g8-b3-live-trial-plan.md` for exact input, budgets, quota and remaining
+durable journal/hosted-label admission gates. Stop for separate live-test approval.
+
+G8-B3 final offline sign-off, 2026-11-29: **479 full backend tests passed, no skips
+(781.51 s)**, including 37 new cases and all DB/cached-model regressions. Ruff,
+source/OpenAPI/frontend checks and Docker builds/start/migration/DB/API/UI smoke
+passed. Seven full-row database fingerprints/migration and eight consumed-trial
+artifact hashes unchanged; README/tmp preserved. Credential scan clean across 17
+scoped files, main live flag false. No new hosted request/allocation, benchmark,
+paid service, tier change, push/CI or G9. Offline G8-B3 preparation verified; G8
+remains PARTIAL. Live journal/scoped hosted admission/labels/account-quota preflight
+are documented requirements for a separately approved six-request Article 11 test.
+Commit locally, then stop for explicit live-test authorization.
 
 G8-B2 third-trial execution journal, 2026-11-29: Owner separately approved exactly
 one low-effort request on the prepared allocation. Added and offline-tested

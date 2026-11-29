@@ -62,6 +62,13 @@ prepared allocation. HTTP 200, actual provider usage **221 input / 218 completio
 counts. No tier upgrade or new paid service. All three guards remain consumed;
 no further request is authorized. No full workflow or benchmark ran.
 
+G8-B3 preparation: zero additional hosted requests or new paid services. All
+model-dependent workflow tests use fake HTTPS with explicitly synthetic usage.
+Do not add those fixture tokens to the three historical trials' real accounting.
+The proposed six-request workflow allocation is design only and has not been
+created or authorized. New provider/total bounds are not permission to spend.
+Current account quotas/credits and a durable per-request journal remain live gates.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);

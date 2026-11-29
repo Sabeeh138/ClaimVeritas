@@ -501,3 +501,41 @@ README/tmp preserved, main live flag false. Credit/billing impact not queried.
 This is one decomposition success, not causal proof for prior 400s, real verdict
 accuracy or full-workflow readiness. No further request, workflow, benchmark,
 model/limit change, upgrade, push/CI or G9. G8 remains PARTIAL; stop for review.
+
+## G8-B3 offline workflow preparation — 29 November 2026
+
+Verified and committed the successful third-trial checkpoint locally as
+`3683c362af85ce77dcdbd6e68e5befb8829cf519` after **223 relevant tests passed
+(29.39 s)** and credential checks. Eight historical allocation/guard/result files
+and unrelated README are hash-protected; no historical reservation was changed.
+
+Prepared fixed GPT-OSS 120B/low through fake HTTPS using production serialization/
+parsing, original Decomposition/Selection/Assessment/Reformulation schemas and
+existing LangGraph/G3/G4. The normal app stays offline. Strict typed audits exclude
+prompts/keys/headers/raw errors and persist in existing workflow metadata with
+write/read validation; API response types and model-output contracts are unchanged.
+
+A real request-size issue was found offline: duplicated retrieval paths inflated
+Selection's input bound to 33,919. Explicit metadata-only context compaction,
+without truncating legal text/citations/offsets/IDs, reduced the direct path to
+1,753/24,657/4,669 input bounds. Full search paths remain in graph/API output.
+Prepared limits are six calls, low/1,024, 15 s HTTP, 90 s worker and independent
+graph/tool/token budgets. See [full verification](g8-b3-verification.md) for tests,
+failed/aborted runs and Docker evidence. No runtime model/graph/corpus replacement.
+
+The [one-claim future trial design](g8-b3-live-trial-plan.md) binds an exact public
+Article 11 claim and documents six worst-case requests, rate/quota risks, hard
+deadlines, failure/recovery, quote/assessment labels and new durable authorization/
+per-request usage requirements. No future grant or dispatch exists. Live admission,
+per-slot durable accounting, hosted HTTP/UI labels and account-quota confirmation
+must be implemented/verified after separate approval, before any request.
+G8 remains PARTIAL; human annotation and real workflow accuracy remain open.
+
+G8-B3 final sign-off: **479 backend tests passed, no skips (781.51 s)**, including
+37 new prepared-workflow cases and all local DB/cached-model regressions. Static,
+source/OpenAPI, frontend and Docker checks passed. Seven database fingerprints/
+migration and eight historical trial artifact hashes remain unchanged; README/tmp
+preserved. No credential matches across 17 scoped files. Main app offline, zero new
+hosted requests or live allocations. Offline preparation is verified; the live
+trial's durable journal, scoped hosted admission/result labels and current quota
+gate remain required before any separately authorized execution. G8 PARTIAL.

@@ -1,0 +1,195 @@
+"""G8-B3 fixed low-effort workflow profile with fake HTTPS only, never a live factory."""
+
+import json
+from typing import Literal
+
+from pydantic import Field, SecretStr, model_validator
+
+from app.core.budget import BudgetDenied
+from app.core.config import Settings
+from app.core.groq import CATEGORIES, GroqClient
+from app.core.groq_fake_https import OfflineGroqHTTPS
+from app.core.provider_diagnostics import sanitize_diagnostics
+from app.workflow.schemas import (
+    Assessment,
+    Decomposition,
+    Limits,
+    Reformulation,
+    Selection,
+    StrictModel,
+)
+
+MODEL = "openai/gpt-oss-120b"
+FUTURE_CLAIM = (
+    "The technical documentation of a high-risk AI system shall be drawn up before that "
+    "system is placed on the market or put into service and shall be kept up-to-date."
+)
+CONTRACTS = (Decomposition, Selection, Assessment, Reformulation)
+MAX_REQUESTS = 6
+MAX_INPUT = 28672  # conservative UTF-8 byte/framing bound, not measured model tokens
+MAX_OUTPUT = 1024
+
+
+class ReportedTokens(StrictModel):
+    prompt_tokens: int = Field(ge=0)
+    completion_tokens: int = Field(ge=0)
+    total_tokens: int = Field(ge=0)
+
+
+class ProviderCall(StrictModel):
+    operation: Literal["Decomposition", "Selection", "Assessment", "Reformulation"]
+    provider: Literal["groq"]
+    model: Literal["openai/gpt-oss-120b"]
+    execution_mode: Literal["offline_fake"]
+    request_number: int = Field(ge=1, le=6)
+    input_reserved: int = Field(ge=1, le=MAX_INPUT)
+    output_limit: Literal[1024]
+    token_usage: ReportedTokens | None
+    status_code: int | None
+    error_category: str | None
+    latency_ms: float = Field(ge=0, le=300000, allow_inf_nan=False)
+    provider_diagnostics: dict | None = None
+
+    @model_validator(mode="after")
+    def safe_fields(self):
+        if self.error_category is not None and self.error_category not in CATEGORIES | {"timeout"}:
+            raise ValueError("Unrecognized provider failure category")
+        if self.provider_diagnostics is not None and (
+            sanitize_diagnostics(self.provider_diagnostics) != self.provider_diagnostics
+        ):
+            raise ValueError("Unsafe provider diagnostics")
+        if self.status_code is not None and not 100 <= self.status_code <= 599:
+            raise ValueError("Invalid HTTP status")
+        return self
+
+
+class ProviderAudit(StrictModel):
+    execution_mode: Literal["offline_fake_https"]
+    candidate_model: Literal["openai/gpt-oss-120b"]
+    reasoning_effort: Literal["low"]
+    max_requests: Literal[6]
+    context_policy: Literal["complete_source_windows_without_search_paths_v1"] = (
+        "complete_source_windows_without_search_paths_v1"
+    )
+    provider_calls: list[ProviderCall] = Field(max_length=6)
+
+    @model_validator(mode="after")
+    def ordered_calls(self):
+        if [r.request_number for r in self.provider_calls] != list(
+            range(1, len(self.provider_calls) + 1)
+        ):
+            raise ValueError("Provider records must preserve request order")
+        return self
+
+
+def validate_audit(value):
+    return ProviderAudit.model_validate(value).model_dump(mode="json")
+
+
+def provider_prompt(prompt, schema):
+    """Drop duplicated search metadata only; preserve every source character and citation field.
+
+    Full paths/ranks remain in graph state and persisted evidence. No source window,
+    quotation, offset, condition, definition or exception is truncated here.
+    """
+    if not prompt.startswith("ClaimVeritas structured task.") or schema not in (
+        Selection,
+        Assessment,
+    ):
+        return prompt
+    instruction, _, encoded = prompt.rpartition("\n")
+    payload = json.loads(encoded)
+    if schema is Selection:
+        for window in payload["windows"]:
+            window.pop("path", None)
+    else:
+        for evidence in payload["evidence"]:
+            retrieval = evidence.get("retrieval", {})
+            evidence["retrieval"] = {
+                key: retrieval[key] for key in ("origin", "hop_depth") if key in retrieval
+            }
+    return instruction + "\n" + json.dumps(payload, ensure_ascii=False)
+
+
+def workflow_limits():
+    return Limits(
+        max_steps=40,
+        max_tool_calls=64,
+        max_model_calls=MAX_REQUESTS,
+        max_tokens_per_call=32768,
+        max_total_tokens=196608,
+        max_output_tokens=MAX_OUTPUT,
+        timeout_seconds=90,
+    )
+
+
+class PreparedGroqModel:
+    """ModelClient for unchanged LangGraph nodes; only injected in-memory HTTPS is permitted."""
+
+    def __init__(self, exchange, *, settings=None):
+        base = settings or Settings(_env_file=None)
+        if base.live_llm_enabled or base.llm_provider != "groq" or base.llm_model != MODEL:
+            raise BudgetDenied("Offline Groq 120B preparation only; no provider/model fallback")
+        self.settings = base.model_copy(
+            update=dict(
+                groq_api_key=SecretStr(""),
+                llm_api_key=SecretStr(""),
+                live_llm_enabled=False,
+                llm_max_calls=MAX_REQUESTS,
+                llm_max_input_tokens=MAX_INPUT,
+                llm_max_output_tokens=MAX_OUTPUT,
+                llm_max_tokens_per_call=MAX_INPUT + MAX_OUTPUT,
+                llm_max_total_tokens=MAX_REQUESTS * (MAX_INPUT + MAX_OUTPUT),
+                llm_timeout_seconds=15,
+                llm_max_retries=0,
+            )
+        )
+        self.client = GroqClient(
+            self.settings,
+            transport=OfflineGroqHTTPS(exchange, max_request_bytes=MAX_INPUT - 512),
+            offline=True,
+            reasoning_effort="low",
+        )
+
+    def complete(self, *, prompt, response_schema):
+        if response_schema not in CONTRACTS:
+            raise ValueError("Unapproved workflow response contract")
+        before = len(self.client.records)
+        try:
+            return self.client.complete(
+                prompt=provider_prompt(prompt, response_schema), response_schema=response_schema
+            )
+        finally:
+            for record in self.client.records[before:]:
+                record["operation"] = response_schema.__name__
+
+    def audit(self):
+        """No prompts, source windows, headers, reasoning or raw errors cross this boundary."""
+        fields = {
+            "operation",
+            "provider",
+            "model",
+            "execution_mode",
+            "request_number",
+            "input_reserved",
+            "output_limit",
+            "token_usage",
+            "status_code",
+            "error_category",
+            "latency_ms",
+        }
+        records = []
+        for record in self.client.records:
+            safe = {key: value for key, value in record.items() if key in fields}
+            if "provider_diagnostics" in record:
+                safe["provider_diagnostics"] = sanitize_diagnostics(record["provider_diagnostics"])
+            records.append(safe)
+        return validate_audit(
+            dict(
+                execution_mode="offline_fake_https",
+                candidate_model=MODEL,
+                reasoning_effort="low",
+                max_requests=MAX_REQUESTS,
+                provider_calls=records,
+            )
+        )

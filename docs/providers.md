@@ -1,5 +1,14 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**G8-B3 offline workflow preparation:** `PreparedGroqModel` uses fixed 120B/low
+through in-memory HTTPS only, with real serialization/parsing and unchanged four
+workflow contracts. Both hosted keys are cleared from this model's settings;
+live/other-provider/other-model configurations are rejected. Default application
+factory and `.env`/Compose remain mock-only. Provider audits are closed, validated
+mock metadata persisted alongside G4-verified evidence, never source quotations.
+See [verification](g8-b3-verification.md) and [the proposed live trial](g8-b3-live-trial-plan.md).
+No new live allocation or authorization is created by this preparation.
+
 **Third-trial execution, 29 November:** Separate explicit approval authorized one
 low-effort strict request. Guard/worker passed offline checks; HTTP 200, schema/
 Pydantic/input mapping passed, 221 input + 218 completion tokens, latency 1,031 ms.

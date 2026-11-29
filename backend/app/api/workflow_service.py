@@ -18,6 +18,7 @@ from app.core.config import Settings
 from app.ingestion.embeddings import load_pin, validate_cache
 from app.ingestion.snapshot import load_snapshot
 from app.ingestion.storage import verify_database
+from app.workflow.groq_preparation import validate_audit
 from app.workflow.mock import OfflineWorkflowModel
 from app.workflow.offline import corpus_dependencies
 from app.workflow.runner import run_isolated
@@ -172,6 +173,9 @@ class WorkflowService(DemoService):
                 raise ValueError("Invalid input mapping")
         trace = [Event.model_validate(e).model_dump(mode="json") for e in output["trace"]]
         usage = output["usage"]
+        provider_audit = (
+            validate_audit(output["provider_audit"]) if "provider_audit" in output else None
+        )
         for key, cap in {
             "steps": self.limits.max_steps,
             "tool_calls": self.limits.max_tool_calls,
@@ -210,6 +214,8 @@ class WorkflowService(DemoService):
                 metadata = result.model_dump(
                     mode="json", exclude={"evidence", "machine_verdict", "needs_review"}
                 )
+                if provider_audit is not None:
+                    metadata["provider_audit"] = provider_audit
                 conn.execute(
                     text("""
                     INSERT INTO atomic_results(id,run_id,ordinal,atomic_claim,machine_verdict,

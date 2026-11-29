@@ -112,6 +112,14 @@ class DemoService:
                 text("SELECT * FROM atomic_results WHERE run_id=:id ORDER BY ordinal"),
                 {"id": run_id},
             ).mappings():
+                metadata = row["workflow_metadata"]
+                if "provider_audit" in metadata:
+                    from app.workflow.groq_preparation import validate_audit
+
+                    try:
+                        validate_audit(metadata["provider_audit"])
+                    except ValueError:
+                        raise HTTPException(503) from None
                 evidence = []
                 for stored in conn.execute(
                     text("SELECT * FROM evidence_spans WHERE result_id=:id ORDER BY ordinal"),

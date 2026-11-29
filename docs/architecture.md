@@ -1,5 +1,14 @@
 # ClaimVeritas architecture
 
+G8-B3 adds an injected offline Groq workflow profile (120B/low) that exercises
+production HTTPS bytes with in-memory replies. G3/G4, graph routes and public API
+contracts stay unchanged. Safe provider audit metadata is validated at graph,
+storage and read boundaries. Complete source windows/citations go to the model;
+duplicated search-path/ranking metadata stays in graph/API state. Normal app
+selection still uses the offline model; there is no new live endpoint. See
+[G8-B3 verification](g8-b3-verification.md) and the
+[separate live-admission/usage-journal requirements](g8-b3-live-trial-plan.md).
+
 Status: G0–G7 integrated offline application.
 The authoritative contract is [plan.md](../plan.md);
 [G7 verification](g7-verification.md) records the current acceptance checks.

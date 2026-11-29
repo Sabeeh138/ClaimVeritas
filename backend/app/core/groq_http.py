@@ -20,7 +20,16 @@ ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 
 
 class GroqHTTPTransport:
-    def __init__(self, *, connection_factory=http.client.HTTPSConnection, clock=time.monotonic):
+    def __init__(
+        self,
+        *,
+        connection_factory=http.client.HTTPSConnection,
+        clock=time.monotonic,
+        max_request_bytes=4096,
+    ):
+        if type(max_request_bytes) is not int or not 1 <= max_request_bytes <= 32768:
+            raise ValueError("Bounded HTTP request size required")
+        self.max_request_bytes = max_request_bytes
         self.factory = connection_factory
         self.clock = clock
         self.used = False
@@ -60,7 +69,7 @@ class GroqHTTPTransport:
             ):
                 raise BudgetDenied("Unapproved initial request shape")
             payload = json.dumps(body, ensure_ascii=True, allow_nan=False).encode()
-            if len(payload) > 4096:
+            if len(payload) > self.max_request_bytes:
                 raise BudgetDenied("Initial HTTP payload too large")
             self.used = True  # uncertain failures consume the attempt, too
             deadline = self.clock() + timeout
