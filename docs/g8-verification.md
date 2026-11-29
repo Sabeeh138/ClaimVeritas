@@ -421,3 +421,32 @@ or credentials are saved. Original trial reservation/result and unrelated README
 hashes match. Both dispatch allocations remain consumed; exclusive-open checks
 block reuse without rerunning either trial. Application remains mock-only.
 G8 remains PARTIAL; no further provider call, benchmark, push/CI or G9 authorized.
+
+## Offline strict-mode wire audit — 29 November 2026
+
+See [complete wire/schema audit](groq-strict-wire-audit.md). Captured the exact
+production sender bytes using a fake HTTPS connection and fake credential; body
+is 940 bytes with strict=true as a JSON boolean, and SHA-256 matches the consumed
+second allocation. No adapter/serializer drops the flag. This establishes client
+configuration, not proof that the server honored constrained decoding.
+
+The small wire schema has two closed object shapes, five required properties,
+one array and one local reference. No unsupported keyword is identified against
+the current official public contract. High effort/1,024 is supported; sufficient
+reasoning/output budget is unproven without usage or finish data. No speculative
+request correction was applied. Strict-mode 400s remain a service-side possibility.
+
+Added 23 deterministic wire cases; focused Groq protocol/parser/trial tests
+**146 passed (16.41 s)**. Valid mocks, original Pydantic bounds, nullable required
+fields, strict flag rejection, invalid responses, blocked retry and inactive
+inline-schema/low-effort comparisons pass. Static/source/OpenAPI/frontend checks
+passed. The proposed future trial changes only effort to low; it is unactivated,
+unallocated and requires separate approval. Both existing allocations stay consumed.
+
+Final full offline regression: **415 passed, no skips (606.04 s)** with local
+DB/model opt-ins, including existing G4/G5 safeguards. Ruff (95 formatted files),
+OpenAPI, frozen source and frontend checks passed separately. All seven DB
+fingerprints/migration and five immutable trial artifacts match before/after;
+README unchanged and main live flag false. No new hosted request, allocation,
+benchmark, push/CI, weight download, paid service or G9 work. No runtime payload
+defect was confirmed or speculative provider setting activated.

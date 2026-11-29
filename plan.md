@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B2 second independently authorized diagnostic trial executed once (2026-11-29): HTTP 400/json_validate_failed, 2,672 ms, usage unknown. Provider reports output-generation/validation failure; exact constraint/cause remains unknown. Both trial allocations remain consumed; no further requests authorized. G8 PARTIAL; application mock-only, human annotation/final freeze pending. G9 not started.**
+> State: **G8-B2 offline wire audit (2026-11-29): reconstructed HTTPS bytes confirm explicit strict=true and match the second consumed allocation's digest; no request-schema defect confirmed. Historical second result remains 400/json_validate_failed, usage unknown. Both allocations consumed; no further requests authorized. G8 PARTIAL; application mock-only, human annotation/final freeze pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -694,6 +694,28 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8-B2 offline wire audit journal, 2026-11-29: Verified `34902a5`; preserved related
+uncommitted second-trial work and unrelated README/tmp. Captured production HTTPS
+body bytes via a fake connection: 940 bytes, strict=true, digest matches the second
+allocation. Schema is small, closed, fully required and locally referenced; no
+public-contract defect found. Added **23** wire cases; focused **146 passed
+(16.41 s)**. Prepared test-only equivalent inline schema and one-field low-effort
+comparison; production builder/high/1,024 and all validators unchanged. No new
+allocation, hosted request, benchmark, push/CI or G9. Saved the already verified
+second-trial safeguards/results locally as `565ccb7`; audit evidence is in
+`docs/groq-strict-wire-audit.md`. G8 remains PARTIAL. Another trial needs separate
+approval and independent allocation.
+
+G8-B2 wire-audit final verification, 2026-11-29: **415 full regression tests passed
+(606.04 s), no skips**, including local DB/cached-model and G4/G5 checks. Ruff
+(95 Python files), OpenAPI, frozen snapshot, ESLint, TypeScript and both frontend
+render checks passed separately. All seven database fingerprints/migration, both
+consumed trials' five artifact hashes and unrelated README match before/after.
+No runtime payload correction was warranted; the implemented audit adds missing
+wire-level tests and documents the client/server strict-mode uncertainty. Main
+application stays mock-only; no new allocation/request, benchmark, paid service,
+weight download, push/CI or G9. Save verified audit locally and stop for owner review.
 
 G8-B2 second diagnostic trial journal, 2026-11-29: Owner separately approved one
 request after reviewing `34902a5`. Verified checkpoint and preserved README/tmp.

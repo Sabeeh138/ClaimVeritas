@@ -1,5 +1,14 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Offline wire audit, 29 November:** Captured production sender bytes through a
+fake connection: 940 bytes, explicit JSON boolean strict=true, identical digest
+to the second consumed allocation. No schema/request defect is confirmed; server
+constrained-decoding behavior remains unknown. Production request configuration
+stays high/1,024. Low/1,024 with the same strict schema is a test-only comparison
+and a proposed future diagnostic, requiring separate approval and a new allocation.
+No live request or allocation is made by the audit. See
+[wire evidence and compatibility review](groq-strict-wire-audit.md).
+
 **Second diagnostic trial, 29 November:** Subsequent separate owner approval
 authorized one independently allocated request with identical parameters.
 HTTP 400/json_validate_failed (output_validation), 2,672 ms; usage unknown.

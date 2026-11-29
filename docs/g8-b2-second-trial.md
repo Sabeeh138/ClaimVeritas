@@ -103,3 +103,9 @@ unrelated README hashes still match. Main application live flag remains false.
 No full live workflow, benchmark, OpenAI call, tier upgrade, push/CI or G9 occurred.
 No further request is authorized. The new code and documentation remain local
 working-tree changes on the reviewed checkpoint; nothing was pushed.
+
+Subsequent offline wire audit: the verified second-trial code and records were
+saved locally as `565ccb7`, preserving this historical result. Production sender
+bytes reconstructed through a fake connection match the saved payload digest and
+contain strict=true. No additional live request was made; see
+[strict-mode audit](groq-strict-wire-audit.md).
