@@ -1,6 +1,7 @@
 """G8-B3 fixed low-effort workflow profile with fake HTTPS only, never a live factory."""
 
 import json
+from threading import Lock
 from typing import Literal
 
 from pydantic import Field, SecretStr, model_validator
@@ -126,7 +127,7 @@ def workflow_limits():
 class PreparedGroqModel:
     """ModelClient for unchanged LangGraph nodes; only injected in-memory HTTPS is permitted."""
 
-    def __init__(self, exchange, *, settings=None):
+    def __init__(self, exchange, *, settings=None, journal=None):
         base = settings or Settings(_env_file=None)
         if base.live_llm_enabled or base.llm_provider != "groq" or base.llm_model != MODEL:
             raise BudgetDenied("Offline Groq 120B preparation only; no provider/model fallback")
@@ -144,9 +145,18 @@ class PreparedGroqModel:
                 llm_max_retries=0,
             )
         )
+        self.journal = journal
+        self.request_lock = Lock()
+        fake_transport = OfflineGroqHTTPS(exchange, max_request_bytes=MAX_INPUT - 512)
+
+        def transport(body, **options):
+            if self.journal is not None:
+                return self.journal.exchange(fake_transport, body, **options)
+            return fake_transport(body, **options)
+
         self.client = GroqClient(
             self.settings,
-            transport=OfflineGroqHTTPS(exchange, max_request_bytes=MAX_INPUT - 512),
+            transport=transport,
             offline=True,
             reasoning_effort="low",
         )
@@ -154,14 +164,24 @@ class PreparedGroqModel:
     def complete(self, *, prompt, response_schema):
         if response_schema not in CONTRACTS:
             raise ValueError("Unapproved workflow response contract")
+        if not self.request_lock.acquire(blocking=False):
+            raise BudgetDenied("Concurrent prepared workflow calls forbidden")
         before = len(self.client.records)
+        passed = False
         try:
-            return self.client.complete(
+            response = self.client.complete(
                 prompt=provider_prompt(prompt, response_schema), response_schema=response_schema
             )
+            passed = True
+            return response
         finally:
-            for record in self.client.records[before:]:
-                record["operation"] = response_schema.__name__
+            try:
+                for record in self.client.records[before:]:
+                    record["operation"] = response_schema.__name__
+                if self.journal is not None:
+                    self.journal.validate_last(passed)
+            finally:
+                self.request_lock.release()
 
     def audit(self):
         """No prompts, source windows, headers, reasoning or raw errors cross this boundary."""

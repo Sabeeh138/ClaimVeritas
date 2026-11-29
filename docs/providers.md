@@ -1,5 +1,13 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Workflow safeguards, 29 November:** Optional durable per-request journal and
+spawn-isolated worker boundaries are implemented/tested offline. The read-only
+quota/context preflight is deliberately blocked: account input/output limits and
+headroom are unconfirmed, current evidence context exceeds the conservative
+allowance, and byte/framing units are not measured Groq tokens. No new live
+allocation or request exists. Main factory/UI remain mock-only. See
+[safeguards, precise limits and offline command](g8-workflow-safeguards.md).
+
 **G8-B3 offline workflow preparation:** `PreparedGroqModel` uses fixed 120B/low
 through in-memory HTTPS only, with real serialization/parsing and unchanged four
 workflow contracts. Both hosted keys are cleared from this model's settings;

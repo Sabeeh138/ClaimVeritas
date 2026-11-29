@@ -539,3 +539,38 @@ preserved. No credential matches across 17 scoped files. Main app offline, zero 
 hosted requests or live allocations. Offline preparation is verified; the live
 trial's durable journal, scoped hosted admission/result labels and current quota
 gate remain required before any separately authorized execution. G8 PARTIAL.
+
+## Workflow safeguards and Free-plan preflight — 29 November 2026
+
+Owner approved offline safeguards only, then explicitly confirmed the console
+limits were not checked and the live gate must remain blocked. Starting checkpoint
+`365c0f3` is unchanged by any push/merge. Implemented closed experiment plans,
+exclusive/fsynced one-shot authorization/worker claims, per-request reservations,
+safe usage/error/validation receipts, six-request and one-reformulation admission,
+zero HTTP retry and concurrency guards, shared/separate/daily quota checks,
+fail-closed unknown usage and read-only crash inspection. A trusted factory can
+run under the existing isolated worker with a maximum 240-second deadline; bounded
+process cleanup is additional. Main application/provider routes stay mock-only.
+
+Focused suite: **37 passed (29.75 s)**, including real-corpus read-only integration
+and hard timeout. The dry-run CLI returns blocked with D/S/A input allocations
+1,753 / **24,657** / 4,669. Selection cannot fit the candidate 6,144 allowance.
+Maximum six-request reservation is 43,008 **planning units**, not actual tokens;
+completion cap is 1,024 per call. Expected real token usage remains unknown.
+Unknown console/split limits and token-admission proof also block. No payload,
+schema, legal text or embedding was reduced/changed to pass the gate. A safer
+three-request/512-completion profile is only a proposal requiring explicit context
+policy and token validation; it was not activated. No new allocation/authorization,
+hosted request, benchmark, push/CI or G9 occurred. Full results and exact offline
+command are in [workflow safeguards](g8-workflow-safeguards.md). G8 remains PARTIAL.
+
+Final safeguard verification: **516 passed, no skips, 580.76 s (9:40)** with local
+database and cached CPU-model opt-ins. Ruff lint/format (110 files), OpenAPI,
+snapshot validation, ESLint, TypeScript and both render scripts passed. Existing
+Docker DB/API/frontend smoke passed: migration `0004_workflow_runs`, PostgreSQL
+17.10, pgvector 0.8.2, 347 sections, 375 384-dimensional chunks. All seven frozen
+complete-row fingerprints match after regression. All eight historical trial
+artifact hashes and unrelated README match; tmp untouched. Scoped scan: zero local
+key/signature matches in 13 changed/new files; main live flag false and no new
+authorization. No hosted request, push/CI, benchmark, tier change or G9. Offline
+guard behavior is verified; **live dispatch stays blocked**, not approved by tests.

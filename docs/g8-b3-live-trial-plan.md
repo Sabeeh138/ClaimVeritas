@@ -1,5 +1,15 @@
 # Proposed single Groq end-to-end trial
 
+**Superseding preflight, 29 November:** The journal and guarded worker are now
+implemented offline; the original resource proposal below remains historical and
+is **not Free-plan dispatch approval**. Conservative candidate guard: six slots,
+6,144 input allocation units / 1,024 completion tokens each, 43,008 combined units,
+15-second HTTP / 240-second isolated-worker cap. No automatic pacing/retry. Current
+selection context (24,657 units), unknown console limits and missing matched-token
+admission proof block execution. No application/browser timeouts were changed.
+Read [current safeguards and blockers](g8-workflow-safeguards.md) before using any
+resource values below. No new live grant exists; hosted labels/admission remain open.
+
 29 November 2026. **Design only: not authorized, not allocated, no live request.**
 G8-B3 validates the workflow using fake HTTPS. Approval for the three historical
 single-decomposition trials does not authorize this experiment. Main application

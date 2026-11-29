@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B3 offline preparation verified (2026-11-29): 479 tests pass; 120B/low fake-HTTPS workflow, original G3/G4 and API persistence validated. Successful third trial preserved at `3683c36`. No new live grant/calls; all historical guards consumed. G8 PARTIAL; main app mock-only, live-admission/quota gates and annotation/final evaluation pending. G9 not started.**
+> State: **G8-B3 workflow safeguards verified offline (2026-11-29): 516 full tests pass, including 37 new guard/integration cases; durable single-use/per-request accounting and quota guards implemented. Live gate BLOCKED at owner's request: console limits unconfirmed, full evidence context exceeds conservative allowance, matched token-admission proof missing. No new live allocation/calls. G8 PARTIAL; hosted UI/admission and annotation/evaluation pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -694,6 +694,29 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 workflow-safeguards journal, 2026-11-29: Verified `365c0f3` and preserved
+README/tmp. Implemented exclusive/fsynced one-shot authorization/worker claims,
+per-request reservations/outcomes/validation, six-slot/one-reformulation/concurrency
+admission, zero retries, shared/separate/daily quota admission and read-only unknown
+usage/crash recovery. Isolated worker ceiling 240 s plus bounded cleanup; per-HTTP
+15 s. Main service remains offline. Focused **37 passed (29.75 s)**; complete local
+DB/cached-model regression **516 passed, no skips (580.76 s)**. Ruff/format (110
+Python files), OpenAPI, snapshot, ESLint, TypeScript, two render checks and existing
+Docker DB/API/frontend smoke passed. All seven frozen DB fingerprints/migration
+and eight historical trial artifact hashes match; README unchanged, tmp untouched.
+Scoped credential scan: zero matches across 13 changed/new files. No source,
+embedding, schema, model, frontend/API contract or trusted-reference change.
+Read-only preflight reports blocked: selection input allocation 24,657 exceeds
+candidate 6,144, console/split limits and headroom unknown, matched tokenizer/server
+admission proof absent. Six slots reserve at most 43,008 planning units, **not**
+measured tokens or guaranteed quota fit. Smaller three-request and deliberate
+schedule/context options are documented proposals, not activated. No new live
+allocation, hosted request, paid service, benchmark, push/CI or G9. Owner explicitly
+requires keeping live gate blocked. See `docs/g8-workflow-safeguards.md` for commands,
+limitations and initial fixture/accessor failures. Decision: offline safeguards
+verified; live preflight **BLOCKED**, G8 PARTIAL. Resolve quota/admission/hosted
+labels, then request separate execution approval; never reuse consumed grants.
 
 G8-B3 offline preparation journal, 2026-11-29: User approved offline integration
 only. Verified successful third result/guard and **223 relevant regressions
