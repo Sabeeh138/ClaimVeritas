@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B1 DONE offline (2026-11-28); G8 remains PARTIAL. Preferred provider is GroqCloud, primary openai/gpt-oss-120b, explicit alternative openai/gpt-oss-20b. Hosted calls remain disabled. G8-A human annotation/final freeze and G0 account/quota/usage-ledger checks remain pending. Stop for separate approval before live testing. G9 is not started.**
+> State: **G8-B2 preparation VERIFIED offline (2026-11-29); awaiting explicit approval for the first single Groq trial. G8 remains PARTIAL. No live request has been reserved or sent. GroqCloud primary: openai/gpt-oss-120b. Human annotation/final benchmark freeze and account/quota checks remain pending. G9 is not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -486,6 +486,25 @@ Default offline verification passed 260 tests with 62 explicit opt-in skips
 frontend lint/types/render checks. Existing worker timing assertions remain intact;
 the transient loaded-run failure and the later passing runs are documented.
 
+**G8-B2 preparation scope (2026-11-29):** Add bounded HTTPS transport and a
+separate one-shot synthetic decomposition trial, tested through fake connections.
+Dry-run default, 1,024 output-token cap, one request/no retries, 15-second HTTP
+and 20-second worker deadlines, exclusive durable project-local reservation.
+Local `.env` and mock application stay disabled for hosted inference. The first
+real request requires separate explicit approval after the concrete plan and
+verification are reported; see `docs/g8-b2-preparation.md`. No benchmark execution,
+OpenAI calls, paid services, CI/push, account upgrades or G9 are authorized.
+
+**G8-B2 preparation sign-off:** 26 new fake-transport/trial cases passed; full
+regression **348 passed (220.80 s)**; default **286 passed / 62 opt-in skips
+(31.41 s)**. Ruff (89 Python files), source/OpenAPI, frontend checks and local
+Docker operational smoke passed. All seven frozen database hashes match G8-B1.
+Dry run prepared 1,452 input allocation + 1,024 output cap = 2,476 reserved units
+under the 4,096 ceiling; no reservation/request exists in the real project.
+Private key presence is verified, not account access. Stop and request explicit
+approval for one primary-model decomposition request with 15 s HTTP / 20 s worker
+deadlines, no retries/fallback, unchanged mock application and no evaluation run.
+
 **Tasks**
 
 - [ ] **G8.1 Dataset (Zaid leads):** Create **20 labelled claims** using the proposal's selection buckets: **6 supported, 4 contradicted, 5 multi-hop, 5 insufficient**. Include independent `gold_verdict`, expected section IDs, `requires_cross_reference`, case notes and source edition. Treat multi-hop as a *flag/selection category*, not a fifth verdict.
@@ -665,6 +684,14 @@ G3 execution entries:
 | 2026-11-28 | G8-B1 GroqCloud integration | Verified G8-A `1bcb0c018bf7c860dc056590e0f04adc41ca4ace`; created `codex/g8-b1-groq-provider`. Preserved unrelated README/tmp edits. Owner approved GroqCloud primary 120B / explicit alternative 20B because OpenAI credits are unavailable. Added injected-transport adapter, preferred environment settings, shared strict schemas/reservations/locking, safe HTTP/rate errors and telemetry, offline selector and graph/G4 verification. | **322 full tests passed (732.13 s)**; **260 default passed / 62 opt-in skips** (65.26 s); Ruff/OpenAPI/snapshot/frontend checks, production builds/smoke, fake container protocol and eight saved run/review reloads passed. Seven frozen table hashes match G8-A. Early lint/marker issues, superseded run, loaded timing failure and transient reload 503 are retained in `docs/g8-verification.md`; original timing test unchanged and later passed. | Codex for team | **G8-B1 DONE offline. G8 PARTIAL; no hosted calls, sender, CI/account changes or G9. Stop for separate live-test approval.** |
 
 ### Goal sign-off template
+
+G8-B2 journal, 2026-11-29: Verified G8-B1 at `7c111a7628fafd876af38f4d61948719ae153fb9`;
+created `codex/g8-b2-groq-trial-preparation`, preserved unrelated README/tmp edits.
+Added fixed-endpoint HTTPS sender, strict caps, single-use guards, durable exclusive
+trial reservation, isolated worker, safe usage report and dry-run CLI. Fake tests
+preceded all possible network use. Full/default checks and post-test fingerprints
+passed as recorded above. Zero live requests/paid costs; no push or CI changes.
+Preparation complete; execution/account validation/human annotation remain pending.
 
 ```text
 Date:

@@ -1,5 +1,10 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**29 November update:** A bounded transport and one-shot trial runner are prepared
+in G8-B2. Historical no-sender statements below describe G8-B1. The application
+remains mock-only and no hosted request has been approved or executed. See
+[the exact pending trial](g8-b2-preparation.md).
+
 The owner changed the preferred provider to **GroqCloud**, because Groq access is
 available and OpenAI API credits are unavailable. This is Groq, not xAI's Grok.
 The `openai/` prefix in these Groq model IDs identifies the model family, not an

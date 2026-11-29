@@ -26,6 +26,11 @@ No CI workflow settings or account tier were changed. Account credit balance and
 limits remain unverified; the older OpenAI trial estimate is historical, not a
 current provider selection or authorization to spend.
 
+29 November, G8-B2 preparation: local/fake transport tests and no-network planning
+only. Zero live provider requests or paid API/hosting costs. The proposed one-shot
+trial may consume Groq credits and requires a new explicit approval; no request is
+reserved or sent by preparation. Reserved units are not actual token usage/billing.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);

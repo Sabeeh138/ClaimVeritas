@@ -288,3 +288,43 @@ private-key patterns; no matching signatures were found in the 17 scoped files.
 No `.env` secret, cache, build output, local run artifact, unrelated README change
 or `tmp/` content is included. The pre-existing README's content hash still matches
 the pre-task hash. G8-B1 is a local checkpoint only; G8 remains PARTIAL.
+
+## G8-B2 controlled live-trial preparation — 29 November 2026
+
+Verified checkpoint `7c111a7628fafd876af38f4d61948719ae153fb9`; prepared on
+`codex/g8-b2-groq-trial-preparation`. Existing README/tmp edits remain untouched.
+See [exact pending request and secure-key instructions](g8-b2-preparation.md).
+The new `GroqHTTPTransport` uses verified standard-library HTTPS, a fixed host/path,
+single-use locking, no redirects/retries, tightening timeouts and bounded payloads.
+The separate trial runner adds a 20-second process deadline and an exclusive,
+fsynced project-local reservation that cannot be automatically reset or refunded.
+Ordinary application mode remains mock-only and `.env` live access stays false.
+
+Fake HTTPS/process tests passed **26 cases in 0.95 s**. They cover correct routing,
+certificate verification/debug suppression, one request, redirects and HTTP errors
+without body retention, credential/header safety, malformed/oversize/compressed
+responses, deadlines, closed connections, payload/tool restrictions, exclusive
+concurrent reservation, failed input mapping with preserved known usage, hard
+parent termination and denial of a second trial. No real network connection is
+used by those tests. Initial lint findings were formatting/import issues and were
+corrected before the complete regression run.
+
+Full regression passed **348 tests in 220.80 s**, with local DB/model opt-ins,
+including all existing LangGraph/G4 and six Groq corpus integration cases. Ruff
+lint/format passed for 89 Python files. Local Docker/database/API/frontend smoke
+passed. Complete-row hashes for all seven frozen tables and migration head
+`0004_workflow_runs` matched G8-B1 before and after the tests. Corpus, embeddings,
+reference classifications, G4/G5 implementations, API/frontend contracts, draft
+benchmark, dependency locks and Compose configuration have no diff from G8-B1.
+Final default verification passed **286 tests / 62 explicit opt-in skips in
+31.41 s**, plus OpenAPI/snapshot validation, ESLint, TypeScript and both React
+render checks. The preparation is verified; the first real request remains blocked
+on explicit approval. No live usage, account entitlement or inference success is claimed.
+
+The real-project dry run confirmed the private key is present, computed input
+allocation 1,452 plus maximum completion 1,024 (total reservation 2,476, ceiling
+4,096), and prepared one strict synthetic decomposition. No real reservation or
+result exists. `--execute-approved` has not been executed. Authentication, account
+permissions, remaining credits/quota and actual usage remain unverified. No live
+Groq/OpenAI call, 20-case evaluation, tier upgrade, paid service, push/CI or G9 work
+occurred. Stop for explicit approval of the exact single request.
