@@ -1,5 +1,13 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Scoped CLI preparation, 29 November:** The owner confirmed account caps of
+30 RPM / 1,000 RPD / 8,000 TPM / 200,000 TPD; split caps and available headroom are
+still unknown. A separate host CLI now provides response-end pacing, isolated
+execution, durable admission/accounting and shared G4-checked persistence, with
+explicit mock/hosted CLI labels. Main application stays offline and its public
+contract remains mock-only. No project live grant/request was created. See
+[runner design, quota proof and proposed commands](g8-scoped-cli-trial.md).
+
 **Offline context/token optimization, 29 November:** New injected three-request
 profile retains all original offered source coverage while deduplicating parent/
 child text and compacting metadata. Pinned GPT-OSS ordinary token estimates replace

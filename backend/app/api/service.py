@@ -24,6 +24,16 @@ EXAMPLES = {
 
 
 class DemoService:
+    model_id = "offline-scripted-mock"
+    assessment_mode = "mock"
+    accepted_model_ids = {"offline-scripted-mock", "offline-g6-fixture"}
+    response_model = RunResponse
+
+    def validate_provider_audit(self, value):
+        from app.workflow.groq_preparation import validate_audit
+
+        return validate_audit(value)
+
     def __init__(self, engine):
         self.engine = engine
 
@@ -100,6 +110,8 @@ class DemoService:
             )
             if run is None:
                 raise HTTPException(404)
+            if run["model_id"] not in self.accepted_model_ids:
+                raise HTTPException(503)
             snapshot = load_snapshot(ROOT / "data")
             verifier = QuoteVerifier(conn, snapshot)
             if (
@@ -114,10 +126,8 @@ class DemoService:
             ).mappings():
                 metadata = row["workflow_metadata"]
                 if "provider_audit" in metadata:
-                    from app.workflow.groq_preparation import validate_audit
-
                     try:
-                        validate_audit(metadata["provider_audit"])
+                        self.validate_provider_audit(metadata["provider_audit"])
                     except ValueError:
                         raise HTTPException(503) from None
                 evidence = []
@@ -136,7 +146,7 @@ class DemoService:
                         "retrieval_method": "fixture",
                         "retrieval_path": [],
                     }
-                    if run["model_id"] == "offline-scripted-mock":
+                    if run["model_id"] != "offline-g6-fixture":
                         provenance = present_retrieval(
                             verifier, snapshot, stored["retrieval"], proof
                         )
@@ -181,7 +191,8 @@ class DemoService:
                         review_history=reviews,
                     )
                 )
-            return RunResponse(
+            return self.response_model(
+                assessment_mode=self.assessment_mode,
                 run_id=run["id"],
                 input_text=run["input_text"],
                 status=run["status"],

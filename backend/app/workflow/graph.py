@@ -71,4 +71,5 @@ def run_workflow(text, model, tools, *, limits=None, emit=None, clock=None):
     output = report(last, tools.source)
     if isinstance(model, PreparedGroqModel):
         output["provider_audit"] = model.audit()
+        output.update(model.result_identity())
     return output

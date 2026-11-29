@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 
 from app.core.budget import BudgetDenied
-from app.core.groq import CATEGORIES, GroqReply, _json_pairs
+from app.core.groq import CATEGORIES, GroqReply, _json_pairs, rate_headers
 from app.core.groq_diagnostic_trial import _write_exclusive
 from app.core.groq_tokens import STAGE_INPUT_CAPS, VOCAB_SHA256, ContextBudgetExceeded
 from app.core.provider_diagnostics import sanitize_diagnostics
@@ -67,10 +67,13 @@ class RequestOutcome(StrictModel):
     usage: dict[str, int] | None
     category: str | None
     diagnostics: dict | None = None
+    rate_limits: dict | None = None
     latency_ms: float = Field(ge=0, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def safe_values(self):
+        if self.rate_limits is not None and rate_headers(self.rate_limits) != self.rate_limits:
+            raise ValueError("Unsafe rate metadata")
         if self.category is not None and self.category not in CATEGORIES | {
             "unknown_usage",
             "deadline",
@@ -532,6 +535,7 @@ class WorkflowJournal:
                 ):
                     raise ValueError("Invalid provider envelope")
                 result["status_code"] = reply.status_code
+                result["rate_limits"] = rate_headers(reply.headers)
                 if reply.status_code != 200:
                     result["category"] = {
                         400: "invalid_request",
@@ -625,7 +629,10 @@ def inspect_journal(directory):
         "slots_consumed": len(requests),
         "stopped": (directory / "stopped.json").exists(),
         "pending_or_unknown_usage": any(
-            r["outcome"] is None or r["outcome"]["usage"] is None for r in requests
+            r["outcome"] is None
+            or r["outcome"]["usage"] is None
+            or r["outcome"]["category"] == "unknown_usage"
+            for r in requests
         ),
         "resumable": False,
         "requests": requests,

@@ -118,8 +118,20 @@ class ProviderAudit(StrictModel):
         return self
 
 
-def validate_audit(value):
-    parsed = ProviderAudit.model_validate(value)
+class HostedProviderCall(ProviderCall):
+    execution_mode: Literal["hosted"]
+
+
+class HostedProviderAudit(ProviderAudit):
+    execution_mode: Literal["hosted_https"]
+    max_requests: Literal[3]
+    context_policy: Literal["lossless_contained_windows_v2"]
+    provider_calls: list[HostedProviderCall] = Field(max_length=3)
+
+
+def validate_audit(value, *, allow_hosted=False):
+    model = HostedProviderAudit if allow_hosted else ProviderAudit
+    parsed = model.model_validate(value)
     return parsed.model_dump(
         mode="json",
         exclude={k for k in ("context_audit", "token_estimates") if getattr(parsed, k) is None},
@@ -167,6 +179,7 @@ class PreparedGroqModel:
     """ModelClient for unchanged LangGraph nodes; only injected in-memory HTTPS is permitted."""
 
     context_policy = "complete_source_windows_without_search_paths_v1"
+    audit_execution_mode = "offline_fake_https"
 
     def __init__(self, exchange, *, settings=None, journal=None, request_limit=6):
         if type(request_limit) is not int or request_limit not in (3, 6):
@@ -235,6 +248,9 @@ class PreparedGroqModel:
     def validate_response(self, response, schema):
         pass
 
+    def result_identity(self):
+        return {}
+
     def audit(self):
         """No prompts, source windows, headers, reasoning or raw errors cross this boundary."""
         fields = {
@@ -258,7 +274,7 @@ class PreparedGroqModel:
             records.append(safe)
         return validate_audit(
             dict(
-                execution_mode="offline_fake_https",
+                execution_mode=self.audit_execution_mode,
                 candidate_model=MODEL,
                 reasoning_effort="low",
                 max_requests=self.request_limit,
@@ -266,5 +282,6 @@ class PreparedGroqModel:
                 **({"context_audit": self.context_audit} if hasattr(self, "context_audit") else {}),
                 **({"token_estimates": self.measurements} if hasattr(self, "measurements") else {}),
                 provider_calls=records,
-            )
+            ),
+            allow_hosted=not self.client.offline,
         )

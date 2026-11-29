@@ -6,6 +6,7 @@ No proxy environment, redirects, SDK retry mechanism or payload logging is used.
 
 import http.client
 import json
+import math
 import ssl
 import time
 from threading import Lock
@@ -33,7 +34,13 @@ class GroqHTTPTransport:
         self.factory = connection_factory
         self.clock = clock
         self.used = False
+        self.absolute_deadline = None
         self.lock = Lock()
+
+    def bind_deadline(self, deadline):
+        if self.used or type(deadline) not in (int, float) or not math.isfinite(deadline):
+            raise BudgetDenied("Invalid external HTTP deadline")
+        self.absolute_deadline = deadline
 
     def __call__(self, body, *, url, api_key, timeout, retries):
         if not self.lock.acquire(blocking=False):
@@ -73,6 +80,8 @@ class GroqHTTPTransport:
                 raise BudgetDenied("Initial HTTP payload too large")
             self.used = True  # uncertain failures consume the attempt, too
             deadline = self.clock() + timeout
+            if self.absolute_deadline is not None:
+                deadline = min(deadline, self.absolute_deadline)
 
             def remaining():
                 seconds = deadline - self.clock()

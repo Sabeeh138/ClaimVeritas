@@ -1,5 +1,13 @@
 # ClaimVeritas architecture
 
+G8's host-local trial CLI reuses G5/G3/G4 and `WorkflowService` storage through
+mode-specific identity/audit/response hooks. Pacing occurs before HTTP timing and
+waits 65 seconds after a response completes; independent 15-second HTTP and
+240-second worker boundaries remain in force. Hosted identities exist only in
+the scoped CLI; normal API contracts remain mock-only and reject hosted rows.
+Fresh owner quota proof plus a separately bound one-shot approval is required;
+the current live gate remains blocked. See [scoped CLI report](g8-scoped-cli-trial.md).
+
 G8's scoped offline optimization profile adds lossless containment-based source
 window packing and a pinned local GPT-OSS token estimator. A separate version-2
 three-request journal enforces per-stage/total estimates and quota windows; it

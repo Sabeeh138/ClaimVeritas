@@ -18,7 +18,6 @@ from app.core.config import Settings
 from app.ingestion.embeddings import load_pin, validate_cache
 from app.ingestion.snapshot import load_snapshot
 from app.ingestion.storage import verify_database
-from app.workflow.groq_preparation import validate_audit
 from app.workflow.mock import OfflineWorkflowModel
 from app.workflow.offline import corpus_dependencies
 from app.workflow.runner import run_isolated
@@ -35,6 +34,8 @@ def workflow_dependencies(root, database_url, scenario):
 
 class WorkflowService(DemoService):
     """Reuse G6 read/review behavior. All new requests execute G5 in an isolated process."""
+
+    reasoning_prefix = "Offline mock assessment. "
 
     def __init__(self, engine, *, executor=run_isolated, factory=None, limits=None):
         super().__init__(engine)
@@ -103,7 +104,7 @@ class WorkflowService(DemoService):
                 text("""
                 INSERT INTO runs(id,input_text,document_id,corpus_sha256,model_id,
                                  started_at,completed_at,status,mock_scenario)
-                VALUES (:id,:input,:doc,:hash,'offline-scripted-mock',
+                VALUES (:id,:input,:doc,:hash,:model,
                         :start,NULL,'running',:scenario)
                 ON CONFLICT(id) DO NOTHING RETURNING id
             """),
@@ -114,6 +115,7 @@ class WorkflowService(DemoService):
                     hash=doc["raw_sha256"],
                     start=started,
                     scenario=body.mock_scenario,
+                    model=self.model_id,
                 ),
             ).scalar_one_or_none()
         if created is None:
@@ -158,8 +160,8 @@ class WorkflowService(DemoService):
     def _finish(self, run_id, original, output):
         if (
             output["input_text"] != original
-            or output["model_id"] != "offline-scripted-mock"
-            or output["assessment_mode"] != "mock"
+            or output["model_id"] != self.model_id
+            or output["assessment_mode"] != self.assessment_mode
             or output["status"] not in {"completed", "failed"}
         ):
             raise ValueError("Invalid workflow output")
@@ -174,7 +176,9 @@ class WorkflowService(DemoService):
         trace = [Event.model_validate(e).model_dump(mode="json") for e in output["trace"]]
         usage = output["usage"]
         provider_audit = (
-            validate_audit(output["provider_audit"]) if "provider_audit" in output else None
+            self.validate_provider_audit(output["provider_audit"])
+            if "provider_audit" in output
+            else None
         )
         for key, cap in {
             "steps": self.limits.max_steps,
@@ -206,7 +210,7 @@ class WorkflowService(DemoService):
                     if result.assessment
                     else {}
                 )
-                why = "Offline mock assessment. " + (
+                why = self.reasoning_prefix + (
                     " ".join(j.explanation for j in judgments.values())[:1800]
                     if judgments
                     else result.reason

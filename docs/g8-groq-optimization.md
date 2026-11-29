@@ -1,5 +1,11 @@
 # G8 offline Groq context and token optimization
 
+**Subsequent scoped-runner preparation:** The new [host CLI](g8-scoped-cli-trial.md)
+provides admitted execution, response-end pacing, explicit CLI hosted labels and
+shared persistence without web timeouts. The optimization comparison below remains
+the historical measurement checkpoint. Current account base caps are confirmed;
+split/headroom facts and separate live authorization are still missing.
+
 29 November 2026. Starting checkpoint `d9e44f9`, branch
 `codex/groq-error-diagnostics`. **Offline only; live gate remains BLOCKED.**
 The owner approved optimization/testing, not inference, benchmark execution, CI,

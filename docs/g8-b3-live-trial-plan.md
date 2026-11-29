@@ -1,5 +1,11 @@
 # Proposed single Groq end-to-end trial
 
+**Current controlled execution path:** [Scoped CLI preparation](g8-scoped-cli-trial.md)
+reuses the actual backend workflow/storage independently of frontend deadlines.
+It supplies the previously missing scoped admission, honest CLI mode labels and
+pacer; the normal web app remains mock-only. No live request is authorized. The
+owner confirmed the four base account caps; split/headroom checks remain open.
+
 **Latest offline optimization:** [Current report](g8-groq-optimization.md) provides
 paired token measurements and a separate three-slot/zero-reformulation candidate.
 It preserves all original offered legal text coverage; the earlier byte allowance

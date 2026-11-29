@@ -615,3 +615,39 @@ The three-stage backend is feasible offline, but this paced schedule does not fi
 the existing 120/125 s proxy/browser ceilings. No live allocation, hosted request,
 benchmark, paid service/tier upgrade, push/CI or G9. Stop for review; further live
 execution needs separate explicit approval after resolving these gates.
+
+## Scoped local CLI preparation — 29 November 2026
+
+Starting checkpoint `74f0654`. Owner confirmed base account caps (30 RPM, 1,000
+RPD, 8K TPM, 200K TPD), without confirming split caps or remaining headroom.
+Implemented a host-local isolated trial runner with actual G5/G3/G4 and existing
+PostgreSQL persistence, strict CLI mode/provenance types, durable invocation and
+dispatch guards, recovery reads and independent deadlines. Main API/frontend
+contracts remain mock-only; hosted CLI rows are not mislabelled as mock by them.
+
+The pacer waits 65 seconds after response completion, which also clears delayed
+output-token charging. HTTP/DNS wall allowance stays 15 s, worker 240 s, requests
+three, completions 1,024 each, reformulations zero for this diagnostic. Existing
+normal retry behavior is unchanged. Input estimates 828/4,953/1,343 and 10,196
+with completion caps remain fixture estimates, not actual provider usage. A full
+declared plan reserves at most 11,776 estimated tokens, with 10% quota headroom.
+
+**566 full regressions passed, no skips (860.81 s)**, including 23 new cases.
+Focused 48 passed (177.04 s), plus the final response-end timing case (one passed,
+6.87 s). All model transports were fake, including the hosted-wire branch's dummy
+credential test. Actual CLI fake run `f7d4e5ee-aa83-4774-9c10-5fabdc3bbb0f`
+completed and reloaded with three preserved slots and zero hosted dispatches.
+Independent request/worker timeouts, missing usage, provider errors, malformed
+output, interrupted/concurrent invocation and G4/persistence/read paths passed.
+
+Ruff/format (123 Python files), OpenAPI, frozen snapshot, frontend lint/types/two
+render suites, final backend build/start and Docker operational smoke passed.
+All seven frozen table fingerprints/migration, eight historical trial files and
+README match; tmp preserved. Final credential/file counts are in the
+[detailed CLI report](g8-scoped-cli-trial.md). Initial setup/cold-start/binding
+failures and the interrupted pre-refinement broad run are retained there.
+
+Current live-preparation command returned blocked and created no project live
+manifest/approval. Missing split/headroom/no-overage proof and separate execution
+approval remain gates. No hosted request, benchmark, paid service/tier change,
+push/CI or G9. **G8 remains PARTIAL; scoped CLI preparation is verified offline.**

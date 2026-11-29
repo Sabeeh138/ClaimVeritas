@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 offline context/token optimization verified (2026-11-29): 543 full tests pass, including 27 new cases. Lossless source-window packing and pinned GPT-OSS estimates support a separate three-request candidate with quota spacing. Live gate BLOCKED: account/split limits, scoped hosted admission/labels/scheduling and frontend timeout handling remain unverified. No new live allocation/calls; all historical records preserved. G8 PARTIAL; human annotation/evaluation pending. G9 not started.**
+> State: **G8 scoped CLI preparation verified offline (2026-11-29): 566 full tests pass, including 23 new cases. Host CLI reuses G5/G3/G4 and persistence, with one-shot guards, response-end pacing, bounded HTTP/worker execution and honest CLI mode labels. Account base caps confirmed; split caps, fresh headroom/no-overage proof and separate live approval remain BLOCKED. Main web app stays mock-only; no project live grant/calls. G8 PARTIAL; human annotation/evaluation pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -453,6 +453,16 @@ remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 
 **Outcome:** Honest, reproducible quality measurements and a safe, stable demo.
 
+**Scoped CLI follow-up (2026-11-29):**
+
+- [x] Reuse actual G5/G3/G4 and shared PostgreSQL storage/read validation through an isolated host CLI, independently of web timeouts.
+- [x] Admit one immutable run UUID; fsync invocation/authorization/worker/request guards; reject duplicate and interrupted re-dispatch.
+- [x] Wait 65 seconds after prior response completion, enforce 15-second HTTP/DNS wall bounds and a 240-second worker cap; retain three requests, 1,024 completion each and zero reformulations only in this scope.
+- [x] Persist/read strict CLI mock/hosted identities without enabling the main API; separate estimates, allocation units, synthetic reports, actual usage and uncertain dispatch counts.
+- [x] Verify complete offline regression: **566 passed, no skips (860.81 s)**, including 23 new cases; source/DB/history/credential and operational checks documented in `docs/g8-scoped-cli-trial.md`.
+- [ ] Obtain confirmed split limits, fresh organization/minute/day headroom and no-paid-overage proof; create a new bound project live allocation only after preflight passes.
+- [ ] Obtain separate explicit approval for one live CLI verification (at most three requests); no live request is currently authorized.
+
 **G8 offline optimization submilestone (2026-11-29):**
 
 - [x] Diagnose actual wire components; distinguish byte allocation from matched GPT-OSS ordinary-token estimates. See `docs/g8-groq-optimization.md`.
@@ -460,7 +470,7 @@ remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 - [x] Test the three-request/zero-reformulation diagnostic with fake HTTPS, actual G3/G4, durable token-aware admission, persistence and reviewer history. Default graph still permits one reformulation.
 - [x] Run full offline regression: **543 passed, no skips (307.28 s)**; static/frontend/Docker checks and frozen fingerprints match.
 - [ ] Confirm current organization Free/split quotas, daily headroom, model access and no paid overage in the owner's console.
-- [ ] Complete scoped hosted admission/labels and first-attempt pacing plus frontend/whole-request timeout behavior; obtain separate live-execution approval/new allocation.
+- [ ] Complete public frontend/whole-request hosted behavior and obtain separate live-execution approval/new allocation. CLI admission/labels/pacing are now verified above; main web hosted mode remains outside this scoped trial.
 
 **G8-A scope (2026-11-22):** Owner approved offline work only. Candidate dataset
 and blind forms are in `evaluation/`; no human labels or final frozen benchmark
@@ -703,6 +713,34 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 scoped CLI journal, 2026-11-29: Verified `74f0654`; preserved unrelated README/tmp
+and historical allocations. Owner confirmed 30 RPM / 1,000 RPD / 8K TPM / 200K TPD;
+split limits and available headroom remain unknown. Added host CLI using actual G5
+isolated workflow, G3/G4 and shared transactional storage/read paths. Mode-specific
+hooks preserve main mock-only contracts while CLI hosted identity/audits are explicit.
+Fsynced manifest-bound owner approval, invocation, worker and per-request receipts
+prevent replay after interruption/concurrent invocation. Pacer waits 65 s after
+response end, clearing delayed output-token windows. Independent 15 s DNS/HTTP wall
+deadline and original 240 s worker cap remain; no browser/proxy timeout dependency.
+Caps unchanged: D/S/A input estimates 1,024/5,632/2,048, completion 1,024 each,
+11,776 total estimate, 10% shared/split/daily margin. Fake paired estimates remain
+828/4,953/1,343 (10,196 with completions); actual usage is not inferred from these.
+One actual offline CLI probe saved run `f7d4e5ee-aa83-4774-9c10-5fabdc3bbb0f`
+with three fake calls, scripted SUPPORTED and zero hosted calls; read-only CLI reload
+passed after code changes. Initial test setup/binding and short cold-start deadline
+failures, plus the interrupted broad run before the response-end pacing refinement,
+are recorded without being counted as passes. Focused 48 passed (177.04 s), timing
+case one passed (6.87 s); final **566 full regressions passed, no skips (860.81 s)**.
+Ruff/format (123 files), OpenAPI, snapshot, ESLint, TypeScript, two renderer checks,
+final backend rebuild/start and Docker DB/API/frontend smoke passed. Seven frozen
+full-row DB fingerprints/migration and all eight historical trial hashes match;
+README/tmp preserved and scoped credentials absent. No dependency/schema/source,
+embedding, reference classification, frontend contract or CI change. Real live
+preparation rejected the incomplete quota proof and wrote no project live manifest
+or approval. Main inference remains off. No hosted call, benchmark, paid service,
+tier change, push/CI or G9. Decision: offline CLI preparation verified; **G8 PARTIAL,
+live gate BLOCKED** pending fresh quota/no-overage proof and separate owner approval.
 
 G8 offline optimization journal, 2026-11-29: Verified `d9e44f9`; preserved README/tmp
 and eight historical trial records. Diagnosed 19,757 offered source characters,
