@@ -8,6 +8,7 @@ from typing import Protocol
 from pydantic import ValidationError
 
 from app.api.schemas import Verdict
+from app.core.groq_tokens import ContextBudgetExceeded
 from app.core.model import ModelClient
 from app.workflow.schemas import (
     Assessment,
@@ -220,6 +221,9 @@ class Nodes:
         except ResourceLimit:
             self.event(state, schema.__name__, "error", code="deadline")
             raise
+        except ContextBudgetExceeded:
+            self.event(state, schema.__name__, "error", code="insufficient_context")
+            raise WorkflowFailure("insufficient_context") from None
         except TimeoutError:
             self.event(state, schema.__name__, "error", code="model_timeout")
             raise WorkflowFailure("model_timeout") from None
@@ -459,7 +463,10 @@ class Nodes:
         ):
             state.errors.append("uncertain_or_conflicting")
             state.phase = "mark_review"
-        elif assessment.conclusion == "insufficient" and state.retry_count == 0:
+        elif (
+            assessment.conclusion == "insufficient"
+            and state.retry_count < self.limits.max_reformulations
+        ):
             state.phase = "reformulate"
         else:
             state.verdict = {

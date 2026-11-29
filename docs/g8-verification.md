@@ -574,3 +574,44 @@ artifact hashes and unrelated README match; tmp untouched. Scoped scan: zero loc
 key/signature matches in 13 changed/new files; main live flag false and no new
 authorization. No hosted request, push/CI, benchmark, tier change or G9. Offline
 guard behavior is verified; **live dispatch stays blocked**, not approved by tests.
+
+## Offline context/token optimization — 29 November 2026
+
+Verified `d9e44f9`, preserving README/tmp and all historical trial allocations.
+Actual selection payload: 24,145 bytes / 24,657 byte-framing units; 11 windows,
+19,757 text characters, 1,580 duplicated by Article 11 hierarchy. Lossless packing
+retains all 18,177 unique original characters in nine windows, keeps original IDs/
+offset aliases and compact directed audited-link identities, and persists complete
+G3/G4 provenance. No new relevance filter, truncation or fabricated summary.
+
+Pinned local GPT-OSS ordinary tokenizer (tiktoken 0.14.0, verified public BPE ranks)
+counts whole serialized requests plus 512 framing tokens as an **estimate**, not
+server usage. Paired unchanged citation outputs measure input estimates D/S/A
+829/5,067/1,761 → **828/4,953/1,343**. Selection wire 24,145 → 23,153 bytes;
+assessment 4,157 → 3,155. Total with 1,024 completion caps is **10,196 estimated
+tokens**, exceeding one 8K minute. No actual provider tokens were used. Public
+tokenizer data and software dependencies were downloaded, no model/embedding weights.
+
+New scoped version-2 plan: three calls, zero reformulations, stage input ceilings
+1,024/5,632/2,048; max 11,776 input+completion estimates; 65 s minimum spacing,
+10% shared/split/daily quota headroom, 15 s HTTP / 240 s worker, zero retries and
+concurrency one. It preserves original version-1 plans and default graph retry.
+Required over-cap context routes explicit review before transport. Actual-corpus
+fake graph, journal, API persistence, source reload and append-only reviewer history
+passed. Four inherited partial-root windows remain visible limitations, not claims
+of complete legal context. Real-model interpretation/alias understanding and
+annotation accuracy remain unmeasured.
+
+**543 full backend tests passed, no skips (307.28 s)**, including 27 new cases;
+focused 99 passed (55.60 s). Ruff/format (117 files), OpenAPI, frozen snapshot,
+frontend lint/type/render, rebuilt backend image and Docker DB/API/frontend smoke
+passed. All seven frozen full-row DB fingerprints and migration match; historical
+eight-file hashes and README match; tmp preserved. Final scoped credential check
+and local commit are recorded in [the detailed optimization report](g8-groq-optimization.md).
+
+**Live gate remains BLOCKED:** console Free/split quotas/headroom unknown; scoped
+hosted labels/admission/scheduling and whole frontend timeout behavior pending.
+The three-stage backend is feasible offline, but this paced schedule does not fit
+the existing 120/125 s proxy/browser ceilings. No live allocation, hosted request,
+benchmark, paid service/tier upgrade, push/CI or G9. Stop for review; further live
+execution needs separate explicit approval after resolving these gates.

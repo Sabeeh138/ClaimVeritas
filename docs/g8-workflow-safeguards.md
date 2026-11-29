@@ -1,5 +1,11 @@
 # G8 workflow authorization and Free-plan preflight
 
+**Subsequent offline optimization:** A separate version-2 three-request profile
+now uses a pinned GPT-OSS ordinary tokenizer estimate, lossless window deduplication
+and 65-second spacing checks. The version-1 limits/observations below remain the
+historical verified checkpoint. No old plan was reset/reinterpreted and no live
+gate was enabled. See [current measurements and open prerequisites](g8-groq-optimization.md).
+
 29 November 2026. **Offline preparation only. Live execution is BLOCKED.**
 Starting checkpoint: `365c0f3a54272e1f62f9438675b6a7f95636bfb0`, branch
 `codex/groq-error-diagnostics`. Owner explicitly says the Groq console has not

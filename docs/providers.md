@@ -1,5 +1,14 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Offline context/token optimization, 29 November:** New injected three-request
+profile retains all original offered source coverage while deduplicating parent/
+child text and compacting metadata. Pinned GPT-OSS ordinary token estimates replace
+the byte-as-token proxy for a separate version-2 authorization plan; version-1
+guards and all historical trials stay intact. The profile has no reformulation,
+zero HTTP retries, 1,024 completion tokens per call, 65-second planned spacing and
+10% token-quota headroom. Main application remains mock-only. No live allocation,
+request or scheduler was activated. See [measurements and remaining gates](g8-groq-optimization.md).
+
 **Workflow safeguards, 29 November:** Optional durable per-request journal and
 spawn-isolated worker boundaries are implemented/tested offline. The read-only
 quota/context preflight is deliberately blocked: account input/output limits and

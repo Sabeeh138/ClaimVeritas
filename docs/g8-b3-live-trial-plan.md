@@ -1,5 +1,12 @@
 # Proposed single Groq end-to-end trial
 
+**Latest offline optimization:** [Current report](g8-groq-optimization.md) provides
+paired token measurements and a separate three-slot/zero-reformulation candidate.
+It preserves all original offered legal text coverage; the earlier byte allowance
+and six-slot proposals below are historical. Three requests are feasible in the
+backend fake workflow, but minute-window pacing, account confirmation and scoped
+hosted UI/admission/timeout handling are not yet a live execution authorization.
+
 **Superseding preflight, 29 November:** The journal and guarded worker are now
 implemented offline; the original resource proposal below remains historical and
 is **not Free-plan dispatch approval**. Conservative candidate guard: six slots,

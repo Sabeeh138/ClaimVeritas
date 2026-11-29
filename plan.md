@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B3 workflow safeguards verified offline (2026-11-29): 516 full tests pass, including 37 new guard/integration cases; durable single-use/per-request accounting and quota guards implemented. Live gate BLOCKED at owner's request: console limits unconfirmed, full evidence context exceeds conservative allowance, matched token-admission proof missing. No new live allocation/calls. G8 PARTIAL; hosted UI/admission and annotation/evaluation pending. G9 not started.**
+> State: **G8 offline context/token optimization verified (2026-11-29): 543 full tests pass, including 27 new cases. Lossless source-window packing and pinned GPT-OSS estimates support a separate three-request candidate with quota spacing. Live gate BLOCKED: account/split limits, scoped hosted admission/labels/scheduling and frontend timeout handling remain unverified. No new live allocation/calls; all historical records preserved. G8 PARTIAL; human annotation/evaluation pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -453,6 +453,15 @@ remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 
 **Outcome:** Honest, reproducible quality measurements and a safe, stable demo.
 
+**G8 offline optimization submilestone (2026-11-29):**
+
+- [x] Diagnose actual wire components; distinguish byte allocation from matched GPT-OSS ordinary-token estimates. See `docs/g8-groq-optimization.md`.
+- [x] Preserve every original offered source character/offset through lossless hierarchy deduplication; retain complete provenance and audited paths in storage.
+- [x] Test the three-request/zero-reformulation diagnostic with fake HTTPS, actual G3/G4, durable token-aware admission, persistence and reviewer history. Default graph still permits one reformulation.
+- [x] Run full offline regression: **543 passed, no skips (307.28 s)**; static/frontend/Docker checks and frozen fingerprints match.
+- [ ] Confirm current organization Free/split quotas, daily headroom, model access and no paid overage in the owner's console.
+- [ ] Complete scoped hosted admission/labels and first-attempt pacing plus frontend/whole-request timeout behavior; obtain separate live-execution approval/new allocation.
+
 **G8-A scope (2026-11-22):** Owner approved offline work only. Candidate dataset
 and blind forms are in `evaluation/`; no human labels or final frozen benchmark
 are claimed. `scripts/evaluate.py` and `app.evaluation` implement repeatable offline
@@ -694,6 +703,35 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 offline optimization journal, 2026-11-29: Verified `d9e44f9`; preserved README/tmp
+and eight historical trial records. Diagnosed 19,757 offered source characters,
+1,580 duplicated in Article 11 parent/children. Added exact containment/root-offset
+deduplication (11 windows → nine; 18,177 unique characters retained), compact input
+metadata/alias/directed-link mappings and closed persisted audit fields. No source
+text truncation, relevance pruning or G3/G4/model-output schema change. Pinned
+tiktoken 0.14.0 + regex; downloaded only checksum-verified 3,613,922-byte public
+vocabulary, not model weights. Runtime never fetches it. Paired same-citation fake
+workflow measures estimated D/S/A input 829/5,067/1,761 → 828/4,953/1,343; estimates
+include 512 framing tokens, distinct from actual usage and bytes. Total with three
+1,024 completion caps is 10,196; cannot fit one 8K minute. Separate version-2
+three-slot plans enforce stage ceilings 1,024/5,632/2,048, 11,776 total estimated
+tokens, 65-second spacing and 10% shared/split/daily headroom. Original six-slot
+plans remain intact. Scoped graph disables reformulation; normal default remains
+one. Unknown/oversized context stops before dispatch and routes review.
+Focused **99 passed (55.60 s)**; final full DB/cached-model/tokenizer regression
+**543 passed, no skips (307.28 s)**. Ruff/format (117 files), OpenAPI, source,
+ESLint, TypeScript, both render checks, rebuilt backend and Docker smoke passed.
+Seven full-row frozen DB fingerprints/migration match; historical/README hashes
+match, credentials absent from scoped changed files. Tests append new UUID run/
+review rows, preserving originals; no persistent-volume deletion or schema change.
+Documented the initial reviewer test's 403/fixture correction and rejected larger
+packing experiment. Account limits remain unconfirmed; paced 240 s backend budget
+is incompatible with unchanged 120/125 s frontend/proxy ceilings without additional
+scoped preparation. No live allocation/request, benchmark, paid service, push/CI
+or G9. Decision: offline optimization verified; **G8 PARTIAL, live gate BLOCKED**.
+See `docs/g8-groq-optimization.md`; resolve remaining gates and obtain separate
+explicit authorization/new allocation before live execution.
 
 G8 workflow-safeguards journal, 2026-11-29: Verified `365c0f3` and preserved
 README/tmp. Implemented exclusive/fsynced one-shot authorization/worker claims,

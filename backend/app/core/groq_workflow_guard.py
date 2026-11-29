@@ -18,6 +18,7 @@ from pydantic import Field, model_validator
 from app.core.budget import BudgetDenied
 from app.core.groq import CATEGORIES, GroqReply, _json_pairs
 from app.core.groq_diagnostic_trial import _write_exclusive
+from app.core.groq_tokens import STAGE_INPUT_CAPS, VOCAB_SHA256, ContextBudgetExceeded
 from app.core.provider_diagnostics import sanitize_diagnostics
 from app.core.structured import strict_schema
 from app.workflow.schemas import Assessment, Decomposition, Reformulation, Selection, StrictModel
@@ -91,6 +92,16 @@ class RequestOutcome(StrictModel):
         return self
 
 
+class TokenRequestReservation(RequestReservation):
+    input_units: int = Field(ge=1, le=28672)
+    estimated_input_tokens: int = Field(ge=1, le=5632)
+    tokenizer_sha256: Literal["446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"]
+
+
+def reservation_model(plan):
+    return TokenRequestReservation if plan["version"] == 2 else RequestReservation
+
+
 def checked_record(model, path):
     try:
         return model.model_validate(read_record(path)).model_dump(mode="json")
@@ -122,7 +133,9 @@ class FreeQuota(StrictModel):
             raise ValueError("Conflicting quota confirmation")
         return self
 
-    def blockers(self):
+    def blockers(
+        self, *, max_calls=MAX_CALLS, input_tokens=INPUT_BOUND, total_tokens=None, fraction=1
+    ):
         reasons = []
         if self.split_status == "unknown":
             reasons.append("separate_limits_unconfirmed")
@@ -130,18 +143,18 @@ class FreeQuota(StrictModel):
             reasons.append("organization_headroom_unconfirmed")
         if (
             self.available_requests_today is None
-            or min(self.rpd, self.available_requests_today) < MAX_CALLS
+            or min(self.rpd, self.available_requests_today) * fraction < max_calls
         ):
             reasons.append("daily_request_headroom_unconfirmed_or_low")
-        if self.available_tokens_today is None or min(self.tpd, self.available_tokens_today) < (
-            MAX_CALLS * (INPUT_BOUND + OUTPUT_CAP)
-        ):
+        if self.available_tokens_today is None or min(
+            self.tpd, self.available_tokens_today
+        ) * fraction < (total_tokens or max_calls * (input_tokens + OUTPUT_CAP)):
             reasons.append("daily_token_headroom_unconfirmed_or_low")
-        if self.tpm < INPUT_BOUND + OUTPUT_CAP:
+        if self.tpm * fraction < input_tokens + OUTPUT_CAP:
             reasons.append("combined_minute_limit_too_low")
-        if self.input_tpm is not None and self.input_tpm < INPUT_BOUND:
+        if self.input_tpm is not None and self.input_tpm * fraction < input_tokens:
             reasons.append("input_minute_limit_too_low")
-        if self.output_tpm is not None and self.output_tpm < OUTPUT_CAP:
+        if self.output_tpm is not None and self.output_tpm * fraction < OUTPUT_CAP:
             reasons.append("output_minute_limit_too_low")
         return reasons
 
@@ -180,9 +193,45 @@ class WorkflowPlan(StrictModel):
         return self
 
 
+class TokenWorkflowPlan(WorkflowPlan):
+    version: Literal[2] = 2
+    max_requests: Literal[3] = 3
+    max_input_allocation_units: Literal[28672] = 28672
+    max_total_allocation_units: Literal[89088] = 89088
+    max_total_estimated_tokens: Literal[11776] = 11776
+    tokenizer_sha256: Literal[
+        "446a9538cb6c348e3516120d7c08b09f57c36495e2acfffe59a5bf8b0cfb1a2d"
+    ] = VOCAB_SHA256
+    allocation_method: Literal["serialized_ordinary_tokens_plus_512_framing_v1"] = (
+        "serialized_ordinary_tokens_plus_512_framing_v1"
+    )
+    context_policy: Literal["lossless_contained_windows_v2"] = "lossless_contained_windows_v2"
+    min_request_spacing_seconds: Literal[65] = 65
+    quota_fraction: Literal[0.9] = 0.9
+    stage_input_caps: dict[str, int] = Field(default_factory=lambda: dict(STAGE_INPUT_CAPS))
+
+    @model_validator(mode="after")
+    def fixed_stage_caps(self):
+        if self.stage_input_caps != STAGE_INPUT_CAPS:
+            raise ValueError("Diagnostic stage caps must match verified configuration")
+        return self
+
+
+def quota_blockers(plan):
+    quota = FreeQuota.model_validate(plan["quota"])
+    if plan["version"] == 1:
+        return quota.blockers()
+    return quota.blockers(max_calls=3, input_tokens=5632, total_tokens=11776, fraction=0.9)
+
+
 def validate_plan(plan):
     try:
-        return WorkflowPlan.model_validate(plan).model_dump(mode="json")
+        kind = (
+            TokenWorkflowPlan
+            if isinstance(plan, dict) and plan.get("version") == 2
+            else WorkflowPlan
+        )
+        return kind.model_validate(plan).model_dump(mode="json")
     except ValueError:
         raise BudgetDenied("Invalid fixed workflow plan") from None
 
@@ -211,10 +260,9 @@ def consume_authorization(directory: Path, plan, *, scope):
     """Call only after a new explicit owner approval; never called by preflight/dry-run."""
     plan = validate_plan(plan)
     saved = read_record(directory / "plan.json")
-    quota = FreeQuota.model_validate(plan["quota"])
     if saved != {"status": "awaiting_separate_live_authorization", "plan": plan}:
         raise BudgetDenied("Workflow preparation changed")
-    if scope not in {"offline-test", "owner-approved-live-once"} or quota.blockers():
+    if scope not in {"offline-test", "owner-approved-live-once"} or quota_blockers(plan):
         raise BudgetDenied("Authorization scope or quota proof missing")
     _write_exclusive(
         directory / "authorization-consumed.json",
@@ -230,9 +278,23 @@ def consume_authorization(directory: Path, plan, *, scope):
 class WorkflowJournal:
     """One worker claim per consumed authorization; every request/outcome is exclusive/fsynced."""
 
-    def __init__(self, directory, plan, *, scope, clock=time.time, monotonic=time.monotonic):
+    def __init__(
+        self,
+        directory,
+        plan,
+        *,
+        scope,
+        clock=time.time,
+        monotonic=time.monotonic,
+        token_counter=None,
+    ):
         self.directory, self.plan = Path(directory), validate_plan(plan)
         self.scope = scope
+        self.token_counter = token_counter
+        if self.plan["version"] == 2 and (
+            token_counter is None or token_counter.sha256 != self.plan["tokenizer_sha256"]
+        ):
+            raise BudgetDenied("Pinned tokenizer required for token-aware journal")
         self.clock, self.monotonic = clock, monotonic
         self.lock = Lock()
         self.quota = FreeQuota.model_validate(plan["quota"])
@@ -264,7 +326,7 @@ class WorkflowJournal:
             or self.scope not in {"offline-test", "owner-approved-live-once"}
         ):
             raise BudgetDenied("Consumed authorization required")
-        if self.quota.blockers():
+        if quota_blockers(self.plan):
             raise BudgetDenied("Quota proof incomplete")
 
     def stop(self, category):
@@ -288,7 +350,7 @@ class WorkflowJournal:
         reservations = sorted(self.directory.glob("request-??-reservation.json"))
         prior = []
         for number, path in enumerate(reservations, 1):
-            item = checked_record(RequestReservation, path)
+            item = checked_record(reservation_model(self.plan), path)
             outcome = self.directory / f"request-{number:02d}-outcome.json"
             validation = self.directory / f"request-{number:02d}-validation.json"
             if item["request_number"] != number or not outcome.exists() or not validation.exists():
@@ -310,9 +372,9 @@ class WorkflowJournal:
             self.stop("deadline")
             raise BudgetDenied("Workflow deadline exhausted")
         prior = self._prior()
-        if len(prior) >= MAX_CALLS:
+        if len(prior) >= self.plan["max_requests"]:
             self.stop("request_budget")
-            raise BudgetDenied("Six request slots exhausted")
+            raise BudgetDenied("Request slots exhausted")
         operation = body.get("response_format", {}).get("json_schema", {}).get("name")
         if (
             set(body)
@@ -347,8 +409,13 @@ class WorkflowJournal:
             "Assessment": {"Reformulation"},
             "Reformulation": {"Selection"},
         }
-        if operation not in allowed[previous] or (
-            operation == "Reformulation" and operation in operations
+        if (
+            operation not in allowed[previous]
+            or (operation == "Reformulation" and operation in operations)
+            or (
+                self.plan["version"] == 2
+                and operation != ("Decomposition", "Selection", "Assessment")[len(prior)]
+            )
         ):
             self.stop("guard_failure")
             raise BudgetDenied("Unapproved operation sequence or second reformulation")
@@ -368,7 +435,7 @@ class WorkflowJournal:
                 raise BudgetDenied("Authorization does not cover this input claim")
         wire = json.dumps(body, ensure_ascii=True, allow_nan=False).encode()
         units = len(wire) + 512
-        if units > INPUT_BOUND:
+        if units > self.plan["max_input_allocation_units"]:
             self.stop("input_bound")
             raise BudgetDenied("Request exceeds conservative Free-plan input allowance")
         now = self.clock()
@@ -376,22 +443,44 @@ class WorkflowJournal:
             self.stop("guard_failure")
             raise BudgetDenied("Clock inconsistency")
         recent = [item for item in prior if now - item["reserved_at"] < WINDOW_SECONDS]
-        shared = sum(item["input_units"] + OUTPUT_CAP for item in recent) + units + OUTPUT_CAP
-        incoming = sum(item["input_units"] for item in recent) + units
+        estimated = (
+            self.token_counter.measure(body)["estimated_input_tokens"]
+            if self.plan["version"] == 2
+            else units
+        )
+        if self.plan["version"] == 2 and estimated > self.plan["stage_input_caps"][operation]:
+            self.stop("input_bound")
+            raise ContextBudgetExceeded("Required context exceeds token allowance")
+        accounting_key = "estimated_input_tokens" if self.plan["version"] == 2 else "input_units"
+        if (
+            self.plan["version"] == 2
+            and sum(item[accounting_key] + OUTPUT_CAP for item in prior) + estimated + OUTPUT_CAP
+            > self.plan["max_total_estimated_tokens"]
+        ):
+            self.stop("request_budget")
+            raise BudgetDenied("Experiment token reservation exhausted")
+        fraction = self.plan.get("quota_fraction", 1)
+        if self.plan["version"] == 2 and prior and now - prior[-1]["reserved_at"] < 65:
+            self.stop("rate_window_exhausted")
+            raise BudgetDenied("Planned inter-request window required; no automatic wait")
+        shared = sum(item[accounting_key] + OUTPUT_CAP for item in recent) + estimated + OUTPUT_CAP
+        incoming = sum(item[accounting_key] for item in recent) + estimated
         outgoing = (len(recent) + 1) * OUTPUT_CAP
         if (
             len(recent) + 1 > self.quota.rpm
-            or shared > self.quota.tpm
+            or shared > self.quota.tpm * fraction
             or self.quota.input_tpm is not None
-            and incoming > self.quota.input_tpm
+            and incoming > self.quota.input_tpm * fraction
             or self.quota.output_tpm is not None
-            and outgoing > self.quota.output_tpm
+            and outgoing > self.quota.output_tpm * fraction
         ):
             self.stop("rate_window_exhausted")
             raise BudgetDenied("A new rate window is required; no automatic wait/resume")
-        if len(prior) + 1 > min(self.quota.rpd, self.quota.available_requests_today) or sum(
-            item["input_units"] + OUTPUT_CAP for item in prior
-        ) + units + OUTPUT_CAP > min(self.quota.tpd, self.quota.available_tokens_today):
+        if (
+            len(prior) + 1 > min(self.quota.rpd, self.quota.available_requests_today)
+            or sum(item[accounting_key] + OUTPUT_CAP for item in prior) + estimated + OUTPUT_CAP
+            > min(self.quota.tpd, self.quota.available_tokens_today) * fraction
+        ):
             self.stop("request_budget")
             raise BudgetDenied("Daily allocation exhausted")
         number = len(prior) + 1
@@ -405,6 +494,14 @@ class WorkflowJournal:
                 "input_units": units,
                 "output_tokens_reserved": OUTPUT_CAP,
                 "usage_status": "unknown_until_reported",
+                **(
+                    {
+                        "estimated_input_tokens": estimated,
+                        "tokenizer_sha256": self.plan["tokenizer_sha256"],
+                    }
+                    if self.plan["version"] == 2
+                    else {}
+                ),
             },
         )
         self.current = number
@@ -461,10 +558,17 @@ class WorkflowJournal:
                 }
                 if (
                     usage["total_tokens"] != usage["prompt_tokens"] + usage["completion_tokens"]
-                    or usage["prompt_tokens"] > INPUT_BOUND
+                    or usage["prompt_tokens"]
+                    > (
+                        checked_record(
+                            reservation_model(self.plan),
+                            self.directory / f"request-{number:02d}-reservation.json",
+                        ).get("estimated_input_tokens", INPUT_BOUND)
+                    )
                     or usage["completion_tokens"] > OUTPUT_CAP
                 ):
                     self.stop("unknown_usage")
+                    result["category"] = "unknown_usage"
                     raise BudgetDenied("Usage inconsistent with allowance")
                 result["category"] = None
                 if self.monotonic() - started > 15:
@@ -508,7 +612,7 @@ def inspect_journal(directory):
     plan = validate_plan(prepared.get("plan"))
     requests = []
     for path in sorted(directory.glob("request-??-reservation.json")):
-        record = checked_record(RequestReservation, path)
+        record = checked_record(reservation_model(plan), path)
         number = record["request_number"]
         outcome_path = directory / f"request-{number:02d}-outcome.json"
         validation_path = directory / f"request-{number:02d}-validation.json"

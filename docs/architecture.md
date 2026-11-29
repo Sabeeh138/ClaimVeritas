@@ -1,5 +1,14 @@
 # ClaimVeritas architecture
 
+G8's scoped offline optimization profile adds lossless containment-based source
+window packing and a pinned local GPT-OSS token estimator. A separate version-2
+three-request journal enforces per-stage/total estimates and quota windows; it
+does not reinterpret old byte-bound plans or enable hosted inference. Internal
+`Limits.max_reformulations` defaults to one; this diagnostic sets zero and abstains
+on insufficient evidence. Original G3/G4, model output schemas, persisted source
+provenance and API/frontend contracts are unchanged. See
+[optimization verification and limitations](g8-groq-optimization.md).
+
 G8-B3 adds an injected offline Groq workflow profile (120B/low) that exercises
 production HTTPS bytes with in-memory replies. G3/G4, graph routes and public API
 contracts stay unchanged. Safe provider audit metadata is validated at graph,

@@ -134,6 +134,7 @@ class Event(StrictModel):
 
 
 class Limits(StrictModel):
+    max_reformulations: Annotated[int, Field(strict=True, ge=0, le=1)] = 1
     max_steps: Annotated[int, Field(ge=1, le=100)] = 80
     max_tool_calls: Annotated[int, Field(ge=0, le=500)] = 500
     max_model_calls: Annotated[int, Field(ge=0, le=26)] = 26
