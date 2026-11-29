@@ -328,3 +328,69 @@ result exists. `--execute-approved` has not been executed. Authentication, accou
 permissions, remaining credits/quota and actual usage remain unverified. No live
 Groq/OpenAI call, 20-case evaluation, tier upgrade, paid service, push/CI or G9 work
 occurred. Stop for explicit approval of the exact single request.
+
+## G8-B2 — explicitly approved single live trial, 29 November 2026
+
+The owner authorized exactly one GroqCloud synthetic decomposition request using
+the prepared limits. Starting commit: `4b2fada6671a45b7eacd87ef80416caebcfe7e01`.
+The initial reservation was absent before dispatch. The approved CLI was invoked
+once; no retry, workflow, benchmark or additional model request followed.
+
+| Observed field | Actual result |
+|---|---|
+| Provider / requested model | GroqCloud / `openai/gpt-oss-120b` |
+| Recorded request count | 1 |
+| HTTP status / category | 400 / `invalid_request` |
+| Adapter request latency | 2,687 ms, including connection/request/response handling |
+| Trial outcome | Failed; no accepted decomposition |
+| Authentication | Inconclusive; no 401/403 was returned, but 400 does not prove authentication succeeded |
+| JSON-schema / Pydantic / input mapping | Could not complete: no model content available |
+| Actual input / output usage | Unavailable; provider usage is null |
+| Credit consumption / cost | Unknown; no usage or invoice data returned |
+
+The transport intentionally discards non-200 bodies. The exact provider error
+message/cause is therefore unavailable; no schema/parameter/model-access diagnosis
+is asserted. Returned rate metadata showed request limit 1,000 / remaining 999
+and token limit 8,000 / remaining 6,825. Those quota counters are not actual
+inference usage or billing. The 1,452 input reservation and 1,024 output cap must
+not be reported as consumed tokens.
+
+Ignored local evidence: `artifacts/groq-trial/initial-reservation.json` and
+`artifacts/groq-trial/result.json`. Read-only inspection confirmed one telemetry
+record with request_number=1 and the approved caps. Exclusive-create access to
+the existing reservation failed as expected; the trial runner was not invoked a
+second time. The reservation remains consumed. No redirect, retry or deadline
+overrun occurred (15 s HTTP / 20 s worker limits). Do not reset the guard to retry.
+
+The credential was read privately from `.env` and sent only in the TLS-protected
+Groq Authorization header. No key value was printed or written into the receipts,
+documentation or Git. Private exact-value checks confirmed its absence from both
+receipts; `.env` and artifacts remain ignored/untracked. Application live access
+remains false. No code, corpus, embedding, classification, DB record or account
+tier was changed. Unrelated README/tmp edits remain untouched. No OpenAI request,
+additional Groq call, full workflow/evaluation, push/CI or G9 work occurred.
+This failed trial does not establish hosted readiness or accuracy. G8 remains
+PARTIAL. Stopped for owner review; another request requires new explicit approval.
+
+## Offline HTTP 400 diagnostic follow-up
+
+See [request audit, hypotheses and diagnostic changes](groq-400-diagnosis.md).
+No root cause or invalid request parameter has been established. Saved schema,
+prompt, model and serialized allocation match the builder; official Groq docs
+support the inspected fields and local schema references. No speculative payload
+or validation relaxation was applied. Only bounded, closed-vocabulary error
+metadata handling was added; request/model/timeout/count limits are unchanged.
+The historical 400 receipt remains without retroactively invented diagnostics.
+
+Full offline regression passed **366 tests in 551.20 s**, including 18 new error
+diagnostic/schema/audit cases. Earlier fixture-import failure and correction are
+recorded in the audit report. No new live request, trial allocation, evaluation,
+paid service, model switch or application-wide activation occurred. The v1
+reservation remains consumed; a proposed v2 requires new explicit approval and
+an independent allocation. G8 remains PARTIAL and G9 is unstarted.
+
+Final default/static verification (`scripts/verify.py`) and local Docker DB/API/UI
+smoke passed. Seven corpus-table fingerprints and migration `0004_workflow_runs`
+match the pre-diagnosis baseline. The original reservation and result receipt
+remain byte-identical, as does the unrelated README. Frozen source validation,
+G4/G5 regression tests, OpenAPI and frontend contract/render checks passed.

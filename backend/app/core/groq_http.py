@@ -14,6 +14,7 @@ from pydantic import SecretStr
 
 from app.core.budget import BudgetDenied
 from app.core.groq import MODELS, GroqReply, ProviderError, _json_pairs, rate_headers
+from app.core.provider_diagnostics import error_fields
 
 ENDPOINT = "https://api.groq.com/openai/v1/chat/completions"
 
@@ -96,9 +97,12 @@ class GroqHTTPTransport:
                 remaining()
                 response = connection.getresponse()
                 headers = rate_headers(dict(response.getheaders()))
-                # No redirect and no error-body parsing/retention.
+                # Never follow redirects. Read only bounded JSON errors, retain no raw text.
                 if response.status != 200:
-                    return GroqReply(response.status, None, headers)
+                    diagnostic = {"body_status": "unrecognized"}
+                    if 400 <= response.status <= 599:
+                        diagnostic = self._error(response, remaining)
+                    return GroqReply(response.status, None, headers, diagnostic)
                 if response.getheader("Content-Encoding", "identity") != "identity":
                     raise ProviderError("invalid_envelope")
                 if "application/json" not in response.getheader("Content-Type", "").lower():
@@ -133,3 +137,34 @@ class GroqHTTPTransport:
                 except Exception:
                     pass
             self.lock.release()
+
+    @staticmethod
+    def _error(response, remaining):
+        try:
+            if response.getheader("Content-Encoding", "identity") != "identity":
+                return {"body_status": "unexpected_encoding"}
+            if "application/json" not in response.getheader("Content-Type", "").lower():
+                return {"body_status": "unexpected_content_type"}
+            chunks, size = [], 0
+            while True:
+                remaining()
+                chunk = response.read1(min(1024, 4097 - size))
+                if not chunk:
+                    break
+                size += len(chunk)
+                if size > 4096:
+                    return {"body_status": "oversize"}
+                chunks.append(chunk)
+            remaining()
+            try:
+                payload = json.loads(
+                    b"".join(chunks),
+                    object_pairs_hook=_json_pairs,
+                    parse_constant=lambda _: (_ for _ in ()).throw(ValueError()),
+                )
+            except (ValueError, UnicodeError, RecursionError):
+                return {"body_status": "malformed"}
+            return error_fields(payload)
+        except Exception:
+            # Preserve the known HTTP status even if diagnostics time out/fail.
+            return {"body_status": "read_failure"}

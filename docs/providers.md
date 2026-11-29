@@ -1,8 +1,16 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Offline diagnostic update:** Non-200 JSON errors can now be inspected within a
+4 KiB bound, retaining only finite allowlisted code/type/parameter metadata and
+fixed summaries. Raw messages/bodies are never retained. The first consumed receipt
+is unchanged and its discarded error cannot be recovered. No payload/model change
+or second live request has been authorized. See [HTTP 400 audit](groq-400-diagnosis.md).
+
 **29 November update:** A bounded transport and one-shot trial runner are prepared
 in G8-B2. Historical no-sender statements below describe G8-B1. The application
-remains mock-only and no hosted request has been approved or executed. See
+remains mock-only. A later explicitly approved single request returned HTTP 400
+(`invalid_request`), without accepted model output or usage. No retry is authorized;
+see the live-trial record in `g8-verification.md`. Preparation details:
 [the exact pending trial](g8-b2-preparation.md).
 
 The owner changed the preferred provider to **GroqCloud**, because Groq access is

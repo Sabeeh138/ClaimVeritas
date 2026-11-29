@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B2 preparation VERIFIED offline (2026-11-29); awaiting explicit approval for the first single Groq trial. G8 remains PARTIAL. No live request has been reserved or sent. GroqCloud primary: openai/gpt-oss-120b. Human annotation/final benchmark freeze and account/quota checks remain pending. G9 is not started.**
+> State: **G8-B2 offline HTTP 400 diagnosis verified (2026-11-29): root cause unestablished; bounded safe error metadata added without changing the documented request or strict validation. The one live v1 trial remains consumed; no further requests authorized. G8 remains PARTIAL; application mock-only, human annotation/final freeze pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -684,6 +684,33 @@ G3 execution entries:
 | 2026-11-28 | G8-B1 GroqCloud integration | Verified G8-A `1bcb0c018bf7c860dc056590e0f04adc41ca4ace`; created `codex/g8-b1-groq-provider`. Preserved unrelated README/tmp edits. Owner approved GroqCloud primary 120B / explicit alternative 20B because OpenAI credits are unavailable. Added injected-transport adapter, preferred environment settings, shared strict schemas/reservations/locking, safe HTTP/rate errors and telemetry, offline selector and graph/G4 verification. | **322 full tests passed (732.13 s)**; **260 default passed / 62 opt-in skips** (65.26 s); Ruff/OpenAPI/snapshot/frontend checks, production builds/smoke, fake container protocol and eight saved run/review reloads passed. Seven frozen table hashes match G8-A. Early lint/marker issues, superseded run, loaded timing failure and transient reload 503 are retained in `docs/g8-verification.md`; original timing test unchanged and later passed. | Codex for team | **G8-B1 DONE offline. G8 PARTIAL; no hosted calls, sender, CI/account changes or G9. Stop for separate live-test approval.** |
 
 ### Goal sign-off template
+
+Live-trial journal, 2026-11-29: Owner approved exactly one primary-model Groq
+synthetic decomposition request. Verified preparation at `4b2fada`; executed once
+with output cap 1,024, zero retries, concurrency one, 15 s HTTP / 20 s worker
+deadlines. HTTP 400 `invalid_request` in 2,687 ms; no accepted output or actual
+token usage. Authentication is inconclusive; exact non-200 error body was not
+retained. Local receipt/guard and credential-absence checks passed. Reservation
+remains consumed; application live flag stays false. Cost/credit consumption is
+unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
+tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8-B2 offline diagnosis journal, 2026-11-29: Created `codex/groq-error-diagnostics`
+from preparation `4b2fada`, preserving the first-trial journal and unrelated
+README/tmp work. Reconstructed the failed request and checked official Groq API,
+strict-schema and reasoning docs. No unsupported payload field is confirmed;
+root cause remains unknown because the original error body was discarded.
+Added bounded, closed-vocabulary error metadata (4 KiB read cap), retaining HTTP
+failure status while discarding messages/prompts/raw bodies. No payload/model,
+Pydantic contract, budget, retry or citation-validation relaxation. Full local
+DB/model regression: **366 passed (551.20 s)**; **18** new diagnostic/schema/audit
+cases. Default/static `scripts/verify.py`, frozen snapshot, frontend render and
+Docker smoke passed. All seven DB fingerprints/migration and both consumed-trial
+artifact hashes match. See `docs/groq-400-diagnosis.md` for fixture correction,
+hypotheses and proposed independently allocated second trial. Zero additional
+provider requests; no reservation reset/reuse, push/CI, benchmark or G9.
+Decision: offline diagnostics verified; **G8 PARTIAL**, separate approval required
+before another independently recorded live request.
 
 G8-B2 journal, 2026-11-29: Verified G8-B1 at `7c111a7628fafd876af38f4d61948719ae153fb9`;
 created `codex/g8-b2-groq-trial-preparation`, preserved unrelated README/tmp edits.

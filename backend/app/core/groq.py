@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pydantic import BaseModel
 
 from app.core.budget import BudgetDenied, CallBudget
+from app.core.provider_diagnostics import sanitize_diagnostics
 from app.core.structured import strict_schema, validate_structure
 
 MODELS = frozenset({"openai/gpt-oss-120b", "openai/gpt-oss-20b"})
@@ -54,6 +55,7 @@ class GroqReply:
     status_code: int
     data: dict | None = field(default=None, repr=False)
     headers: dict = field(default_factory=dict, repr=False)
+    diagnostics: dict = field(default_factory=dict, repr=False)
 
 
 def rate_headers(headers):
@@ -162,13 +164,12 @@ class GroqClient:
                     timeout=self.settings.llm_timeout_seconds,
                     retries=0,
                 )
-                if time.monotonic() - started > self.settings.llm_timeout_seconds:
-                    raise TimeoutError()
                 if not isinstance(reply, GroqReply) or type(reply.status_code) is not int:
                     raise ProviderError("invalid_envelope")
                 record["status_code"] = reply.status_code
                 record["rate_limits"] = rate_headers(reply.headers)
                 if reply.status_code != 200:
+                    record["provider_diagnostics"] = sanitize_diagnostics(reply.diagnostics)
                     self.blocked = True
                     category = {
                         400: "invalid_request",
@@ -180,6 +181,8 @@ class GroqClient:
                         429: "rate_limit",
                     }.get(reply.status_code, "provider_failure")
                     raise ProviderError(category)
+                if time.monotonic() - started > self.settings.llm_timeout_seconds:
+                    raise TimeoutError()
                 self.blocked = any(
                     record["rate_limits"].get(k) == "0"
                     for k in ("x-ratelimit-remaining-requests", "x-ratelimit-remaining-tokens")

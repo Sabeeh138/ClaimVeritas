@@ -31,6 +31,16 @@ only. Zero live provider requests or paid API/hosting costs. The proposed one-sh
 trial may consume Groq credits and requires a new explicit approval; no request is
 reserved or sent by preparation. Reserved units are not actual token usage/billing.
 
+29 November, approved single G8-B2 trial: one Groq request returned HTTP 400.
+Actual token usage, credit consumption and monetary cost are unknown because no
+usage was returned. Do not record quota counters/reservations as billed tokens or
+assume zero cost. No retry, new paid service or tier change occurred.
+
+Offline HTTP 400 follow-up: no additional provider requests or new paid services.
+Diagnostics tests use synthetic HTTP responses and local DB/CPU resources only.
+The original request's usage/cost remains unknown. Its allocation is not refunded,
+reset or reused, and no second allocation is authorized for dispatch by this work.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);

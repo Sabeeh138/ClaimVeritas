@@ -1,5 +1,16 @@
 # G8-B2 controlled Groq trial — preparation only
 
+**Offline follow-up:** Safe bounded error diagnostics were added after the failed
+trial. Historical no-error-body-reading descriptions below refer to the original
+attempt. Its allocation/receipt are unchanged. No request-parameter defect has been
+confirmed and no second request is authorized; see `groq-400-diagnosis.md`.
+
+**Execution update, 29 November 2026:** The owner subsequently approved the exact
+single request. It was executed once and returned HTTP 400 (`invalid_request`),
+without accepted model output or usage data. The one-shot reservation is consumed
+and remains in place. Do not rerun/reset it. See `g8-verification.md`; preparation
+instructions below are historical.
+
 29 November 2026. Starting checkpoint: `7c111a7628fafd876af38f4d61948719ae153fb9`.
 Branch: `codex/g8-b2-groq-trial-preparation`. Unrelated README/tmp changes are
 preserved. No hosted request, push, CI change, tier upgrade or G9 work is approved

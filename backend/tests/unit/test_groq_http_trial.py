@@ -103,12 +103,13 @@ def test_https_transport_with_existing_schema_adapter_and_single_use(tmp_path):
 
 
 @pytest.mark.parametrize("status", [301, 302, 307, 400, 401, 403, 429, 500, 503])
-def test_no_redirect_retry_or_error_body_read(tmp_path, status):
+def test_no_redirect_retry_or_raw_error_retention(tmp_path, status):
     response = FakeResponse(status, b"private echoed credential")
     s, c, t = setup(tmp_path, response)
     with pytest.raises(ProviderError):
         GroqClient(s, transport=t).complete(prompt=PROMPT, response_schema=Decomposition)
-    assert len(c.requests) == 1 and response.reads == 0 and c.closed
+    assert len(c.requests) == 1 and c.closed
+    assert response.reads == 0 if status < 400 else response.reads > 0
 
 
 @pytest.mark.parametrize(
