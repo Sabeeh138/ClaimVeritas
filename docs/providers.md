@@ -1,5 +1,14 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Second diagnostic trial, 29 November:** Subsequent separate owner approval
+authorized one independently allocated request with identical parameters.
+HTTP 400/json_validate_failed (output_validation), 2,672 ms; usage unknown.
+No retry or model switch. Main application remains mock-only. Start-anchored,
+bounded local message patterns now emit fixed categories only; raw messages and
+all response headers are omitted from second-trial records. See
+[preflight and second-trial result](g8-b2-second-trial.md). Earlier approval/status
+statements below describe their historical checkpoints. No further call approved.
+
 **Offline diagnostic update:** Non-200 JSON errors can now be inspected within a
 4 KiB bound, retaining only finite allowlisted code/type/parameter metadata and
 fixed summaries. Raw messages/bodies are never retained. The first consumed receipt

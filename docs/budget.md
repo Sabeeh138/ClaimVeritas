@@ -41,6 +41,13 @@ Diagnostics tests use synthetic HTTP responses and local DB/CPU resources only.
 The original request's usage/cost remains unknown. Its allocation is not refunded,
 reset or reused, and no second allocation is authorized for dispatch by this work.
 
+Later on 29 November, the owner separately authorized one further diagnostic
+request. Independent allocation `second-groq-decomposition-diagnostics-v1` was
+consumed once; HTTP 400/json_validate_failed, no retry. Actual usage, credits and
+cost remain unknown for this request too. No quota reservation is reported as
+actual usage. No paid-tier upgrade or new service was enabled. Both reservations
+remain consumed; no additional request is authorized.
+
 G3 local retrieval/testing used the existing cached CPU model and local Docker DB;
 no hosted model calls, paid API use or new hosting were provisioned. The authorized
 G2 GitHub push triggered the existing private-repository CI workflow (successful);

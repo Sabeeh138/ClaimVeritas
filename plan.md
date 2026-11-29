@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8-B2 offline HTTP 400 diagnosis verified (2026-11-29): root cause unestablished; bounded safe error metadata added without changing the documented request or strict validation. The one live v1 trial remains consumed; no further requests authorized. G8 remains PARTIAL; application mock-only, human annotation/final freeze pending. G9 not started.**
+> State: **G8-B2 second independently authorized diagnostic trial executed once (2026-11-29): HTTP 400/json_validate_failed, 2,672 ms, usage unknown. Provider reports output-generation/validation failure; exact constraint/cause remains unknown. Both trial allocations remain consumed; no further requests authorized. G8 PARTIAL; application mock-only, human annotation/final freeze pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -694,6 +694,20 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8-B2 second diagnostic trial journal, 2026-11-29: Owner separately approved one
+request after reviewing `34902a5`. Verified checkpoint and preserved README/tmp.
+Added bounded message-category hints and separate fixed durable allocation/dispatch
+guards; request/schema/model/high reasoning and caps unchanged. Focused offline
+tests **70 passed**; default **330 passed / 62 opt-in skips (56.38 s)** plus
+Ruff/OpenAPI/snapshot/frontend checks passed. Initial restricted broader run was
+interrupted after stalling; loopback-enabled rerun passed. Created and verified
+independent allocation, then dispatched exactly once: **400/json_validate_failed,
+output_validation, 2,672 ms**, no usage or accepted decomposition. No retry/model
+switch. New result omits raw messages/bodies/prompts/headers/credentials. First
+reservation/result and README hashes unchanged; second dispatch guard consumed;
+main live flag false. See `docs/g8-b2-second-trial.md`. Cost/credits unknown,
+no upgrades, benchmark, push/CI or G9. Stop for owner review; no further call approved.
 
 G8-B2 offline diagnosis journal, 2026-11-29: Created `codex/groq-error-diagnostics`
 from preparation `4b2fada`, preserving the first-trial journal and unrelated

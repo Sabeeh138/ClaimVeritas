@@ -394,3 +394,30 @@ smoke passed. Seven corpus-table fingerprints and migration `0004_workflow_runs`
 match the pre-diagnosis baseline. The original reservation and result receipt
 remain byte-identical, as does the unrelated README. Frozen source validation,
 G4/G5 regression tests, OpenAPI and frontend contract/render checks passed.
+
+## Second separately authorized Groq diagnostic trial — 29 November 2026
+
+Owner reviewed `34902a5` and separately approved one further request, conditional
+on offline preflight. Added bounded, start-anchored message-to-category hints for
+generic errors and a fixed independent second-allocation runner; no request
+builder/schema/model/reasoning changes. See [full preflight and result](g8-b2-second-trial.md).
+Focused fake tests: **70 passed**. Final default suite: **330 passed / 62 opt-in
+skips in 56.38 s**; Ruff/OpenAPI/frozen corpus/frontend lint/types/render passed.
+The restricted initial broader run stalled and was interrupted; the loopback-enabled
+rerun passed. All these tests were offline.
+
+New allocation `second-groq-decomposition-diagnostics-v1` was durably recorded
+before dispatch and consumed once. One live request returned **HTTP 400** in
+**2,672 ms**, with safe code **json_validate_failed**, type invalid_request_error
+and diagnostic category output_validation. No parameter identifier or actual
+usage was available. No accepted decomposition/schema/Pydantic result exists.
+Authentication and credits/cost remain inconclusive/unknown. The provider reports
+generation/structured-output validation failure; the exact failing constraint and
+token-budget contribution are unknown. No retry, fallback or model switch.
+
+Second allocation/dispatch/result files are ignored under
+`artifacts/groq-diagnostic-trial2/`; no headers, raw messages/bodies, full prompts
+or credentials are saved. Original trial reservation/result and unrelated README
+hashes match. Both dispatch allocations remain consumed; exclusive-open checks
+block reuse without rerunning either trial. Application remains mock-only.
+G8 remains PARTIAL; no further provider call, benchmark, push/CI or G9 authorized.
