@@ -11,10 +11,11 @@ from pathlib import Path
 from threading import Lock
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 
 from app.core.budget import BudgetDenied
 from app.core.groq_diagnostic_trial import _write_exclusive
+from app.core.openai_http import OpenAIHTTPTransport
 from app.core.openai_preparation import request_body
 from app.core.structured import strict_schema, validate_structure
 from app.workflow.groq_cli_model import bounded_http
@@ -62,13 +63,40 @@ class FakeOpenAIHTTPS:
 
     def __call__(self, body, *, timeout, retries):
         assert timeout == 15 and retries == 0
-        wire = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
-        self.wires.append(wire)
-        status, data = self.respond(json.loads(wire))
-        raw = json.dumps(data).encode()
-        if len(raw) > 65536:
-            raise ValueError("Response size limit")
-        return status, json.loads(raw)
+        owner = self
+
+        class Connection:
+            def __init__(self, host, *, timeout):
+                assert host == "api.openai.com" and 0 < timeout <= 15
+                self.sock = self
+
+            def connect(self):
+                pass
+
+            def settimeout(self, seconds):
+                assert 0 < seconds <= 15
+
+            def close(self):
+                pass
+
+            def request(self, method, path, *, body, headers):
+                assert method == "POST" and path == "/v1/responses"
+                assert headers["Content-Type"] == "application/json"
+                assert headers["Authorization"] == "Bearer offline-placeholder"
+                owner.wires.append(body)
+                self.status, data = owner.respond(json.loads(body))
+                self.raw = json.dumps(data).encode()
+
+            def getresponse(self):
+                return self
+
+            def read(self, size):
+                return self.raw[:size]
+
+        sender = OpenAIHTTPTransport(
+            SecretStr("offline-placeholder"), connection_factory=Connection
+        )
+        return sender(body, timeout=timeout, retries=retries)
 
 
 def cost(input_tokens, output_tokens):

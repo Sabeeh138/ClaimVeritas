@@ -48,9 +48,12 @@ Diagnostic workflow: decomposition → G3 retrieval/reference traversal → sele
 requests maximum, no reformulation only in this diagnostic profile. Established
 normal graph reformulation policy remains unchanged. Embeddings stay local.
 
-The new client accepts only the fake Responses transport, exercising JSON wire
-serialization/parsing and bounded response sizes. It has no live HTTP sender,
-no live grant writer and cannot spend credits. The existing isolated G5 worker
+The new client accepts only the fake Responses transport, exercising the production
+HTTPS sender through injected in-memory connections: fixed host, POST path,
+authorization construction, UTF-8 serialization, deadlines and bounded responses.
+`OpenAIHTTPTransport` is implemented but never wired to live dispatch by the
+application. The offline client has no live grant writer and cannot spend credits.
+The existing isolated G5 worker
 remains available; its established hard deadline is unchanged. This migration
 does not claim an operational live OpenAI CLI or account access.
 
@@ -110,8 +113,8 @@ Before execution: owner enters the key using a local editor in ignored `.env`
 (`OPENAI_API_KEY=...` locally only), confirms the current credit balance and account
 model entitlement/rate limits from the OpenAI console without sharing a key,
 confirms standard billing/tier and no unexpected charges, and reviews a newly
-prepared independent manifest/digest. Implement/test and review the live sender
-and digest-bound OpenAI authorization separately before approving that manifest.
+prepared independent manifest/digest. Review and wire the bounded sender behind
+fresh-credit and digest-bound OpenAI authorization separately before approving it.
 Neither an environment flag nor any historical Groq approval grants access.
 No executable live command is provided by this offline-only migration.
 
@@ -138,14 +141,14 @@ or G9 work is authorized or performed in this phase.
 - Final four-verdict real-corpus/local-DB tests: **4 passed (100.42 s)**. Only model
   responses were fake. Actual G3, audited-reference exclusions, G4 original slices,
   graph transitions, persisted audit, saved-result reload and reviewer history pass.
-- Ruff lint/format passed (128 files), OpenAPI matches, snapshot check passes
+- Ruff lint/format passed (129 files), OpenAPI matches, snapshot check passes
   (347 sections, 124 resolved occurrences including 12 reviewed; 57 diagnostics).
 - ESLint, TypeScript and both frontend render suites pass, including rejected
   quotation variants, four verdicts, review controls and error states.
 - Backend/frontend Docker builds, final backend rebuild, local DB/migration and
   HTTP/frontend operational smoke pass with live inference disabled. No volumes
   removed. Frozen table fingerprints/migration match the pre-migration baseline.
-- Final scoped secret check: 18 changed/new files, no signature or actual-key matches;
+- Final scoped secret check: 19 changed/new files, no signature or actual-key matches;
   main live flag false, preferred provider OpenAI, local OpenAI key absent. Eight
   historical artifact hashes plus README hash match. Latest consumed Groq manifest
   digest/stop state and single request reservation match; no reset/reuse.
@@ -181,3 +184,10 @@ Remaining blockers: no local OpenAI key, no verified current credit balance, no
 account model entitlement/rate-limit confirmation, and no enabled live sender or
 new digest-bound OpenAI approval. These are live-readiness blockers, not simulated
 account proofs. No live experiment is authorized by this offline migration.
+
+Final transport refinement after the first migration commit: added the fixed-origin
+bounded HTTPS sender and routed fake tests through that exact serializer using
+in-memory connections. It is not enabled for live dispatch. All **16 OpenAI unit
+cases passed again (2.54 s)** and **four end-to-end cases passed again (19.49 s)**.
+Final backend image rebuilt and operational smoke/database hashes checked again.
+No new model contract or request budget changed and no hosted request occurred.
