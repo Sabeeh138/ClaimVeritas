@@ -12,14 +12,16 @@ from app.core.budget import BudgetDenied, CallBudget
 from app.core.structured import strict_schema
 
 
-def request_body(prompt, schema, model, max_output_tokens):
+def request_body(prompt, schema, model, max_output_tokens, *, reasoning_effort="high"):
+    if reasoning_effort not in {"low", "high"}:
+        raise ValueError("Unsupported reasoning effort")
     shape = strict_schema(schema)
     return dict(
         model=model,
         input=prompt,
         store=False,
         max_output_tokens=max_output_tokens,
-        reasoning={"effort": "high"},
+        reasoning={"effort": reasoning_effort},
         tools=[],
         text={"format": dict(type="json_schema", name=schema.__name__, strict=True, schema=shape)},
     )

@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 first scoped end-to-end execution failed safely (2026-11-30): exactly one authorized Groq decomposition request returned HTTP 400/json_validate_failed; no retry, retrieval or assessment. Allocation consumed, stopped and nonresumable. Persisted failure/readback verified; frozen DB hashes unchanged; main app stays mock-only. Usage unknown. G8 PARTIAL; further diagnosis/live work needs owner review. G9 not started.**
+> State: **G8 OpenAI migration verified offline (2026-11-30): preferred OpenAI gpt-6.1-sol/low, strict Responses, separate durable request/cost reservations, no live sender enabled. Groq history/guards preserved; no reuse. Fresh remaining-credit/account verification and separate OpenAI live allocation/authorization are required. Main app stays mock-only; G8 PARTIAL, human evaluation pending. G9 not started. Verification results: docs/g8-openai-migration.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,25 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 OpenAI migration journal, 2026-11-30: Preserved Groq execution documentation
+at `3ce2289`, branched `codex/g8-openai-migration`. Reused Responses builder,
+schema/Pydantic contracts, lossless context packing, G3/G4 and G7 storage/review;
+generalized graph audit recognition to a provider-neutral protocol. Preferred
+configuration OpenAI `gpt-6.1-sol`/low, secure OPENAI_API_KEY, live flag false.
+Separate fake-only Responses client has exclusive admission, durable pre-dispatch
+cost reservations, three calls maximum, zero retries/concurrency one, 1,024 output
+cap and $0.19712 conservative ceiling under $0.20. Unknown usage/provider errors
+stop. Fresh verified credit/account access and independently reviewed live sender/
+allocation/approval remain BLOCKED. Four real-corpus DB fake verdict paths and
+16 unit cases passed; full/static/operational checks documented in
+`docs/g8-openai-migration.md`. Frozen tables unchanged, README/tmp and historical
+Groq records preserved. No hosted calls, benchmark, push/CI, upgrades or G9.
+Regression evidence: 593 cases verified across runs (initial full 554 pass / 34
+fixture failures, corrected 34/34 rerun, plus five later-added passing cases).
+All 511 unit and 82 integration cases covered; static/frontend/Docker checks pass.
+Fresh full-suite rerun not claimed; actual failures/corrections are in the report.
+Decision: G8 PARTIAL; stop before any spending and request separate authorization.
 
 G8 first end-to-end execution journal, 2026-11-30: Owner authorized the exact
 `art11-low-activity-once-v1` manifest documented below. Verified `2f6acb9`, identity,

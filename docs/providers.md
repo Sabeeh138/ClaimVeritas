@@ -1,5 +1,14 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Current preference, 30 November 2026: OpenAI `gpt-6.1-sol`, low effort.** Owner
+reports approximately $5 credits; balance/access remain unverified. Responses
+strict-schema integration and a separate OpenAI dollar/request ledger are tested
+offline only. Main inference remains disabled. Historical Groq records below are
+preserved; their authorizations cannot enable OpenAI. See
+[migration, cost ceilings and proposed one-request test](g8-openai-migration.md).
+Configure `OPENAI_API_KEY` only in ignored local `.env`, never in chat/GitHub.
+Live sender/admission require separate review and explicit authorization.
+
 **Scoped CLI preparation, 29 November:** The owner confirmed account caps of
 30 RPM / 1,000 RPD / 8,000 TPM / 200,000 TPD; split caps and available headroom are
 still unknown. A separate host CLI now provides response-end pacing, isolated

@@ -263,3 +263,17 @@ Provider tools remain separate from LangGraph tool calls. No fallback, live send
 paid calls, account upgrade or benchmark inference is enabled in G8-B1. Documentation
 compatibility and fake-transport graph verification do not establish account access
 or legal accuracy. See `providers.md` and the G8-B1 section of `g8-verification.md`.
+
+## D015 — Return to OpenAI, approved 2026-11-30 (offline only)
+
+Owner now reports approximately $5 OpenAI credits and prefers `gpt-6.1-sol`.
+Reuse the earlier Responses strict-schema builder, low effort (confirmed in current
+official documentation), local FastEmbed, graph tools and deterministic G4 checks.
+Preserve Groq integration/history and never reuse its authorizations. Main live flag
+stays false. A separate fake-only OpenAI adapter/ledger has three requests maximum,
+zero retries/concurrency one, durable pre-dispatch reservations and a $0.20 ceiling.
+Reserve conservative cache-write-inclusive input cost, no discounts or paid tools.
+Fresh verified credit balance, account access and a separately approved OpenAI
+sender/allocation are prerequisites for any live diagnostic. First propose one
+Article 11 decomposition only; a complete workflow needs another authorization.
+See `g8-openai-migration.md` for exact caps, sources and verification limitations.

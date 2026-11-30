@@ -185,7 +185,7 @@ class PreparedGroqModel:
         if type(request_limit) is not int or request_limit not in (3, 6):
             raise ValueError("Unsupported diagnostic request limit")
         self.request_limit = request_limit
-        base = settings or Settings(_env_file=None)
+        base = settings or Settings(_env_file=None, llm_provider="groq", llm_model=MODEL)
         if base.live_llm_enabled or base.llm_provider != "groq" or base.llm_model != MODEL:
             raise BudgetDenied("Offline Groq 120B preparation only; no provider/model fallback")
         self.settings = base.model_copy(

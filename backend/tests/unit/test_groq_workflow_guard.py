@@ -68,7 +68,12 @@ def journal(tmp_path, q=None, clock=None):
 
 def body(schema=Decomposition, text=None):
     prompt = json.dumps({"input": CLAIM}) if schema is Decomposition else (text or "Test")
-    return request_body(prompt, schema, Settings(_env_file=None), reasoning_effort="low")
+    return request_body(
+        prompt,
+        schema,
+        Settings(_env_file=None, llm_provider="groq", llm_model="openai/gpt-oss-120b"),
+        reasoning_effort="low",
+    )
 
 
 OPTIONS = dict(

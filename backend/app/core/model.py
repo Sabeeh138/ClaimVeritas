@@ -6,7 +6,7 @@ reservation and approved usage accounting before it may implement this interface
 
 from collections import deque
 from collections.abc import Iterable
-from typing import Literal, Protocol, TypeVar
+from typing import Literal, Protocol, TypeVar, runtime_checkable
 
 from pydantic import BaseModel
 
@@ -27,6 +27,13 @@ class ModelClient(Protocol):
     def complete(self, *, prompt: str, response_schema: type[ResponseT]) -> ResponseT:
         """Return schema-validated data; never execute returned instructions."""
         ...
+
+
+@runtime_checkable
+class AuditedModelClient(ModelClient, Protocol):
+    def audit(self) -> dict: ...
+
+    def result_identity(self) -> dict: ...
 
 
 class MockModelClient:

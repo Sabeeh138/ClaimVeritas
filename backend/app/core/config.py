@@ -21,9 +21,10 @@ class Settings(BaseSettings):
     )
     live_llm_enabled: bool = False
     local_review_enabled: bool = False
-    llm_provider: str = "groq"
-    llm_model: str = "openai/gpt-oss-120b"
+    llm_provider: str = "openai"
+    llm_model: str = "gpt-6.1-sol"
     llm_api_key: SecretStr = SecretStr("")
+    openai_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
     groq_api_base: Literal["https://api.groq.com/openai/v1"] = "https://api.groq.com/openai/v1"
     llm_max_input_tokens: int = Field(default=4096, ge=1, le=30000)
@@ -35,4 +36,6 @@ class Settings(BaseSettings):
     llm_max_tokens_per_call: int = Field(default=4096, ge=1, le=32768)
 
     def provider_key(self) -> SecretStr:
-        return self.groq_api_key if self.llm_provider == "groq" else self.llm_api_key
+        if self.llm_provider == "groq":
+            return self.groq_api_key
+        return self.openai_api_key if self.openai_api_key.get_secret_value() else self.llm_api_key

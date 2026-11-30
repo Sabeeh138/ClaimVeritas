@@ -201,7 +201,11 @@ def test_budget_missing_usage_and_disabled_real_credential_paths():
     model = PreparedGroqModel(
         server,
         settings=Settings(
-            _env_file=None, groq_api_key="private-fixture-value", llm_api_key="private-other-key"
+            _env_file=None,
+            llm_provider="groq",
+            llm_model="openai/gpt-oss-120b",
+            groq_api_key="private-fixture-value",
+            llm_api_key="private-other-key",
         ),
     )
     assert not model.settings.groq_api_key.get_secret_value()

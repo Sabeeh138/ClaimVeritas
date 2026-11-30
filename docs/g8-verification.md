@@ -1,5 +1,22 @@
 # G8-A offline evaluation and reliability verification
 
+**Current provider update, 30 November 2026:** Owner prefers OpenAI again after
+obtaining credits. Offline Responses migration uses `gpt-6.1-sol` at low effort,
+strict output, zero retries and a separate durable $0.20 maximum planning ledger.
+Four real-corpus/local-DB fake-response verdict paths passed, plus 16 new unit
+cases. No live sender is enabled; verified credit balance/account access and new
+OpenAI authorization remain blockers. The Groq updates below are historical.
+See [migration and detailed verification](g8-openai-migration.md).
+
+Verification completed: 593 current cases covered across full/targeted reruns.
+Initial full opt-in run 554 passed / 34 failed (loaded old default-dependent Groq
+fixtures); all 34 passed after explicit Groq fixture correction. Five subsequently
+added cases also passed. Unit coverage 511 and integration coverage 82; this is
+combined evidence, not one fresh all-green invocation. Static/API/snapshot/frontend
+and final Docker operational checks passed, frozen seven-table hashes/migration
+match. No production deadline/validation guard was relaxed. See detailed report
+for initial failures, timing rerun, limits, secure setup and proposed diagnostic.
+
 **Provider update, 28 November 2026:** GroqCloud supersedes the original OpenAI
 selection. The OpenAI preparation/trial discussion below is historical and is
 not the current live-test recommendation. See the G8-B1 section at the end and

@@ -4,7 +4,7 @@ from langgraph.errors import GraphRecursionError
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 
-from app.workflow.groq_preparation import PreparedGroqModel
+from app.core.model import AuditedModelClient
 from app.workflow.nodes import Nodes, abort, report
 from app.workflow.schemas import Limits, State
 
@@ -69,7 +69,7 @@ def run_workflow(text, model, tools, *, limits=None, emit=None, clock=None):
     except Exception:
         last = abort(last, "workflow_failure")
     output = report(last, tools.source)
-    if isinstance(model, PreparedGroqModel):
+    if isinstance(model, AuditedModelClient):
         output["provider_audit"] = model.audit()
         output.update(model.result_identity())
     return output
