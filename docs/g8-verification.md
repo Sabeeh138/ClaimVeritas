@@ -688,3 +688,21 @@ for this narrow change. Prior full-suite results remain historical evidence.
 
 No provider request, benchmark, push/CI, upgrade or G9 work. Main inference stays
 disabled. Historical trial results/allocations and unrelated README/tmp work remain.
+
+## Authorized first scoped end-to-end execution — 30 November 2026
+
+Owner subsequently approved the exact manifest above. Preflight passed; separate
+digest-bound approval was recorded and the CLI executed once. **Failed safely on
+request 1 (Decomposition): HTTP 400, `json_validate_failed`, `output_validation`,
+2,797 ms journal latency; provider usage unavailable.** Zero retries, no later
+requests, no retrieved evidence/quotations or model assessment. Persisted fallback
+`NEEDS_REVIEW` is a failure route, not a model verdict. Read-only saved-result
+retrieval matched the execution response. Run duration 19,948 ms. CLI exit zero
+means the failure response was saved, not successful verification.
+
+Allocation/worker/dispatch guards remain consumed, stopped and nonresumable. All
+seven frozen hashes/migration, code bindings, historical artifacts and README
+match; main live flag false; 13 local artifact/output files had no actual key match.
+No additional request or configuration change. Inherited `mock_scenario` and
+generic assessment-prefix fields are misleading on this failed hosted response;
+audit clearly records no assessment. See [complete result](g8-first-e2e-result.md).

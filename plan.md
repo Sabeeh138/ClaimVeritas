@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 first end-to-end manifest prepared, NOT authorized (2026-11-30). Owner confirmed Free/no paid overage, shared quotas and no separate limits shown; explicitly accepted unverified low-activity headroom for one named allocation. Unknown remaining balances stay null. Three-call CLI safeguards remain intact; main app stays mock-only. Separate authorization for the exact manifest and a final local service check are required before dispatch. Prior full regression: 566 passed; current focused checks are recorded below. G8 PARTIAL; human annotation/evaluation pending. G9 not started.**
+> State: **G8 first scoped end-to-end execution failed safely (2026-11-30): exactly one authorized Groq decomposition request returned HTTP 400/json_validate_failed; no retry, retrieval or assessment. Allocation consumed, stopped and nonresumable. Persisted failure/readback verified; frozen DB hashes unchanged; main app stays mock-only. Usage unknown. G8 PARTIAL; further diagnosis/live work needs owner review. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,19 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 first end-to-end execution journal, 2026-11-30: Owner authorized the exact
+`art11-low-activity-once-v1` manifest documented below. Verified `2f6acb9`, identity,
+bindings, local readiness and offline main flag, then wrote digest-bound approval
+and invoked the CLI once. One decomposition request returned HTTP 400,
+`json_validate_failed` / `output_validation` in 2,797 ms; usage unknown. Stopped
+without retry/later stages. Persisted failed run with deterministic NEEDS_REVIEW,
+no model assessment, retrieval or quotations; read-only recovery matched. Duration
+19,948 ms. All seven DB hashes/migration and historical/README hashes unchanged;
+credential scan clean; invocation/worker/dispatch records consumed/nonresumable.
+No source/code changes, replacement, push/CI, benchmark or G9. See
+`docs/g8-first-e2e-result.md`, including inherited presentation-field limitations.
+Decision: G8 PARTIAL; stop for owner review, no further live request authorized.
 
 G8 manifest preparation journal, 2026-11-30: Started at `91fda14` on
 `codex/groq-error-diagnostics`. Added an explicitly acknowledged, fixed-allocation
