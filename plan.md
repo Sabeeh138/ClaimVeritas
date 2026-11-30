@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 scoped CLI preparation verified offline (2026-11-29): 566 full tests pass, including 23 new cases. Host CLI reuses G5/G3/G4 and persistence, with one-shot guards, response-end pacing, bounded HTTP/worker execution and honest CLI mode labels. Account base caps confirmed; split caps, fresh headroom/no-overage proof and separate live approval remain BLOCKED. Main web app stays mock-only; no project live grant/calls. G8 PARTIAL; human annotation/evaluation pending. G9 not started.**
+> State: **G8 first end-to-end manifest prepared, NOT authorized (2026-11-30). Owner confirmed Free/no paid overage, shared quotas and no separate limits shown; explicitly accepted unverified low-activity headroom for one named allocation. Unknown remaining balances stay null. Three-call CLI safeguards remain intact; main app stays mock-only. Separate authorization for the exact manifest and a final local service check are required before dispatch. Prior full regression: 566 passed; current focused checks are recorded below. G8 PARTIAL; human annotation/evaluation pending. G9 not started.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,27 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 manifest preparation journal, 2026-11-30: Started at `91fda14` on
+`codex/groq-error-diagnostics`. Added an explicitly acknowledged, fixed-allocation
+quota assumption policy; absent minute/day balances remain null and are never
+represented as verified remaining quota. Default verified-headroom gates remain.
+Owner confirms Free/no paid overage, shared 8K TPM and no split limits shown;
+historical console 3 requests / 3,025 tokens are not current quota measurements.
+Prepared allocation `art11-low-activity-once-v1`, UUID
+`a7c62f60-24d9-402f-b510-6f4df3438502`, canonical manifest SHA-256
+`8fab7dd95950fbeaf5c199533ac3ab21747e1918f1942d2bdf072ebf0e5edabb`.
+No approval/consumption/dispatch files exist. Retained three calls, stage ceilings,
+strict schemas, low effort, 1,024 completion cap, 65 s response-end pacing,
+15 s HTTP / 240 s worker, zero retries and concurrency one. See
+`docs/g8-first-e2e-manifest.md` for claim, budget and exact future procedure.
+Focused verification: 58 unit cases passed (47.24 s), seven fake-HTTPS/local DB
+integration cases passed (172.09 s), Ruff/format (124 files), OpenAPI and frozen
+snapshot passed. All seven DB hashes/migration and eight historical trial files
+plus README hash match. Initial restricted loopback denial/stopped Docker timeout
+resolved by starting existing local DB; no volumes removed. No full-suite rerun.
+No live requests, benchmark, push/CI, tier changes or G9. Historical allocations
+and unrelated README/tmp work preserved. Stop for separate manifest authorization.
 
 G8 scoped CLI journal, 2026-11-29: Verified `74f0654`; preserved unrelated README/tmp
 and historical allocations. Owner confirmed 30 RPM / 1,000 RPD / 8K TPM / 200K TPD;

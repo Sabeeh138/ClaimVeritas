@@ -24,6 +24,11 @@ from app.workflow.schemas import StrictModel
 
 
 class AccountProof(StrictModel):
+    quota_policy: Literal["verified_headroom", "owner_low_activity_assumption"] = (
+        "verified_headroom"
+    )
+    historical_requests_reported: int | None = Field(default=None, ge=0)
+    historical_tokens_reported: int | None = Field(default=None, ge=0)
     source: Literal["owner_console", "offline_fixture"] = "owner_console"
     account_limits_confirmed: Literal[True] = True
     quota: FreeQuota = Field(default_factory=FreeQuota)
@@ -33,6 +38,19 @@ class AccountProof(StrictModel):
 
     @model_validator(mode="after")
     def confirmed_caps(self):
+        assumed = self.quota_policy == "owner_low_activity_assumption"
+        if assumed != bool(
+            self.quota.assumption_scope and self.quota.owner_acknowledged_unverified_headroom
+        ):
+            raise ValueError("Explicit owner assumption acknowledgement required")
+        if assumed and (
+            self.source != "owner_console"
+            or self.headroom_checked_at is not None
+            or self.quota.available_requests_today is not None
+            or self.quota.available_tokens_today is not None
+            or self.available_tokens_this_minute is not None
+        ):
+            raise ValueError("Assumed headroom must not be presented as observed balances")
         if (self.quota.rpm, self.quota.rpd, self.quota.tpm, self.quota.tpd) != (
             30,
             1000,
@@ -115,9 +133,12 @@ def live_blockers(root, manifest, *, now=None):
     now = time.time() if now is None else now
     proof = AccountProof.model_validate(manifest["account"])
     reasons = quota_blockers(manifest["plan"])
-    if proof.headroom_checked_at is None or not 0 <= now - proof.headroom_checked_at <= 300:
+    assumed = proof.quota_policy == "owner_low_activity_assumption"
+    if not assumed and (
+        proof.headroom_checked_at is None or not 0 <= now - proof.headroom_checked_at <= 300
+    ):
         reasons.append("fresh_headroom_proof_required")
-    if (
+    if not assumed and (
         proof.available_tokens_this_minute is None
         or proof.available_tokens_this_minute * 0.9 < 6656
     ):
@@ -153,6 +174,9 @@ def load_manifest(directory):
 
 def write_manifest(directory, manifest):
     manifest = parse_manifest(manifest)
+    scope = manifest["plan"]["quota"]["assumption_scope"]
+    if scope and Path(directory).name != scope:
+        raise BudgetDenied("Assumption is limited to its named single-use allocation")
     _write_exclusive(Path(directory) / "manifest.json", manifest)
     from app.core.groq_workflow_guard import prepare_allocation
 

@@ -651,3 +651,40 @@ Current live-preparation command returned blocked and created no project live
 manifest/approval. Missing split/headroom/no-overage proof and separate execution
 approval remain gates. No hosted request, benchmark, paid service/tier change,
 push/CI or G9. **G8 remains PARTIAL; scoped CLI preparation is verified offline.**
+
+## Owner-acknowledged manifest preparation — 30 November 2026
+
+Starting checkpoint `91fda14`. The owner subsequently confirmed Free/no billing
+until upgrade, shared 8K TPM, no separate input/output limits shown, base daily/
+request limits, and low console activity (three historical requests / 3,025 tokens).
+Exact remaining quota is unavailable. Owner explicitly accepted this uncertainty
+for one experiment and committed to avoiding intentional concurrent requests.
+
+Added a narrow, nondefault quota assumption policy scoped exclusively to
+`art11-low-activity-once-v1`. Remaining balances and observation timestamp stay
+null; no historical totals are subtracted to fabricate available quota. Actual
+reported insufficiency, split-limit uncertainty, nonexclusive use, paid-overage
+uncertainty, main live flag, missing credential or mismatched bindings still block.
+Existing per-request/total budgets, usage/header validation and stop behavior remain.
+
+New UUID `a7c62f60-24d9-402f-b510-6f4df3438502`; canonical manifest digest
+`8fab7dd95950fbeaf5c199533ac3ab21747e1918f1942d2bdf072ebf0e5edabb`.
+Only immutable manifest/plan files exist, with matching source/code/schema bindings.
+No execution approval, invocation/worker claims or authorization consumption exists.
+The adjusted quota preflight passes under the acknowledged assumption; it is not
+evidence of verified quota availability. See
+[manifest and future procedure](g8-first-e2e-manifest.md).
+
+Focused verification: **58 unit cases passed (47.24 s)**, including seven new
+assumption cases; **7 local DB/CLI integration cases passed (172.09 s)** using fake
+transports. Normal/assumed gates, three-request limit, G3/G4, pacing, persistence,
+provider failures, interruption/deadline and duplicate invocation safeguards passed.
+Ruff/format (124 files), OpenAPI and frozen snapshot passed. All seven database
+fingerprints/migration match. Zero credential matches in six scoped changed/new
+files; eight historical artifacts and README hashes match. Initial loopback denial
+and stopped-Docker timeout were resolved by starting the existing local DB service;
+no image pull, data cleanup or volume deletion. Full 566-case suite was not rerun
+for this narrow change. Prior full-suite results remain historical evidence.
+
+No provider request, benchmark, push/CI, upgrade or G9 work. Main inference stays
+disabled. Historical trial results/allocations and unrelated README/tmp work remain.

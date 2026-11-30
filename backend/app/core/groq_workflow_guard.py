@@ -113,6 +113,8 @@ def checked_record(model, path):
 
 
 class FreeQuota(StrictModel):
+    assumption_scope: Literal["art11-low-activity-once-v1"] | None = None
+    owner_acknowledged_unverified_headroom: bool = False
     rpm: int = Field(default=30, ge=1, le=30)
     rpd: int = Field(default=1000, ge=1, le=1000)
     tpm: int = Field(default=8000, ge=1, le=8000)
@@ -224,7 +226,16 @@ def quota_blockers(plan):
     quota = FreeQuota.model_validate(plan["quota"])
     if plan["version"] == 1:
         return quota.blockers()
-    return quota.blockers(max_calls=3, input_tokens=5632, total_tokens=11776, fraction=0.9)
+    reasons = quota.blockers(max_calls=3, input_tokens=5632, total_tokens=11776, fraction=0.9)
+    if quota.assumption_scope and quota.owner_acknowledged_unverified_headroom:
+        # Waive only unavailable observations, never a reported insufficient balance.
+        waived = set()
+        if quota.available_requests_today is None:
+            waived.add("daily_request_headroom_unconfirmed_or_low")
+        if quota.available_tokens_today is None:
+            waived.add("daily_token_headroom_unconfirmed_or_low")
+        reasons = [r for r in reasons if r not in waived]
+    return reasons
 
 
 def validate_plan(plan):
@@ -480,9 +491,21 @@ class WorkflowJournal:
             self.stop("rate_window_exhausted")
             raise BudgetDenied("A new rate window is required; no automatic wait/resume")
         if (
-            len(prior) + 1 > min(self.quota.rpd, self.quota.available_requests_today)
+            len(prior) + 1
+            > min(
+                self.quota.rpd,
+                self.quota.available_requests_today
+                if self.quota.available_requests_today is not None
+                else self.quota.rpd,
+            )
             or sum(item[accounting_key] + OUTPUT_CAP for item in prior) + estimated + OUTPUT_CAP
-            > min(self.quota.tpd, self.quota.available_tokens_today) * fraction
+            > min(
+                self.quota.tpd,
+                self.quota.available_tokens_today
+                if self.quota.available_tokens_today is not None
+                else self.quota.tpd,
+            )
+            * fraction
         ):
             self.stop("request_budget")
             raise BudgetDenied("Daily allocation exhausted")
