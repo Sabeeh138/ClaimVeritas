@@ -1,5 +1,16 @@
 # G8-A offline evaluation and reliability verification
 
+**First OpenAI live diagnostic, 1 December 2026:** Owner explicitly authorized the
+exact prepared UUID/digest. Preflight passed; one request returned **HTTP 200**,
+strict schema/Pydantic/verbatim span checks passed, 152 input + 370 output = 522
+provider tokens, latency 13,453 ms. Separate reasoning-token count was not retained.
+Estimated standard uncached cost $0.004004; conservative accounting $0.004460,
+below $0.02048. No retry or subsequent request. Single-use authorization and slot
+remain consumed/nonresumable; saved local diagnostic result/readback verified.
+No full graph, retrieval, assessment, database run or benchmark was executed.
+Main live flag false; historical/source bindings intact; no credentials exposed.
+See [execution report](g8-openai-first-result.md). G8 remains PARTIAL; stop for review.
+
 **First OpenAI diagnostic preparation, 1 December 2026:** Preparing one independent
 Article 11 decomposition allocation with low effort, strict Responses output,
 one request/zero retries, 2,048 input planning ceiling, 1,024 output cap and

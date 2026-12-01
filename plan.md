@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 first OpenAI diagnostic prepared, NOT authorized (2026-12-01): independent exact-claim manifest/pending authorization record, low effort, one request, strict schema, $0.02048 ceiling. Key locally available; fresh remaining-credit/model-access/limit verification and exact-manifest owner approval remain required. Main app stays mock-only. G8 PARTIAL; human evaluation pending. G9 not started. Verification: docs/g8-openai-first-diagnostic.md.**
+> State: **G8 first OpenAI diagnostic succeeded (2026-12-01): exactly one separately authorized request, HTTP 200, strict schema/Pydantic/input mapping passed; 152 input + 370 output tokens. Allocation consumed/nonresumable. Main app stays mock-only; full workflow/benchmark remain unauthorized. G8 PARTIAL; human evaluation pending. G9 not started. Result: docs/g8-openai-first-result.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,20 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 first OpenAI live diagnostic journal, 2026-12-01: Owner authorized the exact
+prepared allocation/UUID/digest and confirmed sufficient credit/access/limits.
+Verified `af446d6`, unchanged request/code/source bindings and offline main flag;
+recorded digest-bound grant and consumed before startup, reservation before send.
+One `gpt-6.1-sol`/low strict Responses request returned HTTP 200 in 13,453 ms,
+152 input + 370 output = 522 provider tokens. Schema/Pydantic and verbatim
+`[0:163]` claim mapping passed; ambiguous=false. Separate reasoning-token count
+not retained. Estimated uncached standard cost $0.004004, conservative accounting
+$0.004460 < $0.02048. No retry, fallback or subsequent request. Saved local audit,
+outcome/result/readback agree; no complete graph/database run. Authorization stays
+consumed/nonresumable; all historical/source bindings preserved, credential scan
+clean, main app offline. No Groq call, benchmark, push/CI or G9. See
+`docs/g8-openai-first-result.md`. G8 PARTIAL; stop for review; no further live scope.
 
 G8 first OpenAI diagnostic preparation journal, 2026-12-01: Verified `74f4f54`
 and retained README/tmp and historical Groq data. Confirmed ignored local
