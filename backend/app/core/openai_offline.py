@@ -36,6 +36,50 @@ class OpenAIUsage(StrictModel):
     total_tokens: int = Field(ge=0, strict=True)
 
 
+def validated_usage(response, bound):
+    raw = response.get("usage")
+    if not isinstance(raw, dict):
+        raise ValueError("Missing usage")
+    usage = OpenAIUsage.model_validate(
+        {k: raw.get(k) for k in ("input_tokens", "output_tokens", "total_tokens")}
+    )
+    if (
+        usage.total_tokens != usage.input_tokens + usage.output_tokens
+        or usage.input_tokens > bound
+        or usage.output_tokens > 1024
+    ):
+        raise ValueError("Inconsistent provider usage")
+    for field, name, ceiling in (
+        ("input_tokens_details", "cached_tokens", usage.input_tokens),
+        ("output_tokens_details", "reasoning_tokens", usage.output_tokens),
+    ):
+        if field in raw:
+            detail = raw[field]
+            count = detail.get(name) if isinstance(detail, dict) else None
+            if type(count) is not int or not 0 <= count <= ceiling:
+                raise ValueError("Inconsistent usage details")
+    return usage
+
+
+def validated_output(status, response, response_schema):
+    if status != 200 or response.get("status") != "completed":
+        raise ValueError("HTTP failure or incomplete response")
+    if response.get("model") != MODEL or response.get("service_tier", "default") != "default":
+        raise ValueError("Unexpected billing or model identity")
+    content = []
+    for item in response.get("output", []):
+        if item.get("type") == "reasoning":
+            continue
+        if item.get("type") != "message" or item.get("role") != "assistant":
+            raise ValueError("Unexpected output item")
+        content.extend(item.get("content", []))
+    if len(content) != 1 or content[0].get("type") != "output_text":
+        raise ValueError("Refused or malformed output")
+    value = json.loads(content[0]["text"])
+    validate_structure(value, strict_schema(response_schema))
+    return response_schema.model_validate(value)
+
+
 class OpenAICall(StrictModel):
     operation: str
     status: str
@@ -173,47 +217,10 @@ class OfflineOpenAIClient:
             )
             record.http_status = status
             # Retain valid usage even on refusal/incomplete responses, never refund.
-            raw_usage = response.get("usage")
-            if not isinstance(raw_usage, dict):
-                raise ValueError("Missing usage")
-            usage = OpenAIUsage.model_validate(
-                {k: raw_usage.get(k) for k in ("input_tokens", "output_tokens", "total_tokens")}
-            )
-            for field, name, ceiling in (
-                ("input_tokens_details", "cached_tokens", usage.input_tokens),
-                ("output_tokens_details", "reasoning_tokens", usage.output_tokens),
-            ):
-                if field in raw_usage:
-                    count = raw_usage[field].get(name)
-                    if type(count) is not int or not 0 <= count <= ceiling:
-                        raise ValueError("Inconsistent usage details")
+            usage = validated_usage(response, bound)
             record.usage = usage
             record.accounted_micro_usd = cost(usage.input_tokens, usage.output_tokens)
-            if (
-                usage.total_tokens != usage.input_tokens + usage.output_tokens
-                or usage.input_tokens > bound
-                or usage.output_tokens > 1024
-            ):
-                raise ValueError("Inconsistent provider usage")
-            if status != 200 or response.get("status") != "completed":
-                raise ValueError("HTTP failure or incomplete response")
-            if (
-                response.get("model") != MODEL
-                or response.get("service_tier", "default") != "default"
-            ):
-                raise ValueError("Unexpected billing or model identity")
-            messages = []
-            for item in response.get("output", []):
-                if item.get("type") == "reasoning":
-                    continue
-                if item.get("type") != "message" or item.get("role") != "assistant":
-                    raise ValueError("Unexpected output item")
-                messages.extend(item.get("content", []))
-            if len(messages) != 1 or messages[0].get("type") != "output_text":
-                raise ValueError("Refused or malformed output")
-            value = json.loads(messages[0]["text"])
-            validate_structure(value, strict_schema(response_schema))
-            result = response_schema.model_validate(value)
+            result = validated_output(status, response, response_schema)
             record.status = "validated"
             return result
         except Exception:

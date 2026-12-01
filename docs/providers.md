@@ -1,5 +1,12 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**First OpenAI diagnostic preparation, 1 December 2026:** Local key availability
+is true, preferred provider/model are correct and main live inference stays off.
+An independent digest-bound one-request manifest and pending authorization record
+are prepared; no dispatch approval exists. Fresh credit/model-access/limit proof
+and explicit approval of that exact manifest are required. See
+[request parameters and approval procedure](g8-openai-first-diagnostic.md).
+
 **Current preference, 30 November 2026: OpenAI `gpt-6.1-sol`, low effort.** Owner
 reports approximately $5 credits; balance/access remain unverified. Responses
 strict-schema integration and a separate OpenAI dollar/request ledger are tested

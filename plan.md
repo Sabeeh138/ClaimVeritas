@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 OpenAI migration verified offline (2026-11-30): preferred OpenAI gpt-6.1-sol/low, strict Responses, separate durable request/cost reservations, no live sender enabled. Groq history/guards preserved; no reuse. Fresh remaining-credit/account verification and separate OpenAI live allocation/authorization are required. Main app stays mock-only; G8 PARTIAL, human evaluation pending. G9 not started. Verification results: docs/g8-openai-migration.md.**
+> State: **G8 first OpenAI diagnostic prepared, NOT authorized (2026-12-01): independent exact-claim manifest/pending authorization record, low effort, one request, strict schema, $0.02048 ceiling. Key locally available; fresh remaining-credit/model-access/limit verification and exact-manifest owner approval remain required. Main app stays mock-only. G8 PARTIAL; human evaluation pending. G9 not started. Verification: docs/g8-openai-first-diagnostic.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,29 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 first OpenAI diagnostic preparation journal, 2026-12-01: Verified `74f4f54`
+and retained README/tmp and historical Groq data. Confirmed ignored local
+OPENAI_API_KEY availability (boolean true), correct provider/model and main live
+flag false without probing an API. Prepared independent allocation
+`openai-art11-decomposition-v1`, UUID `83f9b684-fabf-46f0-a85d-7d22c7987ffa`, SHA-256
+`9d57878c19069cf95468768fce15c8015e367cfb75b8ffa2d96b32e0345886b9`.
+Pending authorization has permission=false; no grant, consumed record or request.
+Added digest/source/code binding checks, fresh owner-account proof gate, durable
+single-use admission/dispatch guard and bounded worker, tested only with fake
+HTTPS. Reused/extracted shared Responses validators without loosening contracts.
+One request, zero retries/concurrency one, input planning ceiling 2,048, output
+1,024 including reasoning, 15 s HTTP / 20 s worker and $0.02048 ceiling. Actual
+wire 993 bytes, planning bound 1,505; neither is provider token usage. See
+`docs/g8-openai-first-diagnostic.md` for clean full regression and integrity results.
+Final clean full backend regression: **610 passed**, zero failures/skips, 507.67 s,
+single invocation with DB/model opt-ins and fake provider transport. Includes 17 new
+diagnostic cases; focused 33 passed. Ruff/format (132 files), OpenAPI and snapshot
+checks pass. All seven frozen DB hashes/migration and 63 historical artifact/README
+hashes unchanged; credential scan clean. Manifest bindings rechecked after tests;
+only manifest/pending authorization exist, no grant/consumption/dispatch.
+No live API request, benchmark, push/CI or G9; stop for owner account verification
+and separate exact-manifest execution authorization. G8 remains PARTIAL.
 
 G8 OpenAI migration journal, 2026-11-30: Preserved Groq execution documentation
 at `3ce2289`, branched `codex/g8-openai-migration`. Reused Responses builder,

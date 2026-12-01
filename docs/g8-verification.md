@@ -1,5 +1,21 @@
 # G8-A offline evaluation and reliability verification
 
+**First OpenAI diagnostic preparation, 1 December 2026:** Preparing one independent
+Article 11 decomposition allocation with low effort, strict Responses output,
+one request/zero retries, 2,048 input planning ceiling, 1,024 output cap and
+$0.02048 maximum conservative reservation. Local key boolean true; account credit,
+model access and sufficient limits remain unverified. Pending digest-bound record
+does not grant permission. No live request. Clean full regression results and
+final readiness are recorded in [the diagnostic report](g8-openai-first-diagnostic.md).
+
+Clean final regression: **610 passed / zero failures or skips in 507.67 s**, one
+`pytest --run-db --run-model` invocation against final code. Ruff/format (132
+files), OpenAPI and source snapshot checks pass. Seven frozen DB fingerprints and
+migration match before/after; 63 historical artifact/README hashes match; scoped
+credential scan is clean. No live grant or dispatch record exists in the prepared
+allocation. This clean run supersedes the earlier migration's combined-run status;
+earlier failures remain recorded below. G8 remains PARTIAL pending owner review.
+
 **Current provider update, 30 November 2026:** Owner prefers OpenAI again after
 obtaining credits. Offline Responses migration uses `gpt-6.1-sol` at low effort,
 strict output, zero retries and a separate durable $0.20 maximum planning ledger.
