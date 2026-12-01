@@ -1,5 +1,24 @@
 # G8-A offline evaluation and reliability verification
 
+**Full OpenAI workflow preparation, 2 December 2026:** Preserved successful
+diagnostic and all prior allocations. Prepared independent
+`openai-art11-workflow-v2`, UUID `5ebad174-3844-44e3-bee1-ccbf48f2fce7`, digest
+`a7ea30fb1608ad8fed2bdb34219b2c114f76402351f3315e53cfd2448ed4a892`.
+Normal graph requests, G3/audited references, G4, assessment/verdict, PostgreSQL
+save/read-back and hosted metadata contracts are exercised offline. Reasoning
+usage details retained for future responses; historical diagnostic not backfilled.
+No live scope is granted. See [detailed preparation](g8-openai-workflow-preparation.md)
+for actual serialized sizes, proxy-token caveats, final tests and remaining gates.
+
+Final offline validation: **634 passed**, no failures/skips, one complete DB/model
+opt-in run in 1,403.37 s, including 24 new cases. Static/contracts/snapshot,
+frontend lint/types/render and Docker operational checks pass. Frozen seven-table
+hashes/migration, 82 historical audit/README hashes and both old draft hashes match.
+v2 is pending, no grant/consumption/dispatch. Proposed cost $0.19712 under $0.20;
+proxy tokens and byte/framing allocations are separately labelled. First draft
+was preserved after a guard refinement; initial fixture/import failures and the
+interrupted pre-hardening run remain documented in the detailed report.
+
 **First OpenAI live diagnostic, 1 December 2026:** Owner explicitly authorized the
 exact prepared UUID/digest. Preflight passed; one request returned **HTTP 200**,
 strict schema/Pydantic/verbatim span checks passed, 152 input + 370 output = 522

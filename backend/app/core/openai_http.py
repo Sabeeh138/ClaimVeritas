@@ -12,7 +12,10 @@ from pydantic import SecretStr
 
 
 class OpenAIHTTPTransport:
-    def __init__(self, key: SecretStr, *, connection_factory=None):
+    def __init__(self, key: SecretStr, *, connection_factory=None, max_timeout_seconds=15):
+        if max_timeout_seconds not in (15, 45):
+            raise ValueError("Unapproved HTTP deadline")
+        self.max_timeout_seconds = max_timeout_seconds
         self._key = key
         self._connection_factory = connection_factory or http.client.HTTPSConnection
         self.deadline = None
@@ -21,7 +24,11 @@ class OpenAIHTTPTransport:
         self.deadline = deadline
 
     def __call__(self, body, *, timeout, retries):
-        if retries != 0 or not 0 < timeout <= 15 or not self._key.get_secret_value():
+        if (
+            retries != 0
+            or not 0 < timeout <= self.max_timeout_seconds
+            or not self._key.get_secret_value()
+        ):
             raise ValueError("Invalid Responses transport limits")
         deadline = min(self.deadline or float("inf"), time.monotonic() + timeout)
 

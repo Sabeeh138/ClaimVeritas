@@ -277,3 +277,18 @@ Fresh verified credit balance, account access and a separately approved OpenAI
 sender/allocation are prerequisites for any live diagnostic. First propose one
 Article 11 decomposition only; a complete workflow needs another authorization.
 See `g8-openai-migration.md` for exact caps, sources and verification limitations.
+
+## D016 — Scoped full OpenAI workflow experiment, offline preparation 2026-12-02
+
+Keep the main application mock-only. Use an isolated local CLI for one claim with
+normal LangGraph decomposition, G3 audited retrieval, G4, model assessment and
+shared PostgreSQL storage/read validation. No saved diagnostic output or mock
+client is substituted in hosted execution. Three calls maximum, no reformulation
+only for this trial, zero HTTP retries, low effort and $0.20 ceiling. Proposed
+45-second HTTP / 360-second scoped worker and response-end 65-second pacing must
+be reviewed as part of a new exact-manifest execution authorization. Original
+normal/diagnostic deadlines remain unchanged. Provider details retain only token
+counts, not hidden reasoning. Owner-reported account caps fit declared usage;
+remaining credit/daily headroom still require fresh proof. Preserve the unapproved
+v1 draft and use v2 after tightening hosted test-injection guards. See
+`g8-openai-workflow-preparation.md`. No live call or G9 work is authorized here.

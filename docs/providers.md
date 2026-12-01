@@ -1,5 +1,14 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Full OpenAI workflow preparation, 2 December 2026:** Independent v2 allocation
+uses the normal graph, live-capable Responses adapter and existing G3/G4/persistence
+without cached/mock decomposition. Fake-provider verification only; no live grant
+or dispatch. Proposed 45 s HTTP / 360 s scoped worker, three requests, 65 s spacing,
+low reasoning and $0.20 ceiling. Owner reported 1M TPM / 5K RPM / 1.35M TPD;
+remaining daily quota/credit still need fresh verification. Reasoning-token counts
+are retained when available, without reasoning content. See
+[manifest, limits and validation](g8-openai-workflow-preparation.md).
+
 **First OpenAI diagnostic preparation, 1 December 2026:** Local key availability
 is true, preferred provider/model are correct and main live inference stays off.
 An independent digest-bound one-request manifest and pending authorization record

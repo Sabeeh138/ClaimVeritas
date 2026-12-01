@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 first OpenAI diagnostic succeeded (2026-12-01): exactly one separately authorized request, HTTP 200, strict schema/Pydantic/input mapping passed; 152 input + 370 output tokens. Allocation consumed/nonresumable. Main app stays mock-only; full workflow/benchmark remain unauthorized. G8 PARTIAL; human evaluation pending. G9 not started. Result: docs/g8-openai-first-result.md.**
+> State: **G8 full OpenAI workflow experiment prepared offline, NOT authorized (2026-12-02). Successful single diagnostic and all prior allocations preserved. Independent v2 manifest binds three-call normal graph/G3/G4/persistence, proposed 45 s HTTP / 360 s worker and $0.20 ceiling. Owner-reported configured limits fit the plan; fresh credit/daily headroom and exact-manifest approval remain gates. Main app stays mock-only. G8 PARTIAL; human evaluation pending; G9 not started. Report: docs/g8-openai-workflow-preparation.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,30 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 full OpenAI workflow preparation journal, 2026-12-02: Preserved diagnostic
+documentation at `128dfed`; isolated work on `codex/g8-openai-workflow-trial`.
+No historical record or source corpus changed. Added normal-graph OpenAI adapter,
+provider-neutral lossless packing, reasoning/cached-token retention, scoped durable
+admission/accounting and G7 storage/read-back. No mocked or cached decomposition
+in hosted code. Proposed three calls, zero retries/concurrency one, 1,024 output
+cap, input ceilings 2,048/24,064/7,168, $0.20 cap; declared conservative cost
+$0.19712. Proposed HTTP 45 s / scoped worker 360 s, 65 s response-end spacing.
+Account configured caps owner-reported 1M TPM / 5K RPM / 1.35M TPD; current credit
+and daily headroom not observed. Prepared `openai-art11-workflow-v2`, UUID
+`5ebad174-3844-44e3-bee1-ccbf48f2fce7`, digest
+`a7ea30fb1608ad8fed2bdb34219b2c114f76402351f3315e53cfd2448ed4a892`.
+Earlier unapproved v1 draft preserved after hardening hosted test-injection checks;
+no grant or dispatch for either. Tests/integrity results and caveats in
+`docs/g8-openai-workflow-preparation.md`. No provider calls, benchmark, push/CI or
+G9 work; stop for separate review and exact-manifest authorization. G8 PARTIAL.
+Final verification: **634 passed**, zero failures/skips, full local DB/cached-model
+run in 1,403.37 s; 24 new cases. Static/OpenAPI/snapshot/frontend/Docker checks pass.
+Seven frozen DB hashes/migration and 82 historical audit/README hashes unchanged,
+both draft v1 files retained, v2 bindings/digest match, credential scan clean.
+Earlier fixture/import errors corrected; pre-hardening run deliberately interrupted
+and not counted as completion evidence. Current credit/daily headroom and separate
+execution approval remain required; no live-model accuracy claim.
 
 G8 first OpenAI live diagnostic journal, 2026-12-01: Owner authorized the exact
 prepared allocation/UUID/digest and confirmed sufficient credit/access/limits.

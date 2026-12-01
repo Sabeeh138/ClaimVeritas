@@ -34,6 +34,8 @@ class OpenAIUsage(StrictModel):
     input_tokens: int = Field(ge=0, strict=True)
     output_tokens: int = Field(ge=0, strict=True)
     total_tokens: int = Field(ge=0, strict=True)
+    reasoning_tokens: int | None = Field(default=None, ge=0, strict=True)
+    cached_input_tokens: int | None = Field(default=None, ge=0, strict=True)
 
 
 def validated_usage(response, bound):
@@ -49,15 +51,18 @@ def validated_usage(response, bound):
         or usage.output_tokens > 1024
     ):
         raise ValueError("Inconsistent provider usage")
-    for field, name, ceiling in (
-        ("input_tokens_details", "cached_tokens", usage.input_tokens),
-        ("output_tokens_details", "reasoning_tokens", usage.output_tokens),
+    for field, name, ceiling, target in (
+        ("input_tokens_details", "cached_tokens", usage.input_tokens, "cached_input_tokens"),
+        ("output_tokens_details", "reasoning_tokens", usage.output_tokens, "reasoning_tokens"),
     ):
         if field in raw:
             detail = raw[field]
             count = detail.get(name) if isinstance(detail, dict) else None
-            if type(count) is not int or not 0 <= count <= ceiling:
+            if count is not None and (type(count) is not int or not 0 <= count <= ceiling):
                 raise ValueError("Inconsistent usage details")
+            if detail is not None and not isinstance(detail, dict):
+                raise ValueError("Invalid optional usage details")
+            setattr(usage, target, count)
     return usage
 
 
@@ -101,24 +106,25 @@ class OpenAIAudit(StrictModel):
 class FakeOpenAIHTTPS:
     """Exercise actual UTF-8 serialization and parsing, with no socket capabilities."""
 
-    def __init__(self, respond):
+    def __init__(self, respond, *, timeout_limit=15):
         self.respond = respond
         self.wires = []
+        self.timeout_limit = timeout_limit
 
     def __call__(self, body, *, timeout, retries):
-        assert timeout == 15 and retries == 0
+        assert timeout == self.timeout_limit and retries == 0
         owner = self
 
         class Connection:
             def __init__(self, host, *, timeout):
-                assert host == "api.openai.com" and 0 < timeout <= 15
+                assert host == "api.openai.com" and 0 < timeout <= owner.timeout_limit
                 self.sock = self
 
             def connect(self):
                 pass
 
             def settimeout(self, seconds):
-                assert 0 < seconds <= 15
+                assert 0 < seconds <= owner.timeout_limit
 
             def close(self):
                 pass
@@ -138,7 +144,9 @@ class FakeOpenAIHTTPS:
                 return self.raw[:size]
 
         sender = OpenAIHTTPTransport(
-            SecretStr("offline-placeholder"), connection_factory=Connection
+            SecretStr("offline-placeholder"),
+            connection_factory=Connection,
+            max_timeout_seconds=self.timeout_limit,
         )
         return sender(body, timeout=timeout, retries=retries)
 
