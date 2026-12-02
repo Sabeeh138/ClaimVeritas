@@ -11,10 +11,11 @@ from pathlib import Path
 from threading import Lock
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, ValidationError
 
 from app.core.budget import BudgetDenied
 from app.core.groq_diagnostic_trial import _write_exclusive
+from app.core.model_diagnostics import ModelDiagnostics, reject
 from app.core.openai_http import OpenAIHTTPTransport
 from app.core.openai_preparation import request_body
 from app.core.structured import strict_schema, validate_structure
@@ -66,23 +67,79 @@ def validated_usage(response, bound):
     return usage
 
 
-def validated_output(status, response, response_schema):
-    if status != 200 or response.get("status") != "completed":
-        raise ValueError("HTTP failure or incomplete response")
-    if response.get("model") != MODEL or response.get("service_tier", "default") != "default":
-        raise ValueError("Unexpected billing or model identity")
+def validated_output(status, response, response_schema, *, diagnostics=None):
+    diagnostics = diagnostics if diagnostics is not None else ModelDiagnostics()
+    diagnostics.stage = "envelope"
+    if status != 200:
+        raise reject(diagnostics, "provider_http_failure")
+    if not isinstance(response, dict):
+        raise reject(diagnostics, "provider_envelope_invalid")
+    completion = response.get("status")
+    diagnostics.provider_completion_status = (
+        completion
+        if completion in ("completed", "incomplete", "failed", "cancelled", "queued", "in_progress")
+        else "unknown"
+    )
+    if completion == "incomplete":
+        raise reject(diagnostics, "provider_response_incomplete")
+    if completion in ("failed", "cancelled"):
+        raise reject(diagnostics, "provider_response_failed")
+    if completion != "completed":
+        raise reject(diagnostics, "provider_envelope_invalid")
+    if response.get("model") != MODEL:
+        raise reject(diagnostics, "provider_model_mismatch")
+    if response.get("service_tier", "default") != "default":
+        raise reject(diagnostics, "provider_tier_mismatch")
+    output = response.get("output", [])
+    if not isinstance(output, list):
+        raise reject(diagnostics, "provider_envelope_invalid")
     content = []
-    for item in response.get("output", []):
+    for item in output:
+        if not isinstance(item, dict):
+            raise reject(diagnostics, "provider_envelope_invalid")
         if item.get("type") == "reasoning":
             continue
         if item.get("type") != "message" or item.get("role") != "assistant":
-            raise ValueError("Unexpected output item")
-        content.extend(item.get("content", []))
+            raise reject(diagnostics, "provider_envelope_invalid")
+        parts = item.get("content", [])
+        if not isinstance(parts, list) or any(not isinstance(c, dict) for c in parts):
+            raise reject(diagnostics, "provider_envelope_invalid")
+        content.extend(parts)
+    if any(c.get("type") == "refusal" for c in content):
+        raise reject(diagnostics, "provider_refusal")
+    if not content:
+        raise reject(diagnostics, "structured_output_missing")
     if len(content) != 1 or content[0].get("type") != "output_text":
-        raise ValueError("Refused or malformed output")
-    value = json.loads(content[0]["text"])
-    validate_structure(value, strict_schema(response_schema))
-    return response_schema.model_validate(value)
+        raise reject(diagnostics, "provider_envelope_invalid")
+    diagnostics.stage = "json"
+    if not isinstance(content[0].get("text"), str):
+        raise reject(diagnostics, "structured_output_missing")
+    try:
+        value = json.loads(content[0]["text"])
+    except (ValueError, TypeError):
+        raise reject(diagnostics, "structured_output_invalid_json") from None
+    diagnostics.stage = "schema"
+    try:
+        shape = strict_schema(response_schema)
+    except ValueError:
+        raise reject(diagnostics, "structured_schema_unsupported") from None
+    try:
+        validate_structure(value, shape)
+    except ValueError:
+        diagnostics.schema_accepted = False
+        raise reject(diagnostics, "structured_schema_invalid") from None
+    diagnostics.schema_accepted = True
+    diagnostics.stage = "pydantic"
+    try:
+        result = response_schema.model_validate(value)
+    except ValidationError:
+        diagnostics.pydantic_accepted = False
+        raise reject(diagnostics, "structured_pydantic_invalid") from None
+    diagnostics.pydantic_accepted = True
+    if response_schema is Decomposition:
+        diagnostics.atomic_claim_count = len(result.claims)
+        diagnostics.ambiguous = result.ambiguous
+    return result
 
 
 class OpenAICall(StrictModel):
@@ -94,6 +151,8 @@ class OpenAICall(StrictModel):
     usage: OpenAIUsage | None
     accounted_micro_usd: int | None
     latency_ms: float = Field(ge=0, allow_inf_nan=False)
+    # Absent in old records: do not add null fields when reading historical audits.
+    diagnostics: ModelDiagnostics | None = Field(default=None, exclude_if=lambda v: v is None)
 
 
 class OpenAIAudit(StrictModel):

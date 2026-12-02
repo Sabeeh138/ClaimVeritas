@@ -10,6 +10,8 @@ from pydantic import ValidationError
 from app.api.schemas import Verdict
 from app.core.groq_tokens import ContextBudgetExceeded
 from app.core.model import ModelClient
+from app.core.model_diagnostics import ModelOutputFailure
+from app.workflow.decomposition import offset_failure
 from app.workflow.schemas import (
     Assessment,
     AtomicClaim,
@@ -227,6 +229,9 @@ class Nodes:
         except TimeoutError:
             self.event(state, schema.__name__, "error", code="model_timeout")
             raise WorkflowFailure("model_timeout") from None
+        except ModelOutputFailure as error:
+            self.event(state, schema.__name__, "error", code=error.code)
+            raise WorkflowFailure(error.code) from None
         except (ValidationError, ValueError, TypeError):
             self.event(state, schema.__name__, "error", code="model_output_invalid")
             raise WorkflowFailure("model_output_invalid") from None
@@ -280,20 +285,9 @@ class Nodes:
         )
         if response.ambiguous:
             raise WorkflowFailure("ambiguous_decomposition")
-        previous = 0
-        for claim in response.claims:
-            if (
-                claim.start < previous
-                or claim.end <= claim.start
-                or claim.end > len(state.input_text)
-                or not claim.text.strip()
-                or state.input_text[claim.start : claim.end] != claim.text
-                or state.input_text[previous : claim.start].strip()
-            ):
-                raise WorkflowFailure("invalid_decomposition")
-            previous = claim.end
-        if state.input_text[previous:].strip():
-            raise WorkflowFailure("incomplete_decomposition")
+        failure = offset_failure(response, state.input_text)
+        if failure:
+            raise WorkflowFailure(failure)
         state.claims = response.claims
         state.queries = [response.claims[0].text]
         state.phase = "retrieve"

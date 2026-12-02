@@ -1,5 +1,33 @@
 # G8-A offline evaluation and reliability verification
 
+**Offline decomposition audit, 2 December 2026:** Confirmed that the unchanged G5
+contract accepts two valid atomic claims while the scoped three-request experiment
+rejects them. This reproduces a plausible profile mismatch, not the historical
+cause: the rejected live output was not retained. Added closed, content-free stage,
+schema/Pydantic, count, ambiguity, offset and profile diagnostics, preserved through
+failure routing and PostgreSQL read-back. Normal G5 prompt, G3/G4, model, budgets
+and retry policies remain unchanged; original request wire digest/1,177-byte size
+match. **669 full backend tests passed**, zero failures/skips (790.42 s), including
+35 new cases. Ruff/OpenAPI/snapshot/frontend lint/types/render pass. Seven frozen
+tables/migration, 560 protected files and 477 historical runs/443 atomic results
+match; original failed run reloads identically. Credential scan 406 files: zero
+actual-key matches. Recommend a single-obligation Article 11 input for a separately
+prepared/authorized future three-request test; no live grant or request here.
+See [detailed rejection audit](g8-openai-decomposition-audit.md). G8 PARTIAL.
+
+**First full OpenAI workflow attempt, 2 December 2026:** Owner authorized the
+exact v2 manifest. Preflight/local dependencies passed; one decomposition request
+returned HTTP 200, 191 input / 393 output (319 reasoning included), 11,125 ms.
+Application rejected the decomposition with `model_output_invalid`; precise
+response/profile rejection cause was not retained. No selection, retrieval,
+reference traversal, G4 or assessment occurred. Saved failed run routes to
+NEEDS_REVIEW, with no evidence/citations. All three stages did not complete.
+Conservative estimated cost $0.004885, standard uncached estimate $0.004312.
+Run/read-back verified in PostgreSQL; allocation consumed/nonresumable, no retry
+or subsequent request. Source/database/history hashes unchanged, main live flag
+false. See [execution report](g8-openai-workflow-result.md). G8 remains PARTIAL;
+stop for review, with no new live scope or automatic replacement authorized.
+
 **Full OpenAI workflow preparation, 2 December 2026:** Preserved successful
 diagnostic and all prior allocations. Prepared independent
 `openai-art11-workflow-v2`, UUID `5ebad174-3844-44e3-bee1-ccbf48f2fce7`, digest

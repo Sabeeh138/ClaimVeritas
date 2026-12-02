@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 full OpenAI workflow experiment prepared offline, NOT authorized (2026-12-02). Successful single diagnostic and all prior allocations preserved. Independent v2 manifest binds three-call normal graph/G3/G4/persistence, proposed 45 s HTTP / 360 s worker and $0.20 ceiling. Owner-reported configured limits fit the plan; fresh credit/daily headroom and exact-manifest approval remain gates. Main app stays mock-only. G8 PARTIAL; human evaluation pending; G9 not started. Report: docs/g8-openai-workflow-preparation.md.**
+> State: **G8 offline decomposition audit verified (2026-12-02): 669 full tests passed; precise sanitized validation/profile diagnostics added without changing normal G5 decomposition or G3/G4. A valid two-claim response reproduces the scoped profile rejection, but the historical cause remains unknown. Original failed v2 allocation/results preserved, consumed/nonresumable; no new live grant/request. Main app mock-only. G8 PARTIAL; complete live workflow/evaluation unverified, G9 not started. See docs/g8-openai-decomposition-audit.md and docs/g8-openai-workflow-result.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,39 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 offline OpenAI rejection audit journal, 2026-12-02: Traced every generic
+model-output rejection boundary. Reproduced valid two-claim acceptance in normal
+G5 versus scoped one-claim profile rejection; historical cause remains unknown.
+Added allowlisted stage/completion/schema/Pydantic/count/ambiguity/offset/profile
+diagnostics and distinct final failure codes; shared original offset logic, no
+prompt/schema weakening. Provider timeouts retain their category. Legacy audit
+shapes and original saved failed run remain identical. Production wire digest and
+1,177-byte size unchanged. Focused units 132 passed / 1 opt-in skip; focused DB
+suite 16 passed; clean full suite **669 passed, zero failures/skips (790.42 s)**,
+35 new cases. Ruff (142 files), OpenAPI/snapshot and frontend lint/types/render
+pass. All seven frozen table hashes/migration, 560 protected files, 477 historical
+runs and 443 atomic results match. Actual-key scan 406 files: zero matches; main
+live flag false, OpenAI model/config unchanged. Recommend a separately prepared
+single-obligation Article 11 trial, conservative ceiling $0.197120; two-claim full
+path needs five requests/$0.373760 at existing ceilings, outside prior approval.
+No provider call, new live grant/allocation, reset, benchmark, push/CI or G9 work.
+See docs/g8-openai-decomposition-audit.md. G8 remains PARTIAL; stop for review.
+
+G8 first full OpenAI workflow attempt journal, 2026-12-02: Owner authorized exact
+v2 UUID/digest with fresh sufficient credit/headroom/access/pricing confirmation.
+Verified `edee5ba`, code/source/request bindings, cached tools and local PostgreSQL;
+started existing Docker/database before admission. Recorded digest-bound approval,
+consumed before worker startup; one decomposition request returned HTTP 200 with
+191 input + 393 output = 584 tokens (319 reasoning included), latency 11,125 ms.
+Client rejected output/profile; generic `model_output_invalid`, exact cause unknown.
+No retry or subsequent request, no G3/traversal/G4/assessment. Persisted failed run
+with deterministic NEEDS_REVIEW/no evidence, read-back equal; run duration 16,015 ms.
+Conservative estimate $0.004885 < $0.20; standard uncached estimate $0.004312.
+Authorization remains consumed/nonresumable. Seven frozen DB hashes/migration,
+source bindings and 82 history/README hashes unchanged; credential scan clean,
+main live flag false. No code fixes, benchmark, push/CI, Groq call, G9 or replacement
+trial. See `docs/g8-openai-workflow-result.md`; stop for owner review. G8 PARTIAL.
 
 G8 full OpenAI workflow preparation journal, 2026-12-02: Preserved diagnostic
 documentation at `128dfed`; isolated work on `codex/g8-openai-workflow-trial`.

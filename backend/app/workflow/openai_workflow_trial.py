@@ -18,6 +18,7 @@ from app.core.budget import BudgetDenied
 from app.core.config import Settings
 from app.core.groq_diagnostic_trial import _write_exclusive
 from app.core.groq_tokens import GroqTokenCounter
+from app.core.model_diagnostics import ModelDiagnostics, ModelOutputFailure, reject
 from app.core.openai_http import OpenAIHTTPTransport
 from app.core.openai_offline import (
     CAPS,
@@ -40,6 +41,7 @@ from app.core.openai_workflow_trial import (
     verify,
 )
 from app.ingestion.snapshot import load_snapshot
+from app.workflow.decomposition import offset_failure
 from app.workflow.evidence_prompt import compact_prompt
 from app.workflow.groq_cli import local_engine
 from app.workflow.groq_optimized import optimized_limits
@@ -61,8 +63,10 @@ def bounded_exchange(sender, body):
             if time.monotonic() >= end:
                 return
             replies.put((True, sender(body, timeout=45, retries=0)))
+        except TimeoutError:
+            replies.put((False, "timeout"))
         except Exception:
-            replies.put((False, None))
+            replies.put((False, "transport_failure"))
 
     Thread(target=run, daemon=True).start()
     try:
@@ -72,6 +76,8 @@ def bounded_exchange(sender, body):
     if time.monotonic() >= end:
         raise TimeoutError("Scoped OpenAI HTTP deadline")
     if not passed:
+        if value == "timeout":
+            raise TimeoutError("Scoped OpenAI HTTP deadline")
         raise ValueError("Scoped OpenAI transport failure")
     return value
 
@@ -106,6 +112,7 @@ class WorkflowClient:
         if not self.lock.acquire(blocking=False):
             raise BudgetDenied("Concurrent workflow request forbidden")
         record = None
+        diagnostic = ModelDiagnostics()
         try:
             number = len(self.calls)
             if self.blocked or number >= 3 or response_schema is not CONTRACTS[number]:
@@ -172,24 +179,65 @@ class WorkflowClient:
                     Settings(_env_file=self.root / ".env").openai_api_key, max_timeout_seconds=45
                 )
             )
+            diagnostic.stage = "transport"
             status, response = bounded_exchange(sender, body)
             record.http_status = status
             self.last_response = self.monotonic()
             if status != 200:
-                raise ValueError("Provider HTTP failure")
+                raise reject(diagnostic, "provider_http_failure")
+            if not isinstance(response, dict):
+                raise reject(diagnostic, "provider_envelope_invalid")
+            completion = response.get("status")
+            diagnostic.provider_completion_status = (
+                completion
+                if completion
+                in ("completed", "incomplete", "failed", "cancelled", "queued", "in_progress")
+                else "unknown"
+            )
+            diagnostic.stage = "usage"
             usage = validated_usage(response, bound)
             record.usage = usage
             record.accounted_micro_usd = cost(usage.input_tokens, usage.output_tokens)
-            result = validated_output(status, response, response_schema)
-            if response_schema is Decomposition and (len(result.claims) != 1 or result.ambiguous):
-                raise ValueError("Three-call profile requires one unambiguous atomic claim")
+            result = validated_output(status, response, response_schema, diagnostics=diagnostic)
+            if response_schema is Decomposition:
+                diagnostic.stage = "offsets"
+                failure = offset_failure(result, self.manifest["claim"])
+                diagnostic.offsets_verified = failure is None
+                if failure:
+                    category = (
+                        "decomposition_coverage_invalid"
+                        if failure == "incomplete_decomposition"
+                        else "decomposition_offsets_invalid"
+                    )
+                    raise reject(diagnostic, category)
+                diagnostic.stage = "trial_profile"
+                if result.ambiguous:
+                    diagnostic.profile_violation = "ambiguous_decomposition"
+                    raise reject(diagnostic, "trial_ambiguous_decomposition")
+                if len(result.claims) != 1:
+                    diagnostic.profile_violation = "multiple_atomic_claims"
+                    raise reject(diagnostic, "trial_multiple_atomic_claims")
+            diagnostic.stage = "complete"
             record.status = "validated"
             return result
-        except Exception:
-            self.stop("request_or_context_failure")
-            raise ValueError("Scoped OpenAI workflow stopped; no retry") from None
+        except Exception as error:
+            if isinstance(error, ModelOutputFailure):
+                diagnostic = error.diagnostics
+            elif isinstance(error, BudgetDenied):
+                diagnostic.failure_category = "request_authorization_or_budget_failure"
+            elif isinstance(error, TimeoutError):
+                diagnostic.failure_category = "provider_timeout"
+            elif diagnostic.stage == "usage" and isinstance(error, (ValueError, TypeError)):
+                diagnostic.failure_category = "provider_usage_invalid"
+            elif diagnostic.stage == "transport":
+                diagnostic.failure_category = "provider_transport_failure"
+            else:
+                diagnostic.failure_category = "internal_processing_error"
+            self.stop(diagnostic.failure_category)
+            raise ModelOutputFailure(diagnostic) from None
         finally:
             if record is not None:
+                record.diagnostics = diagnostic
                 record.latency_ms = max(0, (self.monotonic() - started) * 1000)
                 self.last_response = self.monotonic()
                 _write_exclusive(

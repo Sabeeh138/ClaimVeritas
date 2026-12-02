@@ -92,6 +92,8 @@ def make_manifest(root, *, mode="hosted"):
         "backend/app/core/structured.py",
         "backend/app/core/config.py",
         "backend/app/core/model.py",
+        "backend/app/core/model_diagnostics.py",
+        "backend/app/workflow/decomposition.py",
         "backend/app/workflow/evidence_prompt.py",
         "backend/app/workflow/graph.py",
         "backend/app/workflow/nodes.py",

@@ -12,6 +12,7 @@ from app.core.budget import BudgetDenied
 from app.core.groq_tokens import GroqTokenCounter
 from app.core.openai_offline import FakeOpenAIHTTPS, validated_usage
 from app.workflow.groq_cli_model import VirtualClock
+from app.workflow.groq_preparation import FUTURE_CLAIM
 from app.workflow.openai_workflow_trial import (
     ScopedResponse,
     WorkflowClient,
@@ -46,7 +47,10 @@ def client(allocated, respond):
 def response(body):
     name = body["text"]["format"]["name"]
     values = {
-        "Decomposition": {"claims": [{"text": "Test", "start": 0, "end": 4}], "ambiguous": False},
+        "Decomposition": {
+            "claims": [{"text": FUTURE_CLAIM, "start": 0, "end": len(FUTURE_CLAIM)}],
+            "ambiguous": False,
+        },
         "Selection": {"spans": []},
         "Assessment": {"conclusion": "insufficient", "confidence": "adequate", "judgments": []},
     }
