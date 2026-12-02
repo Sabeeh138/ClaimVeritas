@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 offline decomposition audit verified (2026-12-02): 669 full tests passed; precise sanitized validation/profile diagnostics added without changing normal G5 decomposition or G3/G4. A valid two-claim response reproduces the scoped profile rejection, but the historical cause remains unknown. Original failed v2 allocation/results preserved, consumed/nonresumable; no new live grant/request. Main app mock-only. G8 PARTIAL; complete live workflow/evaluation unverified, G9 not started. See docs/g8-openai-decomposition-audit.md and docs/g8-openai-workflow-result.md.**
+> State: **G8 single-obligation OpenAI experiment prepared OFFLINE (2026-12-02), implementation 7f05bf0. New allocation openai-art11-single-obligation-v1 binds revised Article 11 claim, verified code/source/database evidence, max three requests/$0.20 and existing safeguards. 142 targeted units + 30 integration tests pass; no live grant/request. Fresh account confirmation and exact-manifest execution approval remain required. Old failed v2 allocation stays consumed/nonresumable; main app mock-only. G8 PARTIAL, complete live workflow/evaluation unverified; G9 not started. See docs/g8-openai-single-obligation-preparation.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -713,6 +713,26 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 single-obligation preparation journal, 2026-12-02: Created dedicated branch
+codex/g8-openai-art11-single-obligation from accepted 92c6bae, preserved README/tmp
+and historical allocations. Verified scoped implementation 7f05bf0. New immutable
+allocation openai-art11-single-obligation-v1, UUID a93313c1-0a16-48d2-ab8a-f2850d89b7a6,
+SHA-256 eacffa0b039267b2936dd082ad56e73269bcf8302126a6e6d73460121dbac5fb.
+Exact revised input uses normal G5 prompt/Pydantic; runner submits manifest claim.
+No shared production contract/prompt/G3/G4 change. Inline and spawned fake HTTPS
+runs completed all three stages with exact citations, audited Annex IV/I and
+two-hop Article 9, persistence/read-back. Fresh wire bytes 1,148/14,512/2,361,
+proxy inputs 778/3,220/1,081, allocation bounds 1,660/15,024/2,873. Declared max
+$0.197120 < $0.20; measured reservation with completion caps $0.128505. Preserved
+1M TPM/5k RPM/1.35M TPD; fresh credit and daily headroom remain owner gates.
+142 targeted units passed (71.86 s), 30 integration cases passed (388.31 s);
+145-file Ruff/OpenAPI/snapshot checks pass. Initial four new assertion failures
+corrected to preserve existing late-error review routing; no behavior weakened.
+Seven frozen table hashes/migration, 564 protected files and all historical
+run/result/evidence/review rows match. Only manifest/evidence/pending-permission
+files exist; no live grant, consumption, request, reset, benchmark, push/CI or G9.
+See docs/g8-openai-single-obligation-preparation.md. Stop for exact owner approval.
 
 G8 offline OpenAI rejection audit journal, 2026-12-02: Traced every generic
 model-output rejection boundary. Reproduced valid two-claim acceptance in normal

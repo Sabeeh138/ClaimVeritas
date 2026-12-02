@@ -1,5 +1,22 @@
 # G8-A offline evaluation and reliability verification
 
+**Single-obligation OpenAI preparation, 2 December 2026:** On
+`codex/g8-openai-art11-single-obligation`, implementation `7f05bf0`, prepared
+independent `openai-art11-single-obligation-v1`, UUID
+`a93313c1-0a16-48d2-ab8a-f2850d89b7a6`, digest
+`eacffa0b039267b2936dd082ad56e73269bcf8302126a6e6d73460121dbac5fb`.
+Normal G5 input/offset/profile checks, real G3/audited references/G4 and PostgreSQL
+save/read-back passed inline and spawned-worker fake HTTPS runs. Fresh wire sizes
+1,148 / 14,512 / 2,361 bytes, proxy inputs 778 / 3,220 / 1,081; measured conservative
+reservation $0.128505 with full completions, declared ceiling $0.197120 < $0.20.
+**142 targeted unit tests and 30 integration tests passed**, Ruff/OpenAPI/snapshot
+pass. Seven frozen tables/migration, 564 protected files and historical run/evidence/
+review rows unchanged. Three preparation files only: no owner approval, consumption
+or live dispatch. Fresh credit/headroom and separate exact-manifest authorization
+remain required; main app stays offline. See
+[single-obligation preparation](g8-openai-single-obligation-preparation.md).
+G8 remains PARTIAL; no benchmark, push/CI or G9.
+
 **Offline decomposition audit, 2 December 2026:** Confirmed that the unchanged G5
 contract accepts two valid atomic claims while the scoped three-request experiment
 rejects them. This reproduces a plausible profile mismatch, not the historical
