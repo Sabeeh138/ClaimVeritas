@@ -3,14 +3,21 @@
 > **Execution document for Codex and the project team**  
 > Project: *ClaimVeritas — An Agentic Claim Verification System with Traceable Citations*  
 > Source of requirements: *ClaimVeritas Revised Proposal*, FAST-NUCES Karachi, Agentic AI semester project  
-> Planned window: **15 November–14 December 2026 (30 calendar days)**  
+> Presentation deadline: **6 December 2026**; readiness sprint **2–6 December**. Original roadmap window was 15 November–14 December; unfinished evaluation/submission gates remain tracked.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 annotation handoff VERIFIED OFFLINE (2026-12-02), branch codex/g8-benchmark-preparation, following accepted 0d02bae methodology. Blind guide, independent reviewer packets, read-only source/span/form checks and separate CV-11–15 qualification/drafts prepared. Original 20 cases/buckets, all blank human forms and 12 audited references unchanged. 78 focused tests pass; frozen/history fingerprints match. Zero completed human judgments, requests, allocations or grants; main app mock-only. Owner decisions on proposed revisions and independent annotation remain blockers. G8 PARTIAL; general bounded benchmark runner, final policy and fresh account readiness still required before paid evaluation. G9 not started. See docs/g8-annotation-handoff.md.**
+> State: **December 6 presentation-readiness sprint authorized, branch codex/presentation-readiness-dec6 from ae9610e. Authentic historical OpenAI result now displays read-only through the frontend with G4/source/path revalidation and zero new inference. Existing offline workspace/review rehearsal, Docker startup/restart, actual screenshots/JSON/quote backup and presentation content prepared. G8 remains PARTIAL: human labels/multi-hop qualification/general runner and paid benchmark are unfinished. Selected presentation packaging is authorized ahead of final G8 scoring; no global hosted enablement, new allocation or provider request. See docs/presentation-evidence.md and docs/presentation-checklist.md.**
 
 ## 0. Instructions to Codex — read this first
 
 This is an **executable delivery plan**, not an invitation to generate the whole codebase in one pass. Work goal by goal. The objective is a tested, reproducible MVP, not a polished-looking repository with untested features.
+
+**Owner priority override, 2 December 2026:** the university presentation is on
+6 December. Complete the bounded offline presentation-readiness scope now rather
+than gating it on final human annotation/paid evaluation. Preserve G8 and its open
+criteria. Presentation documentation/demo preparation draws on selected G9 tasks,
+but does not declare G8, the recording, final report or full submission complete.
+No additional hosted request, benchmark grant, push or CI change is authorized.
 
 1. **First inspect the repository.** Read this file, the proposal if present, `README.md`, existing code, tests, environment templates and git status. Preserve existing work. Do not blindly reinitialize a nonempty repository.
 2. **Find the next unblocked goal** in Section 5, identify its tasks, and explain the specific files/contracts to change before implementing. Parallel work is allowed when interfaces are agreed.
@@ -76,7 +83,7 @@ The project is not complete until **all** of these are true:
 - [ ] **D9:** A **frozen 20-claim benchmark** and evaluation script produce real counts, confusion matrix, retrieval@5, insufficient-evidence recall, quote integrity, tool success, review rate and latency.
 - [ ] **D10:** Measured results are compared honestly with proposal targets; misses and limitations are documented, not edited out.
 - [ ] **D11:** README, setup steps, environment template, architecture diagram, sample claims, known limitations and budget record are complete.
-- [ ] **D12:** A reliable local demo, short screen recording and final university presentation/report are prepared by **14 December 2026**.
+- [ ] **D12:** A reliable local demo, short screen recording and final university presentation/report are prepared for **6 December 2026**. Demo/assets/content are prepared in the sprint; recording, final slide/report assembly and team rehearsal remain explicit human tasks.
 
 ### Proposal targets — targets, not promised results
 
@@ -228,8 +235,8 @@ flowchart TD
 | **G5** | 29 Nov–3 Dec | Abbas | Deterministic LangGraph routing with one retry |
 | **G6** | 16 Nov–4 Dec, in parallel | Sabeeh | Typed UI/API skeleton, then integrated evidence/review components |
 | **G7** | 4–5 Dec | All | Complete UI-to-DB end-to-end MVP |
-| **G8** | 6–11 Dec | Zaid leads; all | Frozen benchmark, metrics, fixes, safety checks |
-| **G9** | 12–14 Dec | All; Abbas coordinates | Reproducible demo, docs, video, report, handoff |
+| **G8** | Preparation complete; final gold/evaluation pending | Zaid leads; all | Preserve methodology/annotation; no fabricated scores or paid run |
+| **G9 presentation subset** | 2–6 Dec (owner override) | All; Abbas coordinates | Reproducible local demo, actual backups, content/Q&A; recording/report/final gate remain tracked |
 
 **Critical path:** G0 → G1 → G2 → G3 → G4 → G5 → G7 → G8 → G9. G6 is parallel after its API mock contract is approved. Do not postpone first end-to-end integration until Week 4.
 
@@ -570,10 +577,17 @@ deadlines, no retries/fallback, unchanged mock application and no evaluation run
 
 **Outcome:** Another person can reproduce, understand and assess the semester project without tribal knowledge.
 
+**Authorized presentation subset, 2 December 2026:** `docs/presentation-demo-runbook.md`,
+`presentation-content.md`, `presentation-technical-qa.md`, `presentation-evidence.md`
+and `presentation-checklist.md` are prepared. Actual local historical/UI/review
+checks and source-verified backups are recorded there. There is no completed PPTX,
+screen recording, independent-machine/projector rehearsal or final human benchmark.
+The original G9 acceptance tasks remain open except individually verified documentation.
+
 **Tasks**
 
 - [ ] **G9.1** Finish README: project pitch, architecture, supported/unsupported scope, prerequisites, `.env.example`, quick start, seed/reseed, model setup, run/tests/evaluation, troubleshooting and disclaimer.
-- [ ] **G9.2** Provide `docs/architecture.md` with data flow, state transitions, retry limits, source-offset contract and human-review behavior.
+- [x] **G9.2** Provide `docs/architecture.md` with data flow, state transitions, retry limits, source-offset contract and human-review behavior. Updated/tested against normal offline workspace, separately authorized hosted CLI and read-only historical view on 2 December; not a claim of complete G9 submission.
 - [ ] **G9.3** Prepare demonstration script: one supported, one contradicted, one two-hop, one insufficient, one needs-review case; include a visible source and a saved review note.
 - [ ] **G9.4** Produce 3–5 minute demo recording and presentation showing *real* application behavior, hybrid retrieval, citation verification, reference traversal, bounded LangGraph retry, evaluation results and honest limitations.
 - [ ] **G9.5** Prepare final report: methodology, exact corpus edition/coverage, technical decisions, benchmark annotation method, metric definitions, observed results, failure analysis, ethics, budget spent and future work.
@@ -737,6 +751,40 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+December 6 presentation-readiness journal, 2026-12-02: Owner moved presentation
+deadline to December 6 and approved bounded offline stabilization/documentation.
+Created codex/presentation-readiness-dec6 from ae9610e; earlier engineering/Groq/
+OpenAI/evaluation history remains intact, no merges/reset/push. Added one fixed-run
+GET-only historical view using the original OpenAI record, PostgreSQL read-only
+transactions, common G4 serializer and audited paths. Normal mock-only submission
+contracts/provider gate remain unchanged. Actual browser shows recorded SUPPORTED,
+adequate/no-review state, all three HTTP 200 stages and source quotations matching
+both original UTF-8 strings (1184/396 code points). No inference replay or fabricated
+result; historical run/reviews are not edited.
+
+One explicitly mocked rehearsal 890fb8de-2982-4366-a99a-7995edfc5978 completed in
+10.89 s and appended one engineering-only review; original suggestion and review
+history persist after reload and safe Docker stop/start. Actual screenshots,
+faithful JSON/quote export, checked local pg_dump inventory, five requested
+presentation documents, Q&A/notes/Mermaid and December 2–6 checklist are prepared.
+No video/PPTX, independent-machine/projector rehearsal or final human gold claimed.
+Architecture/provider status updated; root README/tmp work untouched.
+
+Clean default regression 619 passed / 139 opt-in skips (193.71 s); targeted changed
+API/read-only DB 13 passed (38.88 s), Ruff (155 files), OpenAPI/source, frontend
+lint/types/render (15 invalid historical payloads), final Docker builds/health/
+readiness/smoke pass. Initial stale generated types, optional trace and legacy
+mock-fixture mode checks failed and were corrected before final passing runs.
+Production-only npm audit reports zero advisories; build's two dev-tool advisories
+remain recorded without broad upgrades. Seven frozen table hashes/migration, 677
+protected files and all 598 historical runs/555 results/708 spans/52 reviews match.
+Only rehearsal rows 1/1/2/1 were added. Zero new provider requests, allocations,
+grants, paid costs or CI/remote changes. G8 and remaining G9 acceptance open;
+Viewer/contracts/export/tests committed locally as 9cff752. Scoped scans of 32
+presentation files find zero actual credential/signature matches; `.env` ignored,
+main live gate false. Technical demo prepared, stop for owner review and human
+presentation rehearsal.
 
 G8 annotation handoff journal, 2026-12-02: Owner accepted 0d02bae methodology;
 prepared blind reviewer instructions, exact local validation/compare/freeze workflow,

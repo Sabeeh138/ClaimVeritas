@@ -1,0 +1,135 @@
+# ClaimVeritas presentation runbook — 6 December 2026
+
+Presentation mode: **no new hosted inference, no API credits required**. Show the
+authentic saved OpenAI run separately from current, explicitly mocked submissions.
+The screenshots/JSON backup are historical evidence, never a live simulation.
+
+## Prerequisites
+
+Use the verified presentation branch on the existing Windows laptop, Docker Desktop
+running with Linux containers/WSL 2, the existing `claimveritas` named database volume,
+and the pinned `data/` and `.cache/fastembed/` files. The backend Python environment
+and Node 24/npm are needed for host-side checks. Do not download model weights on stage.
+Ports 3000/8000/5432 bind to **127.0.0.1**, not a public interface. No OpenAI/Groq key
+is needed by Compose; hosted inference is hard-disabled there. Keep `.env` private.
+
+The accepted run must already exist in this database. Migrating/ingesting a clean
+database does **not** recreate historical model results. Missing history is a reason
+to use the labelled backup, not to fabricate or replay a paid execution.
+
+## Start and verify — PowerShell
+
+From `C:\Users\ZASS\Desktop\Agentic AI Project`:
+
+```powershell
+Set-Location 'C:\Users\ZASS\Desktop\Agentic AI Project'
+docker desktop start
+docker info --format '{{.ServerVersion}}'
+docker compose config --quiet
+# Normal setup/rebuild, tested on this branch; allow time before presentation day:
+docker compose up -d --build
+
+# On presentation day, use the already built images without registry access:
+docker compose up -d --no-build --pull never
+docker compose ps
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/ready
+.\backend\.venv\Scripts\python.exe scripts/docker_smoke.py
+```
+
+Expected: DB/backend healthy, frontend running, migration service exits 0 after
+`alembic upgrade head`. Health returns `status=ok, stage=G0` (the historical stage
+label is liveness, not a claim the app stops at G0). Readiness reports offline mode
+and provider calls disabled. Smoke checks DB/pgvector, migration, pinned corpus,
+CPU cache, API and frontend; it performs no inference or provider request.
+
+Verified migration: `0004_workflow_runs`; pgvector 0.8.2; 347 source sections,
+347 section vectors, 375 chunks, 384 dimensions. **Never run `down -v`, prune volumes,
+reseed, recompute embeddings or remove persistent data to fix a presentation issue.**
+
+## Two-minute authentic historical demonstration
+
+1. Open **http://127.0.0.1:3000/presentation**. It loads the original UUID
+   `a93313c1-0a16-48d2-ab8a-f2850d89b7a6` from PostgreSQL through a SELECT-only reader.
+   Read the “Authentic historical live inference · read-only” notice aloud.
+2. Show three HTTP 200 stages and actual usage: 3,569 input / 596 output / 4,165 total;
+   333 reasoning tokens are included in output, not added again. Standard estimated
+   cost $0.013098, total 167.211 s including deliberate pacing; API time 24.578 s.
+3. Show the original user claim and SUPPORTED result, qualitative confidence
+   `adequate`, review not requested. This is one recorded outcome, not measured accuracy.
+4. Scroll through **both complete original quotations**. Open Citation details:
+   Article 11 offsets `[146,1330)` supports; `[1352,1748)` context. Returned text,
+   Python code-point offsets, source edition and official link remain distinct from
+   the model explanation. Links may need internet; stored quotations do not.
+5. Expand Initial retrieval and audited reference paths. Article 11 was ranked first;
+   audited paths reached Annex IV, Annex I and Article 9 at two reference hops.
+   These are retrieved context, not additional cited support or proof of multi-hop accuracy.
+6. Expand the saved trace if asked. No review controls are supplied for this record.
+   Opening or refreshing the page sends **zero model requests**.
+
+API alternative if the frontend fails:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/presentation/art11 |
+  Select-Object kind,input_tokens,output_tokens,total_tokens,reasoning_tokens,standard_estimated_micro_usd
+```
+
+Do not load the hosted UUID through the ordinary mock-only `/runs/{id}` route;
+its intentional 503 is not corruption. The narrowly scoped presentation route is
+GET-only, fixes the accepted UUID, validates provider identity/usage, reruns G4 and
+checks retrieved paths against the unchanged allowlist. It cannot submit a claim.
+
+## Offline interactive demonstration and review
+
+Open **http://127.0.0.1:3000/**. State: “The models here are scripted mocks;
+retrieval, audited traversal, G4 and persistence use the actual local corpus.”
+
+1. Verify whitespace cannot be submitted. Enter
+   `Technical documentation must be prepared before market placement.`
+2. Choose **Controlled support**, click Check claim and show the loading state.
+   The tested rehearsal completed in 10.89 s; hardware/load may vary.
+3. Show the explicit mock label, returned quotations, saved UUID and trace.
+4. On this **new mock record only**, expand Local reviewer decision. Choose
+   NEEDS_REVIEW, enter `Presentation rehearsal only; not independent human gold.`
+   and save once. Original suggestion stays SUPPORTED; review/history append separately.
+5. Refresh the saved URL and reopen the review panel to show persistence. Do not
+   edit the historical OpenAI result or pre-existing team reviews.
+
+Already tested rehearsal:
+http://127.0.0.1:3000/?run=890fb8de-2982-4366-a99a-7995edfc5978
+It has one clearly labelled engineering review, not a human benchmark annotation.
+Other scenarios illustrate contradiction, uncertainty, referenced context and one
+reformulation; do not describe their scripted verdicts as real-model evaluation.
+
+## Backup / recovery decision table
+
+| Problem | Safe response |
+|---|---|
+| Docker Engine unavailable | Start Docker Desktop manually, select the existing Linux engine and rerun `docker info`. Do not reinstall/reset on stage. If not ready promptly, show the committed screenshots and exported JSON. |
+| DB connection/readiness failure | Check `docker compose ps`; start cached services. Inspect logs locally without projecting credentials. Confirm the correct existing volume; never delete/reseed it. |
+| Historical run missing | Use `docs/presentation-assets/accepted-art11.json` and screenshots as a **labelled historical export**. Do not recreate a fake DB row. |
+| Cache/source mismatch | Run `scripts/ingest.py --check` and `scripts/corpus_db.py check`; restore only known pinned files from a trusted backup, not a different edition/model. Use static evidence meanwhile. |
+| Frontend unavailable | Check `docker compose ps`, then the direct read-only API above. Use screenshots if rendering still fails; do not show raw `.env` or full server logs. |
+| Internet/OpenAI unavailable or slow | No impact on this demo: historical and offline modes send no hosted request. Never attempt a fresh inference as an improvised fallback. |
+| Current submission times out | Use its displayed saved UUID to check progress; do not resubmit repeatedly. Use the tested rehearsal URL or screenshots. |
+
+Actual backups: `docs/presentation-assets/` contains screenshots, exact quotation
+text and an authentic read-only JSON export. Ignored local
+`artifacts/presentation-backup/postgres-20261202.dump` is a 1,986,718-byte pg_dump
+archive; its inventory was checked, **restoration was not tested**. Its manifest
+records SHA-256. Keep the dump private/local. Do not restore over the working DB;
+any restore rehearsal must use a separately approved isolated target and retain
+the existing volume. Historical trial authorizations remain in ignored artifacts;
+they are consumed and must never be reused.
+
+## Stop safely
+
+```powershell
+docker compose stop frontend backend db
+# Resume from cached images, preserving the named volume:
+docker compose up -d --no-build --pull never
+```
+
+Both commands were tested. After restart, rerun readiness/smoke and reload the
+saved pages. Leave time for cold CPU/model startup. Final project-machine and
+projector rehearsal remains a human task; see the presentation checklist.

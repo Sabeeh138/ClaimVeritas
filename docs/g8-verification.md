@@ -1,5 +1,19 @@
 # G8-A offline evaluation and reliability verification
 
+**December 6 presentation sprint, authorized 2 December:** A dedicated
+`codex/presentation-readiness-dec6` branch preserves `ae9610e` and displays the
+original accepted OpenAI run through a new fixed-run, GET-only, read-only API/UI.
+G4 and audited paths are revalidated; normal submissions remain explicit mocks.
+Actual browser/source equality is 2/2; a new mock engineering review survives
+reload/restart. One default regression **619 passed / 139 opt-in skips (193.71 s)**,
+**13 targeted API/read-only DB tests (38.88 s)**, frontend/static/source and final
+Docker checks pass. All seven frozen hashes, 677 protected files and historical
+database rows match; only one labelled mock rehearsal and review were added.
+No hosted request, live allocation/grant, benchmark, push or CI change. Selected
+presentation packaging is owner-authorized before final scoring; **G8 remains
+PARTIAL**, human forms/qualification/general runner still pending. See
+[presentation evidence](presentation-evidence.md) and [deadline checklist](presentation-checklist.md).
+
 **Human handoff and multi-hop qualification preparation, 2 December 2026:** Owner
 accepted methodology at `0d02bae`. Prepared a blind reviewer guide, read-only
 source/Unicode-offset/form helper, separate nineteen-entry reviewer packets and

@@ -1,75 +1,76 @@
-# ClaimVeritas architecture
+# ClaimVeritas architecture — presentation checkpoint, 2 December 2026
 
-G8's host-local trial CLI reuses G5/G3/G4 and `WorkflowService` storage through
-mode-specific identity/audit/response hooks. Pacing occurs before HTTP timing and
-waits 65 seconds after a response completes; independent 15-second HTTP and
-240-second worker boundaries remain in force. Hosted identities exist only in
-the scoped CLI; normal API contracts remain mock-only and reject hosted rows.
-Fresh owner quota proof plus a separately bound one-shot approval is required;
-the current live gate remains blocked. See [scoped CLI report](g8-scoped-cli-trial.md).
+The implemented system has two clearly separated demonstration modes:
 
-G8's scoped offline optimization profile adds lossless containment-based source
-window packing and a pinned local GPT-OSS token estimator. A separate version-2
-three-request journal enforces per-stage/total estimates and quota windows; it
-does not reinterpret old byte-bound plans or enable hosted inference. Internal
-`Limits.max_reformulations` defaults to one; this diagnostic sets zero and abstains
-on insufficient evidence. Original G3/G4, model output schemas, persisted source
-provenance and API/frontend contracts are unchanged. See
-[optimization verification and limitations](g8-groq-optimization.md).
+- **Current workspace:** Next.js → FastAPI → bounded G5 LangGraph with explicit
+  scripted mock assessments, actual G3 retrieval/audited traversal/G4 quotations
+  and PostgreSQL persistence. The normal API refuses global live inference.
+- **Historical real-provider view:** Next.js `/presentation` → GET
+  `/api/v1/presentation/art11` → read-only PostgreSQL reader for the original
+  accepted OpenAI UUID. It reuses the hosted audit schema, common G4 read/serializer
+  and audited-path checks, but never invokes a worker, model or authorization grant.
 
-G8-B3 adds an injected offline Groq workflow profile (120B/low) that exercises
-production HTTPS bytes with in-memory replies. G3/G4, graph routes and public API
-contracts stay unchanged. Safe provider audit metadata is validated at graph,
-storage and read boundaries. Complete source windows/citations go to the model;
-duplicated search-path/ranking metadata stays in graph/API state. Normal app
-selection still uses the offline model; there is no new live endpoint. See
-[G8-B3 verification](g8-b3-verification.md) and the
-[separate live-admission/usage-journal requirements](g8-b3-live-trial-plan.md).
-
-Status: G0–G7 integrated offline application.
-The authoritative contract is [plan.md](../plan.md);
-[G7 verification](g7-verification.md) records the current acceptance checks.
+OpenAI `gpt-6.1-sol` / low is the preferred hosted adapter; Groq and all historical
+experiments remain preserved. One separately authorized scoped CLI run completed
+three real model stages, SUPPORTED routing and exact save/read-back. It used 45 s
+per-request / 360 s worker bounds and at least 65 s between responses. Historical
+Groq profiles used different bounds; they are not current defaults. The successful
+run's single-use allocation is consumed/nonresumable. Main Compose stays offline.
 
 ```mermaid
 flowchart TD
-  UI[Next.js / React / TypeScript / Tailwind] --> API[FastAPI / Pydantic v2]
-  API --> GRAPH[LangGraph finite state machine]
-  GRAPH --> RET[Lexical + CPU semantic search / RRF]
-  RET --> DB[(PostgreSQL 17 + pgvector)]
-  GRAPH --> QUOTE[Deterministic source-span verifier]
+  UI[Next.js current offline workspace] --> API[FastAPI / Pydantic]
+  API --> GRAPH[Bounded LangGraph state machine]
+  GRAPH --> RET[PostgreSQL FTS + CPU FastEmbed / RRF]
+  RET --> DB[(PostgreSQL 17 / pgvector)]
+  GRAPH --> REF[12 audited occurrences / at most 2 hops]
+  REF --> DB
+  GRAPH --> QUOTE[G4 deterministic source-span verification]
   QUOTE --> DB
-  GRAPH --> LLM[GroqCloud gpt-oss-120b preferred - hosted calls disabled]
-  API --> REVIEW[Append-only local review service]
+  GRAPH --> MOCK[Structured offline model adapter]
+  CLI[Separately authorized scoped CLI] --> GRAPH
+  GRAPH -. Scoped hosted execution only .-> LLM[OpenAI gpt-6.1-sol / low]
+  GRAPH --> SAVE[Validated verdict / append-only persistence]
+  SAVE --> DB
+  UI --> REVIEW[Local append-only reviewer decision]
   REVIEW --> DB
+  HIST[Next.js historical presentation view] --> READ[Fixed-run GET / read-only DB]
+  READ --> DB
+  READ --> QUOTE
 ```
 
-The diagram describes the target workflow. Implemented components are the health endpoint,
-typed contracts, synthetic preview, offline budget guard, frozen source parser and G2
-PostgreSQL/CPU embedding ingestion, hybrid search, audited reference traversal and quotation
-verification. LangGraph connects these tools with scripted mock assessments.
-Persisted API/UI runs now invoke LangGraph and the real source tools. Hosted-provider
-transport remains disabled and the hosted model is explicitly mocked.
+The graph processes at most five atomic claims in order. It retrieves, follows
+only checked explicit references, selects original-text spans, invokes G4,
+assesses verified evidence and deterministically routes the verdict. Weak evidence
+can permit one query reformulation per atom under normal G5 limits. Conflict,
+uncertainty and invalid processing route to review. An isolated process and budgets
+bound execution; there is no autonomous swarm or unrestricted model-generated tool code.
+The successful three-request diagnostic explicitly disabled reformulation.
 
-The critical path is G0 → G1 corpus → G2 persistence/indexing → G3 retrieval/traversal
-→ G4 quote integrity → G5 orchestration → G7 integration → G8 evaluation → G9 submission.
-G6 frontend/API work can start after G0 contract approval, independently of G1–G5.
-G7 stops for approval before G8.
+Strict schemas cover decomposition, span selection, assessment and reformulation.
+Hosted HTTP retries/fallback are disabled in the controlled experiments. Embeddings
+remain local CPU FastEmbed `BAAI/bge-small-en-v1.5` / 384 dimensions, with pinned
+cache and lossless chunk provenance. No external vector DB or additional corpus
+is introduced.
 
-The future workflow decomposes at most five claims, retrieves ranked candidates,
-follows checked references at most two hops (ten extra sections per claim), selects
-and verifies original spans, then assesses evidence. Weak retrieval permits one
-reformulation per claim. Failure, conflict or ambiguity produces review/abstention.
-G5 enforces per-claim retries, graph steps, call allocations and an isolated-process deadline.
+G4 proves exact quotation/source/offset integrity, **not legal entailment**. Offsets
+are Python Unicode code points, end-exclusive. The frontend renders the returned
+original string instead of reslicing UTF-16 text. The historical view reuses the
+same result cards with reviewer controls disabled and a prominent recorded-live
+notice; normal mock-only API/parser behavior remains isolated.
 
-Quote integrity proves only that a substring exists in the pinned source. It does
-not prove entailment, legal accuracy, applicability dates or completeness. Store and
-render these judgments separately. Offsets use Python Unicode code points with an
-exclusive end; frontend displays the returned quote rather than slicing UTF-16 text.
+Review writes require the existing explicit local setting and approved loopback
+browser origins; they append an override/note and preserve the original suggestion.
+This is a local student MVP, not production authentication or multi-user hosting.
+The historical milestone is not modified during presentation rehearsal.
 
-G2 owns tables/migrations for documents, sections and checked edges. Later revisions
-add runs, atomic results, spans and append-only reviews. Reviews never mutate the
-original machine verdict. No live search, second corpus, external vector DB, accounts,
-streaming or autonomous agent swarm is part of the MVP.
+G0–G7 engineering, G8 provider safeguards and one real-provider success are preserved.
+G8 final human gold and twenty-case evaluation remain incomplete. A general live
+benchmark runner and unrestricted hosted UI are not implemented. Owner-authorized
+December 2–6 presentation preparation does not mark those criteria complete.
+See [demo runbook](presentation-demo-runbook.md), [evidence ledger](presentation-evidence.md)
+and [remaining checklist](presentation-checklist.md). The detailed G2–G7 boundaries
+below describe the existing modules and remain relevant.
 
 ## G2 storage boundary
 
@@ -108,8 +109,8 @@ offsets. `QuoteVerifier` binds an explicit section ID or G3 hit to a PostgreSQL
 row and checks it against the pinned snapshot. Its `serialize` method rereads
 the row, rebuilds the citation and rejects discrepancies before returning evidence.
 The read-only CLI uses this path for regulatory text. The standalone fixture
-preview checks its own synthetic source before rendering a quote block. Later
-run persistence and API integration must call the backend serializer on read.
+preview checks its own synthetic source before rendering a quote block. Current
+run persistence, saved API reads and the historical view call the backend serializer.
 See the [G4 rules and verification evidence](g4-verification.md).
 
 ## G5 workflow boundary
@@ -127,13 +128,14 @@ can lead to one alternative query. Conflict, uncertainty and invalid model/tool
 output route to review. Final evidence passes G4 serialization again.
 The returned internal report includes attempt rankings, original citations and
 observable trace events. `scripts/run_workflow.py` exercises that path with JSON
-mock scenarios. Future HTTP integration must retain the process/deadline boundary
+mock scenarios. Current G7 HTTP integration retains the process/deadline boundary
 and source revalidation. The [G5 report](g5-verification.md) records state fields,
 node contracts, the transition diagram, failure behavior and measured checks.
 
 ## G6 application boundary
 
-Next.js uses a same-origin server proxy to call the FastAPI fixture adapter.
+The historical G6 implementation uses a same-origin server proxy to the FastAPI
+fixture adapter; current G7 submissions use the workflow service described below.
 PostgreSQL stores runs, ordered atomic results, complete G4 evidence proofs and
 append-only reviewer decisions. The API revalidates quotations against the pinned
 source on writes and reads. The responsive client renders individual outcomes,

@@ -1,5 +1,16 @@
 # Hosted model configuration — G8-B1, 28 November 2026
 
+**Current presentation checkpoint, 2 December 2026:** OpenAI `gpt-6.1-sol` / low
+is preferred; Groq and historical trials remain preserved. The accepted one-case
+OpenAI workflow completed three actual stages and is now visible read-only at
+`/presentation`, with fresh stored-source/citation/path validation and no dispatch.
+The normal UI remains explicitly mock-only; Compose hard-disables hosted access.
+No key, fresh credit proof or provider call is needed to demonstrate the recorded
+result. Historical grants remain consumed; any new live test needs a fresh,
+separate authorization and account checks. See [runbook](presentation-demo-runbook.md)
+and [measured historical evidence](presentation-evidence.md). Earlier preparation
+entries below are historical records, not current live-execution permission.
+
 **Full OpenAI workflow preparation, 2 December 2026:** Independent v2 allocation
 uses the normal graph, live-capable Responses adapter and existing G3/G4/persistence
 without cached/mock decomposition. Fake-provider verification only; no live grant
