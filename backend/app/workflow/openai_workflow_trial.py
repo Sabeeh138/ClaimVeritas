@@ -45,7 +45,6 @@ from app.workflow.decomposition import offset_failure
 from app.workflow.evidence_prompt import compact_prompt
 from app.workflow.groq_cli import local_engine
 from app.workflow.groq_optimized import optimized_limits
-from app.workflow.groq_preparation import FUTURE_CLAIM
 from app.workflow.offline import corpus_dependencies
 from app.workflow.runner import run_isolated
 from app.workflow.schemas import Decomposition, Limits
@@ -354,7 +353,7 @@ def execute(root, directory, *, engine=None, executor=run_isolated, fake=None, c
         )
         saved = service.submit_request(
             ScopedRequest(
-                text=FUTURE_CLAIM,
+                text=manifest["claim"],
                 request_id=UUID(manifest["run_id"]),
                 mock_scenario="openai_hosted_trial"
                 if manifest["mode"] == "hosted"

@@ -84,6 +84,7 @@ class WorkflowAudit(StrictModel):
 def make_manifest(root, *, mode="hosted"):
     files = (
         "backend/app/core/openai_workflow_trial.py",
+        "backend/app/core/openai_single_obligation_trial.py",
         "backend/app/workflow/openai_workflow_trial.py",
         "backend/app/core/openai_http.py",
         "backend/app/core/openai_offline.py",
@@ -145,6 +146,10 @@ def prepare(root, directory, *, mode="hosted"):
 
 
 def verify(root, directory):
+    if directory.name == "openai-art11-single-obligation-v1":
+        from app.core.openai_single_obligation_trial import verify as verify_single
+
+        return verify_single(root, directory)
     manifest = Manifest.model_validate(read_record(directory / "manifest.json")).model_dump(
         mode="json"
     )
