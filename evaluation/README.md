@@ -5,6 +5,13 @@ unchanged legacy forms. See [the current annotation/scoring/budget guide](../doc
 All 20 gold labels remain missing. No final frozen benchmark or live benchmark
 runner/allocation exists. The cost plan is planning only, permission_to_dispatch=false.
 
+For human handoff, give each reviewer only their own blank form, the
+[blind reviewer guide](review-v2/REVIEWER-GUIDE.md) and neutral full source material.
+The [owner's handoff checklist](../docs/g8-annotation-handoff.md) contains exact
+validation/compare/freeze commands and packet paths. Keep the separate
+[multi-hop qualification/draft report](../docs/g8-multihop-qualification.md) out of
+blind packets until independent reviews are sealed. No proposed revision is active.
+
 `candidates.json` contains twenty **machine-proposed, unverified** cases in the
 proposal's 6 supported / 4 contradicted / 5 multi-hop / 5 insufficient buckets.
 Proposed verdicts are suggestions, not human gold. Every positive/negative candidate
@@ -14,9 +21,9 @@ can also be retrieved directly: annotators must decide whether following the nam
 dependency is necessary for interpreting the claim. Do not claim five proven
 reasoning-dependent cases before that review.
 
-Suggested process (no member has completed it): Abbas and Sabeeh independently
-complete `review-v2/reviewer_a.json` and `review-v2/reviewer_b.json`; Zaid adjudicates using
-`review-v2/adjudicator.json`. Agree these roles with the team. Forms deliberately omit
+Process (no review has been completed): the owner assigns two independent people to
+`review-v2/reviewer_a.json` and `review-v2/reviewer_b.json`, and a distinct adjudicator
+to `review-v2/adjudicator.json`. No identity is assigned by this preparation. Forms omit
 proposed labels/evidence to reduce anchoring. Inspect original stored text and the
 official source. Supply name/date, verdict, exact section IDs, source rationale,
 cross-reference flag and audited occurrence IDs if applicable for every case.

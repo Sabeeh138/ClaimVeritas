@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **G8 benchmark preparation VERIFIED OFFLINE (2026-12-02), branch codex/g8-benchmark-preparation. Accepted first real OpenAI workflow preserved in 6481e3c. Original 20 cases/buckets unchanged; independent-human-v2 annotation, final-score validation, deterministic metrics and staged cost planning verified. Zero completed human gold labels; all five multi-hop proposals need necessity qualification. Clean default regression 603 passed / 133 opt-in skips; focused evaluator/read-only DB 62 passed. Frozen/history fingerprints unchanged; main app mock-only, zero new provider requests/grants. G8 remains PARTIAL; human gold, general bounded benchmark runner, final policy and fresh account readiness block paid evaluation. G9 not started. See docs/g8-benchmark-preparation.md.**
+> State: **G8 annotation handoff VERIFIED OFFLINE (2026-12-02), branch codex/g8-benchmark-preparation, following accepted 0d02bae methodology. Blind guide, independent reviewer packets, read-only source/span/form checks and separate CV-11–15 qualification/drafts prepared. Original 20 cases/buckets, all blank human forms and 12 audited references unchanged. 78 focused tests pass; frozen/history fingerprints match. Zero completed human judgments, requests, allocations or grants; main app mock-only. Owner decisions on proposed revisions and independent annotation remain blockers. G8 PARTIAL; general bounded benchmark runner, final policy and fresh account readiness still required before paid evaluation. G9 not started. See docs/g8-annotation-handoff.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -453,6 +453,17 @@ remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 
 **Outcome:** Honest, reproducible quality measurements and a safe, stable demo.
 
+**Human handoff submilestone (2026-12-02, methodology accepted at 0d02bae):**
+
+- [x] Prepare a blind source/span/verdict/evidence-group guide and separate reviewer packets without proposed labels, candidate evidence or model predictions.
+- [x] Inspect exact CV-11–15 text, origin/target sufficiency and existing audited paths; separate unverified wording drafts from actual candidates and human gold.
+- [x] Provide exact individual validation/compare/freeze commands; verify all three blank templates and fail-closed completion/freeze behavior. 78 focused tests pass, including read-only DB/G4 checks.
+- [x] Preserve all source/database/history/annotation fingerprints; no reviewer identities, declarations or judgments fabricated. No live/provider/benchmark/G9 work.
+- [ ] Owner and reviewers decide candidate suitability/versioned revisions, then complete genuine independent review and adjudication before freezing the appropriate new checksum.
+
+See `docs/g8-annotation-handoff.md` and the separately restricted
+`docs/g8-multihop-qualification.md`; the latter is not a blind-reviewer attachment.
+
 **Benchmark preparation submilestone (2026-12-02):**
 
 - [x] Preserve original 20 candidates, category counts, proposed annotations and all historical provider allocations/results; no silent case edits or relabeling.
@@ -726,6 +737,28 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 annotation handoff journal, 2026-12-02: Owner accepted 0d02bae methodology;
+prepared blind reviewer instructions, exact local validation/compare/freeze workflow,
+read-only original-source/Unicode-offset helper and separate nineteen-entry A/B ZIPs
+without candidate answers, predictions, credentials or the other review. Standard
+Python independently accesses 347 source sections in each packet. Inspected exact
+CV-11–15 and origins/targets against the frozen corpus/twelve audited occurrences;
+each current assertion appears answerable at one provision. Separate unverified
+draft alternatives MH-draft-2026-12-02-v1 are not applied or human gold. Any approved
+revision needs preserved originals, fresh changed-case judgments, adjudication and
+a new version/checksum. No prompts/retrieval/metrics tuned and no candidate relabeled.
+
+78 focused tests pass in 17.48 s, including 16 new helper cases and read-only DB/G4
+saved-run checks; Ruff/snapshot pass. Blank structure checks pass, actual completion/
+compare/freeze reject incomplete forms without outputs. Seven frozen hashes/migration,
+612 protected files and 598 runs/555 results/708 evidence spans/52 reviews match.
+Credential scan: zero matches across eight changed files and 38 packet entries;
+source-only packets pass with site packages disabled. All human forms remain blank;
+README/tmp preserved. No request, allocation, grant,
+paid usage, push/CI or G9. General benchmark runner remains a proposed next offline
+task, not implemented. See docs/g8-annotation-handoff.md. Decision: handoff verified,
+G8 PARTIAL; stop for owner candidate decisions and independent human reviewers.
 
 G8 benchmark preparation journal, 2026-12-02: Owner accepted the successful real
 Article 11 engineering milestone; committed its existing documentation as 6481e3c

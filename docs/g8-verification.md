@@ -1,5 +1,27 @@
 # G8-A offline evaluation and reliability verification
 
+**Human handoff and multi-hop qualification preparation, 2 December 2026:** Owner
+accepted methodology at `0d02bae`. Prepared a blind reviewer guide, read-only
+source/Unicode-offset/form helper, separate nineteen-entry reviewer packets and
+owner/adjudicator-only CV-11–15 inspection with unverified draft alternatives.
+No original claim/category, form judgment, identity/declaration or audited edge
+was changed. Each existing case appears answerable at one provision; audited path
+availability is not necessity. Owner revision decisions and independent humans
+remain required before final freeze. Exact commands/checklist and versioning rules
+are in [annotation handoff](g8-annotation-handoff.md); keep
+[qualification drafts](g8-multihop-qualification.md) out of blind packets/prompts.
+
+**78 focused tests passed (17.48 s)**, including read-only database/G4 checks and
+16 new helper cases. All blank-form structure checks pass; completion, compare and
+freeze reject them without outputs. Both ZIPs independently browse all 347 source
+sections with no candidate-answer file. Ruff/snapshot checks pass. Seven frozen
+hashes/migration, 612 protected files and all historical run/result/evidence/review
+rows remain unchanged. Credential scan: zero matches across eight scoped files
+and 38 packet entries; source-only packet operation passed with site packages
+disabled. Main live gate stays false; no request, grant, benchmark,
+push/CI or G9. Human judgments remain zero; **G8 PARTIAL**, stop for owner/reviewer
+decisions. This phase does not implement the future general benchmark runner.
+
 **Benchmark evaluation preparation, 2 December 2026:** Preserved the accepted
 real-provider milestone as `6481e3c`; isolated preparation on
 `codex/g8-benchmark-preparation`. Original twenty cases and 6/4/5/5 buckets remain
