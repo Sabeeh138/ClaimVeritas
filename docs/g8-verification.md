@@ -1,5 +1,30 @@
 # G8-A offline evaluation and reliability verification
 
+**Benchmark evaluation preparation, 2 December 2026:** Preserved the accepted
+real-provider milestone as `6481e3c`; isolated preparation on
+`codex/g8-benchmark-preparation`. Original twenty cases and 6/4/5/5 buckets remain
+byte-identical. New blank independent-human-v2 reviewer/adjudicator forms, strict
+source-span/allowlist/freeze gates, read-only saved-run normalization, deterministic
+scoring and conservative staged cost planning are implemented. **Zero human gold
+labels** are complete. All five proposed multi-hop cases need necessity review;
+pointer traversal alone is insufficient. No case was relabeled or rewritten.
+
+Clean default regression **603 passed / 133 explicit opt-in skips (171.63 s)**;
+focused evaluator/read-only PostgreSQL **62 passed (15.84 s)**. Ruff, OpenAPI,
+snapshot and frontend lint/types/render checks pass. Seven frozen tables/migration,
+599 protected files and all 598 runs/555 atomic results/708 evidence spans/52 review
+rows match the baseline. Scoped credential scan: zero matches across 22 files.
+Main live access remains disabled; no new request, grant, benchmark, push/CI or G9.
+
+Normal MVP permits one query reformulation per atom, distinct from HTTP retries
+(zero). Reading estimates reserve up to 150 requests/$10.127360 conservatively for
+twenty; this is a ceiling scenario, not predicted usage or an approved allocation.
+Proposed first qualified cases CV-01/CV-08/CV-16 reserve up to 18 calls/$1.182720.
+Human freeze, multi-hop qualification, a general bounded case runner, preregistered
+policy and fresh credit/quota confirmation remain blockers. See
+[detailed benchmark preparation](g8-benchmark-preparation.md). **G8 PARTIAL**;
+stop for owner review before any separately authorized paid evaluation.
+
 **First successful complete OpenAI workflow, 2 December 2026:** Owner authorized
 the exact single-obligation UUID/digest. All three real model stages returned HTTP
 200 and passed schema/Pydantic validation; decomposition one unambiguous claim

@@ -53,6 +53,7 @@ def annotation_template(dataset):
 
 
 def freeze(dataset, first, second, adjudication):
+    """Legacy archive format; final CLI scoring requires annotations.validate_frozen v2."""
     people = [a.get("annotator") for a in (first, second, adjudication)]
     if any(not isinstance(p, str) or not p.strip() for p in people) or len(set(people)) != 3:
         raise ValueError("Three distinct named human reviewers required")

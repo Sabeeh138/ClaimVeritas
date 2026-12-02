@@ -1,5 +1,10 @@
 # Benchmark preparation
 
+**Current protocol (2 December):** use the blank forms in `review-v2/`, not the
+unchanged legacy forms. See [the current annotation/scoring/budget guide](../docs/g8-benchmark-preparation.md).
+All 20 gold labels remain missing. No final frozen benchmark or live benchmark
+runner/allocation exists. The cost plan is planning only, permission_to_dispatch=false.
+
 `candidates.json` contains twenty **machine-proposed, unverified** cases in the
 proposal's 6 supported / 4 contradicted / 5 multi-hop / 5 insufficient buckets.
 Proposed verdicts are suggestions, not human gold. Every positive/negative candidate
@@ -10,19 +15,21 @@ dependency is necessary for interpreting the claim. Do not claim five proven
 reasoning-dependent cases before that review.
 
 Suggested process (no member has completed it): Abbas and Sabeeh independently
-complete `annotator-a.json` and `annotator-b.json`; Zaid adjudicates using
-`adjudicator.json`. Agree these roles with the team. Forms deliberately omit
+complete `review-v2/reviewer_a.json` and `review-v2/reviewer_b.json`; Zaid adjudicates using
+`review-v2/adjudicator.json`. Agree these roles with the team. Forms deliberately omit
 proposed labels/evidence to reduce anchoring. Inspect original stored text and the
 official source. Supply name/date, verdict, exact section IDs, source rationale,
-cross-reference flag and audited occurrence objects if applicable for every case.
-Use the full audited objects in `data/parsed/references.json`, with a maximum of
+cross-reference flag and audited occurrence IDs if applicable for every case.
+Use occurrence IDs from `review-v2/audited-references.json`, with a maximum of
 two reference hops and downward containment between successive occurrences.
 The adjudicator records why each disagreement was resolved; both original forms
 are retained in the frozen artifact. Names are declarations, not authenticated identities.
 
 The candidate author had access to G7 development probes. Several legal topics
 overlap those probes. These are draft candidates, not an independently held-out
-benchmark. Human reviewers should replace/revise unsuitable cases before freezing.
+benchmark. Human reviewers must flag unsuitable cases for an explicit owner-approved
+versioned revision, preserving originals and bucket counts. Do not silently rewrite
+cases or force false gold labels to fit their intended buckets.
 All prompts and model behavior remain unchanged during these offline runs.
 Use `scripts/fixtures/` and the G7 smoke script for development; do not tune using
 the benchmark. Record every later prompt change and exploratory rerun.
@@ -32,7 +39,8 @@ From the repository root in PowerShell:
 ```powershell
 .\backend\.venv\Scripts\python.exe scripts/evaluate.py validate
 # After all three actual human forms are complete; creates a new file exclusively:
-.\backend\.venv\Scripts\python.exe scripts/evaluate.py freeze --annotations evaluation/annotator-a.json evaluation/annotator-b.json evaluation/adjudicator.json --output evaluation/frozen.json
+.\backend\.venv\Scripts\python.exe scripts/evaluate.py compare --annotations evaluation/review-v2/reviewer_a.json evaluation/review-v2/reviewer_b.json evaluation/review-v2/adjudicator.json --output artifacts/review-comparison.json
+.\backend\.venv\Scripts\python.exe scripts/evaluate.py freeze --annotations evaluation/review-v2/reviewer_a.json evaluation/review-v2/reviewer_b.json evaluation/review-v2/adjudicator.json --output evaluation/frozen-v2.json
 # Actual cached CPU corpus tools + fixed insufficient mock; unique output directory:
 .\backend\.venv\Scripts\python.exe scripts/evaluate.py offline --output artifacts/my-offline-run
 ```
@@ -56,3 +64,22 @@ counts alongside it. Latency uses wall time including failures; p50/p95 use near
 rank and report measured/missing counts. Cost stays unknown without complete actual
 provider usage and explicit prices. The cost calculator assumes uncached standard
 text input/output; it is an estimate, not a provider invoice or spend guard.
+
+The v2 scorer additionally reports conventional exact-ID macro/micro recall,
+per-bucket metrics, selective accuracy/coverage, valid abstentions, provider and
+budget failures, partial known usage, descriptive Wilson intervals and multi-hop
+evidence/assessment coverage. The original >=75% retrieval target remains case
+hit@5, separately named from identifier recall. Missing telemetry stays visible.
+
+Read-only final scoring, only after human gold and separately authorized execution:
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/evaluate.py score --dataset evaluation/frozen-v2.json --records artifacts/saved-run-index.json --output artifacts/new-scoring-output
+```
+
+The index is an array of `{id, path, run_id}` entries pointing to saved run JSON
+and receipts. Exact input/source binding and local PostgreSQL/G4 validation are
+mandatory. No provider is invoked. Outputs are JSON/CSV and JSON/Markdown summary,
+with source/model/code/record hashes. There is no live benchmark command. The old
+mock command is engineering only; do not execute a final benchmark or claim real
+accuracy from scripted assessments.

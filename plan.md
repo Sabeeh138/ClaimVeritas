@@ -6,7 +6,7 @@
 > Planned window: **15 November–14 December 2026 (30 calendar days)**  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **First complete real OpenAI workflow VERIFIED (2026-12-02), exact single-obligation allocation executed once from a5f394f / implementation 7f05bf0. Three HTTP 200 stages, normal G5/G3/audited traversal/G4, SUPPORTED assessment routing, two exact citations and PostgreSQL save/read-back pass. Actual usage 3,569 input + 596 output; standard estimated cost $0.013098, conservative $0.023805, 167.211 s. Allocation consumed/nonresumable; main app mock-only, no additional live scope. Frozen/history integrity unchanged. G8 benchmark/evaluation PARTIAL; G9 not started. See docs/g8-openai-single-obligation-result.md.**
+> State: **G8 benchmark preparation VERIFIED OFFLINE (2026-12-02), branch codex/g8-benchmark-preparation. Accepted first real OpenAI workflow preserved in 6481e3c. Original 20 cases/buckets unchanged; independent-human-v2 annotation, final-score validation, deterministic metrics and staged cost planning verified. Zero completed human gold labels; all five multi-hop proposals need necessity qualification. Clean default regression 603 passed / 133 opt-in skips; focused evaluator/read-only DB 62 passed. Frozen/history fingerprints unchanged; main app mock-only, zero new provider requests/grants. G8 remains PARTIAL; human gold, general bounded benchmark runner, final policy and fresh account readiness block paid evaluation. G9 not started. See docs/g8-benchmark-preparation.md.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -453,6 +453,19 @@ remain open. See `docs/g7-verification.md`; no G8 evaluation work has begun.
 
 **Outcome:** Honest, reproducible quality measurements and a safe, stable demo.
 
+**Benchmark preparation submilestone (2026-12-02):**
+
+- [x] Preserve original 20 candidates, category counts, proposed annotations and all historical provider allocations/results; no silent case edits or relabeling.
+- [x] Supply blank independent reviewer/adjudicator forms, exact source-span and 12-reference validation, disagreement preservation and fail-closed final human freeze.
+- [x] Verify deterministic all-case scoring, initial retrieval hit/recall@5, insufficient recall, G4 quote integrity, tool outcomes, per-category/abstention/failure behavior, usage/cost/latency and descriptive uncertainty.
+- [x] Test synthetic known outcomes and read-only accepted-result processing: 62 focused tests pass; default regression 603 passed / 133 explicit opt-in skips; static/frontend/source checks pass.
+- [x] Document normal one-reformulation MVP versus no-reformulation diagnostic budgets and staged execution proposals. No benchmark authorization or live request is created.
+- [ ] Obtain 40 independent human judgments and 20 adjudications. Resolve genuine multi-hop necessity for CV-11–15 through review or an explicitly approved versioned revision preserving originals and bucket counts.
+- [ ] Verify a general bounded arbitrary-case/multi-atomic benchmark runner, preregister final policy, obtain fresh credit/headroom and separate spending authorization. Existing Article 11 allocation is consumed and cannot authorize evaluation.
+
+All G8 acceptance criteria below remain open until actual annotation and approved
+evaluation establish their results. See `docs/g8-benchmark-preparation.md`.
+
 **Scoped CLI follow-up (2026-11-29):**
 
 - [x] Reuse actual G5/G3/G4 and shared PostgreSQL storage/read validation through an isolated host CLI, independently of web timeouts.
@@ -713,6 +726,30 @@ retained. Local receipt/guard and credential-absence checks passed. Reservation
 remains consumed; application live flag stays false. Cost/credit consumption is
 unknown, not assumed zero. No retry, workflow, benchmark, OpenAI request, push/CI,
 tier change or G9. See `docs/g8-verification.md`. Stopped for review.
+
+G8 benchmark preparation journal, 2026-12-02: Owner accepted the successful real
+Article 11 engineering milestone; committed its existing documentation as 6481e3c
+and created codex/g8-benchmark-preparation. Original candidates/legacy forms and
+offline summary remain byte-identical, 6 supported/4 contradicted/5 multi-hop/5
+insufficient. Added blind independent-human-v2 forms, adjudication/freeze gates,
+read-only saved-run/G4 normalization, deterministic scoring/exports, synthetic
+known-outcome tests and cost planning. Zero completed human labels or final frozen
+benchmark. All five proposed multi-hop claims may be single-provision pointer
+lookups; genuine necessity must be reviewed without forcing false gold. Normal
+one-reformulation reading envelope: 150 calls/$10.127360 conservative, not a
+forecast/authorization; first CV-01/08/16 proposal 18 calls/$1.182720. Current
+literal Article 11 runner is not a general bounded benchmark runtime.
+
+Clean default regression 603 passed / 133 opt-in skips in 171.63 s; focused
+evaluator/read-only PostgreSQL 62 passed in 15.84 s, including 45 new cases. Ruff
+(151 Python files), OpenAPI, snapshot, frontend lint/types/render checks pass.
+Initial restricted broad run stalled and was interrupted; only clean final runs
+are passing evidence. Seven frozen tables/migration, 599 protected files and
+598 runs/555 atomic results/708 evidence spans/52 reviews exactly match baseline.
+Actual-key scan: zero matches across 22 scoped files. README/tmp preserved;
+main live flag false, zero new provider requests or grants. No benchmark, push/CI,
+paid usage or G9. See docs/g8-benchmark-preparation.md. Decision: preparation
+verified; G8 PARTIAL. Stop for owner review, human gold and separate paid approval.
 
 G8 first successful real OpenAI workflow journal, 2026-12-02: Owner freshly
 confirmed sufficient credit/headroom/access/pricing and authorized the exact
