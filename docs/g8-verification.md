@@ -1,5 +1,20 @@
 # G8-A offline evaluation and reliability verification
 
+**First successful complete OpenAI workflow, 2 December 2026:** Owner authorized
+the exact single-obligation UUID/digest. All three real model stages returned HTTP
+200 and passed schema/Pydantic validation; decomposition one unambiguous claim
+[0:134]. G3/audited traversal and G4 passed; selection chose two full Article 11
+paragraphs, exact offsets [146:1330] and [1352:1748]. Validated assessment supports /
+adequate, deterministic SUPPORTED, no review/retry. PostgreSQL save/read-back and
+independent citation checks pass. Provider usage 3,569 input / 596 output (333
+reasoning included), 4,165 total; standard estimate $0.013098, conservative
+accounting $0.023805. Latencies 8.203/9.922/6.453 s; whole run 167.211 s, both
+response-end gaps >=65 s. Exactly three requests; allocation consumed/nonresumable.
+Seven frozen table hashes/migration, 576 historical files and all earlier database
+rows unchanged. No credential matches; main live flag false. No further live scope
+or benchmark/G9 work. See [actual execution report](g8-openai-single-obligation-result.md).
+This establishes one complete real-provider path, not benchmark accuracy; G8 PARTIAL.
+
 **Single-obligation OpenAI preparation, 2 December 2026:** On
 `codex/g8-openai-art11-single-obligation`, implementation `7f05bf0`, prepared
 independent `openai-art11-single-obligation-v1`, UUID
