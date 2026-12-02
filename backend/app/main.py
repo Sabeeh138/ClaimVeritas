@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine
 from starlette.exceptions import HTTPException
 
+from app.api.presentation import PresentationResponse, load_presentation
 from app.api.schemas import (
     ErrorResponse,
     EvidenceSpan,
@@ -134,6 +135,11 @@ def create_app(service_factory=demo_service) -> FastAPI:
     @app.get("/api/v1/ready")
     def readiness():
         return service_factory().ready()
+
+    @app.get("/api/v1/presentation/art11", response_model=PresentationResponse, responses=errors)
+    def presentation() -> PresentationResponse:
+        """Read one accepted historical hosted result; never authorizes inference."""
+        return load_presentation(service_factory().engine)
 
     @app.post(
         "/api/v1/results/{result_id}/reviews", response_model=ReviewDecision, responses=errors

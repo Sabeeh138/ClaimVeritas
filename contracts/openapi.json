@@ -262,6 +262,85 @@
         }
       }
     },
+    "/api/v1/presentation/art11": {
+      "get": {
+        "summary": "Presentation",
+        "description": "Read one accepted historical hosted result; never authorizes inference.",
+        "operationId": "presentation_api_v1_presentation_art11_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresentationResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/results/{result_id}/reviews": {
       "post": {
         "summary": "Review",
@@ -612,6 +691,111 @@
         "type": "object",
         "title": "HealthResponse"
       },
+      "HistoricalRetrieval": {
+        "properties": {
+          "section_id": {
+            "type": "string",
+            "title": "Section Id"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "initial_search",
+              "reference_hop"
+            ],
+            "title": "Origin"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/ReferenceStep"
+            },
+            "type": "array",
+            "title": "Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "section_id",
+          "origin",
+          "path"
+        ],
+        "title": "HistoricalRetrieval"
+      },
+      "PresentationResponse": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "historical_live_read_only",
+            "title": "Kind",
+            "default": "historical_live_read_only"
+          },
+          "run": {
+            "$ref": "#/components/schemas/ScopedResponse"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageUsage"
+            },
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Stages"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Output Tokens"
+          },
+          "total_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Tokens"
+          },
+          "reasoning_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Tokens"
+          },
+          "standard_estimated_micro_usd": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Standard Estimated Micro Usd"
+          },
+          "retrieval": {
+            "items": {
+              "$ref": "#/components/schemas/HistoricalRetrieval"
+            },
+            "type": "array",
+            "title": "Retrieval"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run",
+          "stages",
+          "input_tokens",
+          "output_tokens",
+          "total_tokens",
+          "reasoning_tokens",
+          "standard_estimated_micro_usd",
+          "retrieval"
+        ],
+        "title": "PresentationResponse"
+      },
       "ReferenceStep": {
         "properties": {
           "from_section_id": {
@@ -841,6 +1025,181 @@
           "atomic_results"
         ],
         "title": "RunResponse"
+      },
+      "ScopedResponse": {
+        "properties": {
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Run Id"
+          },
+          "input_text": {
+            "type": "string",
+            "maxLength": 1500,
+            "minLength": 1,
+            "title": "Input Text"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "running",
+              "completed",
+              "failed"
+            ],
+            "title": "Status"
+          },
+          "document_version": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Document Version"
+          },
+          "corpus_sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Corpus Sha256"
+          },
+          "model_id": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Model Id"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "completed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed At"
+          },
+          "duration_ms": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Duration Ms"
+          },
+          "atomic_results": {
+            "items": {
+              "$ref": "#/components/schemas/AtomicResult"
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Atomic Results"
+          },
+          "assessment_mode": {
+            "type": "string",
+            "enum": [
+              "mock",
+              "hosted"
+            ],
+            "title": "Assessment Mode"
+          },
+          "trace": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Trace"
+          },
+          "usage": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Usage"
+          },
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Errors"
+          },
+          "notice": {
+            "type": "string",
+            "title": "Notice",
+            "default": "Quotations require deterministic source verification; not legal advice."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "input_text",
+          "status",
+          "document_version",
+          "corpus_sha256",
+          "model_id",
+          "started_at",
+          "completed_at",
+          "duration_ms",
+          "atomic_results",
+          "assessment_mode"
+        ],
+        "title": "ScopedResponse"
+      },
+      "StageUsage": {
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "Decomposition",
+              "Selection",
+              "Assessment"
+            ],
+            "title": "Operation"
+          },
+          "http_status": {
+            "type": "integer",
+            "const": 200,
+            "title": "Http Status"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Output Tokens"
+          },
+          "reasoning_tokens": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reasoning Tokens"
+          },
+          "latency_ms": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Latency Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "operation",
+          "http_status",
+          "input_tokens",
+          "output_tokens",
+          "latency_ms"
+        ],
+        "title": "StageUsage"
       },
       "ValidationError": {
         "properties": {

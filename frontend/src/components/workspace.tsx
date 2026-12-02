@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import type { components } from "@/lib/api.generated";
 type Run = components["schemas"]["RunResponse"];
+type HistoricalRun = components["schemas"]["ScopedResponse"];
 type Result = components["schemas"]["AtomicResult"];
 const verdicts = [
   "SUPPORTED",
@@ -42,11 +43,25 @@ function rememberRun(id: string) {
 }
 
 export function parseRun(value: unknown): Run {
-  const run = value as Run;
+  return parseDisplayRun(value, false) as Run;
+}
+export function parseHistoricalRun(value: unknown): HistoricalRun {
+  return parseDisplayRun(value, true) as HistoricalRun;
+}
+function parseDisplayRun(value: unknown, historical: boolean): Run | HistoricalRun {
+  const run = value as Run | HistoricalRun;
   if (
     !run ||
     typeof run.run_id !== "string" ||
-    !["offline-g6-fixture", "offline-scripted-mock"].includes(run.model_id) ||
+    !(historical
+      ? ["openai:gpt-6.1-sol"]
+      : ["offline-g6-fixture", "offline-scripted-mock"]
+    ).includes(run.model_id) ||
+    (historical
+      ? run.assessment_mode !== "hosted" ||
+        run.run_id !== "a93313c1-0a16-48d2-ab8a-f2850d89b7a6" ||
+        run.status !== "completed"
+      : run.assessment_mode !== undefined && run.assessment_mode !== "mock") ||
     !["running", "completed", "failed"].includes(run.status) ||
     typeof run.document_version !== "string" ||
     !/^[a-f0-9]{64}$/.test(run.corpus_sha256) ||
@@ -218,12 +233,21 @@ function Review({
     </details>
   );
 }
+function assessmentConfidence(result: Result): string {
+  const assessment = result.workflow_metadata?.assessment;
+  if (assessment && typeof assessment === "object" && "confidence" in assessment &&
+      ["adequate", "uncertain"].includes(String(assessment.confidence)))
+    return String(assessment.confidence);
+  return "not recorded";
+}
 export function ResultCards({
   run,
   refresh,
+  readOnly = false,
 }: {
-  run: Run;
+  run: Pick<Run, "atomic_results">;
   refresh: () => Promise<void>;
+  readOnly?: boolean;
 }) {
   return (
     <section aria-label="Claim results">
@@ -233,6 +257,8 @@ export function ResultCards({
             {result.machine_verdict.replaceAll("_", " ")}
           </span>
           <h2>{result.atomic_claim}</h2>
+          <p className="metadata">Assessment confidence · {assessmentConfidence(result)} · Review requested · {result.needs_review ? "yes" : "no"}</p>
+          {readOnly && <p className="metadata">Model assessment explanation · not a source quotation</p>}
           <p>{result.reasoning}</p>
           {result.needs_review && <p>Human review requested</p>}
           {!result.evidence.length && <p>No verified evidence available.</p>}
@@ -280,7 +306,11 @@ export function ResultCards({
                 </details>
               </section>
             ))}
-          <Review result={result} refresh={refresh} />
+          {readOnly ? (
+            <p className="metadata">Historical record · reviewer editing is unavailable in this view.</p>
+          ) : (
+            <Review result={result} refresh={refresh} />
+          )}
           <p className="metadata">Retrieval retries · {result.retry_count}/1</p>
         </article>
       ))}

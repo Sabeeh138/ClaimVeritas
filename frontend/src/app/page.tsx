@@ -1,4 +1,5 @@
 import { Workspace } from "@/components/workspace";
+import Link from "next/link";
 export default async function Home({
   searchParams,
 }: {
@@ -27,6 +28,7 @@ export default async function Home({
         quotation checks. Mock verdicts demonstrate routing and require
         independent human interpretation.
       </p>
+      <p><Link href="/presentation">Open the authentic saved OpenAI execution →</Link> · Read-only historical result; no API credits spent.</p>
       <Workspace initialRunId={initialRunId} />
       <footer>
         University research prototype. Not legal advice or compliance

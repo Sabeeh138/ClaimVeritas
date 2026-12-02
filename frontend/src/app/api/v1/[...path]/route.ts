@@ -5,11 +5,13 @@ async function proxy(
 ) {
   const path = (await context.params).path.join("/");
   if (
-    !/^(verify|ready|runs\/[0-9a-f-]+(?:\/evidence)?|results\/[0-9a-f-]+\/reviews)$/.test(
+    !/^(verify|ready|presentation\/art11|runs\/[0-9a-f-]+(?:\/evidence)?|results\/[0-9a-f-]+\/reviews)$/.test(
       path,
     )
   )
     return new Response(null, { status: 404 });
+  if (path === "presentation/art11" && request.method !== "GET")
+    return new Response(null, { status: 405 });
   if (
     request.method === "POST" &&
     request.headers.get("origin") &&

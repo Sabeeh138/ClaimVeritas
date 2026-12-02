@@ -92,6 +92,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/presentation/art11": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Presentation
+         * @description Read one accepted historical hosted result; never authorizes inference.
+         */
+        get: operations["presentation_api_v1_presentation_art11_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/results/{result_id}/reviews": {
         parameters: {
             query?: never;
@@ -218,6 +238,42 @@ export interface components {
              */
             stage: "G0";
         };
+        /** HistoricalRetrieval */
+        HistoricalRetrieval: {
+            /** Section Id */
+            section_id: string;
+            /**
+             * Origin
+             * @enum {string}
+             */
+            origin: "initial_search" | "reference_hop";
+            /** Path */
+            path: components["schemas"]["ReferenceStep"][];
+        };
+        /** PresentationResponse */
+        PresentationResponse: {
+            /**
+             * Kind
+             * @default historical_live_read_only
+             * @constant
+             */
+            kind: "historical_live_read_only";
+            run: components["schemas"]["ScopedResponse"];
+            /** Stages */
+            stages: components["schemas"]["StageUsage"][];
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Total Tokens */
+            total_tokens: number;
+            /** Reasoning Tokens */
+            reasoning_tokens: number | null;
+            /** Standard Estimated Micro Usd */
+            standard_estimated_micro_usd: number;
+            /** Retrieval */
+            retrieval: components["schemas"]["HistoricalRetrieval"][];
+        };
         /** ReferenceStep */
         ReferenceStep: {
             /** From Section Id */
@@ -320,6 +376,79 @@ export interface components {
             };
             /** Errors */
             errors?: string[];
+        };
+        /** ScopedResponse */
+        ScopedResponse: {
+            /**
+             * Run Id
+             * Format: uuid
+             */
+            run_id: string;
+            /** Input Text */
+            input_text: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "running" | "completed" | "failed";
+            /** Document Version */
+            document_version: string;
+            /** Corpus Sha256 */
+            corpus_sha256: string;
+            /** Model Id */
+            model_id: string;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Duration Ms */
+            duration_ms: number;
+            /** Atomic Results */
+            atomic_results: components["schemas"]["AtomicResult"][];
+            /**
+             * Assessment Mode
+             * @enum {string}
+             */
+            assessment_mode: "mock" | "hosted";
+            /** Trace */
+            trace?: {
+                [key: string]: unknown;
+            }[];
+            /** Usage */
+            usage?: {
+                [key: string]: number;
+            };
+            /** Errors */
+            errors?: string[];
+            /**
+             * Notice
+             * @default Quotations require deterministic source verification; not legal advice.
+             */
+            notice: string;
+        };
+        /** StageUsage */
+        StageUsage: {
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "Decomposition" | "Selection" | "Assessment";
+            /**
+             * Http Status
+             * @constant
+             */
+            http_status: 200;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
+            /** Reasoning Tokens */
+            reasoning_tokens?: number | null;
+            /** Latency Ms */
+            latency_ms: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -582,6 +711,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    presentation_api_v1_presentation_art11_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PresentationResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
