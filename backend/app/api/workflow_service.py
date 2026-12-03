@@ -36,6 +36,7 @@ class WorkflowService(DemoService):
     """Reuse G6 read/review behavior. All new requests execute G5 in an isolated process."""
 
     reasoning_prefix = "Offline mock assessment. "
+    allows_hosted = False
 
     def __init__(self, engine, *, executor=run_isolated, factory=None, limits=None):
         super().__init__(engine)
@@ -45,7 +46,7 @@ class WorkflowService(DemoService):
         self.capacity = BoundedSemaphore(1)
 
     def ready(self):
-        if Settings().live_llm_enabled:
+        if Settings().live_llm_enabled and not self.allows_hosted:
             raise HTTPException(503, detail="PROVIDER_DISABLED")
         try:
             snapshot = load_snapshot(ROOT / "data")
@@ -95,6 +96,11 @@ class WorkflowService(DemoService):
             self.capacity.release()
 
     def _execute(self, run_id, body):
+        if not self._reserve(run_id, body):
+            return self.get(run_id)
+        return self._run_reserved(run_id, body)
+
+    def _reserve(self, run_id, body):
         self.ready()
         started = datetime.now(UTC)
         with self.engine.begin() as conn:
@@ -134,7 +140,10 @@ class WorkflowService(DemoService):
                 body.mock_scenario,
             ):
                 raise HTTPException(409)
-            return self.get(run_id)
+            return False
+        return True
+
+    def _run_reserved(self, run_id, body):
         factory = self.factory or partial(
             workflow_dependencies,
             ROOT,

@@ -30,6 +30,7 @@ class VerifyRequest(Contract):
     text: Annotated[str, Field(strict=True, min_length=1, max_length=MAX_INPUT_CHARACTERS)]
     mock_scenario: MockScenario = "insufficient"
     request_id: UUID | None = None
+    inference_mode: Literal["mock", "openai"] = "mock"
 
     @field_validator("text")
     @classmethod
@@ -129,8 +130,8 @@ class RunResponse(Contract):
     completed_at: datetime | None
     duration_ms: int = Field(ge=0)
     atomic_results: list[AtomicResult] = Field(max_length=MAX_ATOMIC_CLAIMS)
-    assessment_mode: Literal["mock"] = "mock"
-    mock_scenario: str = "legacy_fixture"
+    assessment_mode: Literal["mock", "hosted"] = "mock"
+    mock_scenario: str | None = Field(default="legacy_fixture", exclude_if=lambda v: v is None)
     trace: list[dict] = Field(default_factory=list)
     usage: dict[str, int] = Field(default_factory=dict)
     errors: list[str] = Field(default_factory=list)

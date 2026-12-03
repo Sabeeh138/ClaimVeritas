@@ -30,7 +30,8 @@ const { parseRun } = await import(workspaceUrl.href);
 // Actual read-only export, not a synthetic hosted fixture or new database run.
 const record = JSON.parse(readFileSync(new URL("../docs/presentation-assets/accepted-art11.json", import.meta.url), "utf8"));
 assert.equal(parseHistoricalRecord(record), record);
-assert.throws(() => parseRun(record.run), /Invalid API result/);
+assert.equal(parseRun(record.run).assessment_mode, "hosted");
+assert.throws(() => parseRun({...record.run, assessment_mode:"mock"}), /Invalid API result/);
 assert.equal(record.run.run_id, "a93313c1-0a16-48d2-ab8a-f2850d89b7a6");
 const html = renderToStaticMarkup(React.createElement(HistoricalContent, { record }));
 for (const text of ["Authentic historical live inference", "SUPPORTED", "$0.013098", "4,165", "audited occurrence", "original PostgreSQL record"])

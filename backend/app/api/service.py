@@ -210,7 +210,15 @@ class DemoService:
                         * 1000
                     ),
                 ),
-                mock_scenario=run["mock_scenario"],
+                mock_scenario=(
+                    None
+                    if self.response_model is RunResponse
+                    and (
+                        self.assessment_mode == "hosted"
+                        or run["model_id"] == "offline-openai-application-gpt-6.1-sol"
+                    )
+                    else run["mock_scenario"]
+                ),
                 trace=run["trace"],
                 usage=run["usage"],
                 errors=run["errors"],

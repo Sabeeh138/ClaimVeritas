@@ -45,7 +45,7 @@ export function HistoricalContent({ record }: { record: Record }) {
   return <>
     <p className="notice"><strong>Authentic historical live inference · read-only</strong><br />
       Loaded from the original PostgreSQL record. Opening this page sends no model request.
-      Current submissions in the workspace use explicit offline mocks. One successful case does not measure benchmark accuracy.</p>
+      The workspace displays its own active inference mode. One successful case does not measure benchmark accuracy.</p>
     <p className="metadata">Saved run {record.run.run_id} · {record.run.model_id} · recorded {record.run.completed_at} · {(record.run.duration_ms / 1000).toFixed(3)} s total, including deliberate pacing.</p>
     <section className="notice" aria-label="Actual provider accounting">
       <strong>{record.total_tokens.toLocaleString()} actual tokens · ${(record.standard_estimated_micro_usd / 1000000).toFixed(6)} estimated standard cost</strong>

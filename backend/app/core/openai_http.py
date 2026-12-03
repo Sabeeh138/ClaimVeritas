@@ -19,6 +19,7 @@ class OpenAIHTTPTransport:
         self._key = key
         self._connection_factory = connection_factory or http.client.HTTPSConnection
         self.deadline = None
+        self.rate_limits = {}
 
     def bind_deadline(self, deadline):
         self.deadline = deadline
@@ -56,6 +57,23 @@ class OpenAIHTTPTransport:
             )
             connection.sock.settimeout(remaining())
             response = connection.getresponse()
+            self.rate_limits = {}
+            getter = getattr(response, "getheader", None)
+            if getter:
+                for name in (
+                    "limit-requests",
+                    "remaining-requests",
+                    "limit-tokens",
+                    "remaining-tokens",
+                ):
+                    value = getter("x-ratelimit-" + name)
+                    if (
+                        isinstance(value, str)
+                        and value.isascii()
+                        and value.isdigit()
+                        and len(value) <= 12
+                    ):
+                        self.rate_limits[name] = int(value)
             connection.sock.settimeout(remaining())
             raw = response.read(65537)
             remaining()

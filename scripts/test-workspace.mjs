@@ -28,7 +28,7 @@ registerHooks({
     };
   },
 });
-const { Workspace, ResultCards, ResultArea, parseRun, api } = await import(
+const { Workspace, ResultCards, ResultArea, parseRun, api, waitForRun } = await import(
   url.href
 );
 const run = structuredClone(fixture);
@@ -147,6 +147,21 @@ try {
     throw new TypeError("Failed to fetch");
   };
   await assert.rejects(api("verify", { text: "test" }));
+  const running={...run,status:"running",atomic_results:[]};
+  const methods=[];
+  globalThis.fetch=async (path,options)=>{
+    methods.push(options.method);
+    assert.ok(path.includes("runs/"));
+    return Response.json(run);
+  };
+  assert.deepEqual(await waitForRun(running,()=>{},{milliseconds:1000,interval:0}),run);
+  assert.deepEqual(methods,["GET"]);
+  await assert.rejects(waitForRun(running,()=>{},{milliseconds:0,interval:0}),/do not resubmit/);
+  assert.deepEqual(methods,["GET"]);
+  const hosted={...run,model_id:"openai:gpt-6.1-sol",assessment_mode:"hosted"};
+  parseRun(hosted);
+  const hostedHtml=renderToStaticMarkup(React.createElement(ResultArea,{busy:false,error:"",run:hosted,refresh:async()=>{}}));
+  assert.ok(hostedHtml.includes("OpenAI hosted assessment") && !hostedHtml.includes("Offline mock assessment"));
   globalThis.fetch = async () => {
     throw new DOMException("Timed out", "TimeoutError");
   };

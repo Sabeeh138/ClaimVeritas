@@ -103,6 +103,27 @@ def plan(dataset):
     )
     return dict(
         mode="offline_planning_not_authorization",
+        current_execution_policy=dict(
+            runner="scripts/benchmark_run.py; normal API and G5 workflow",
+            worker_seconds=300,
+            http_seconds=45,
+            max_requests_per_run=26,
+            fixed_response_spacing_seconds=0,
+            rolling_rate_window_seconds=65,
+            input_ceiling_units=dict(
+                Decomposition=4096, Selection=24064, Assessment=7168, Reformulation=4096
+            ),
+            per_request_dynamic_reservation=True,
+            settle_to_known_conservative_usage=True,
+            proposed_smoke_micro_usd=200000,
+            proposed_first_batch_micro_usd=1000000,
+            proposed_overall_micro_usd=3200000,
+            available_balance="fresh_owner_confirmation_required",
+        ),
+        legacy_envelopes=(
+            "historical theoretical diagnostic comparisons; "
+            "not required upfront reservations or current worker deadlines"
+        ),
         permission_to_dispatch=False,
         dataset_sha256=digest(dataset),
         source_sha256=dataset["source_sha256"],
@@ -172,7 +193,7 @@ def plan(dataset):
         blockers=[
             "complete_independent_human_annotations_and_adjudication",
             "qualify_five_genuine_multihop_cases_without_silent_rewriting",
-            "general_benchmark_case_runner_not_implemented_or_authorized",
+            "general_benchmark_case_runner_implemented_offline_but_live_authorization_pending",
             "multi_atomic_request_and_worker_budgets_need_separate_review",
             "fresh_credit_quota_and_exact_single_use_owner_authorization",
         ],

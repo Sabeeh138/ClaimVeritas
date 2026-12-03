@@ -125,7 +125,11 @@ def normalize(case, payload, snapshot, verify_quote, *, ledger=None, retrieval_p
     atoms = payload.get("atomic_results", [])
     if payload.get("status") != "completed":
         reasons.append("incomplete_run")
-    if not isinstance(atoms, list) or not 1 <= len(atoms) <= 5:
+    if (
+        not isinstance(atoms, list)
+        or len(atoms) > 5
+        or (not atoms and payload.get("status") == "completed")
+    ):
         raise ValueError("Malformed atomic results")
     row["needs_review"] = any(a.get("needs_review") is True for a in atoms)
     audits, mappings, predictions = [], [], []
@@ -245,6 +249,10 @@ def normalize(case, payload, snapshot, verify_quote, *, ledger=None, retrieval_p
                 or payload.get("model_id") != "openai:gpt-6.1-sol"
             ):
                 reasons.append("provider_model_mismatch")
+    elif ledger is not None:
+        # Interrupted workers can have durable, charged requests but no finalized
+        # atomic results. Preserve those failures and their known usage.
+        calls = ledger.get("calls", [])
     if payload.get("assessment_mode") == "hosted" and (
         not audits or (ledger is not None and ledger.get("slots_consumed") != len(calls))
     ):

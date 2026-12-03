@@ -207,7 +207,9 @@ class FakeOpenAIHTTPS:
             connection_factory=Connection,
             max_timeout_seconds=self.timeout_limit,
         )
-        return sender(body, timeout=timeout, retries=retries)
+        result = sender(body, timeout=timeout, retries=retries)
+        self.rate_limits = sender.rate_limits
+        return result
 
 
 def cost(input_tokens, output_tokens):

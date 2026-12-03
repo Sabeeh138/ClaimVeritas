@@ -1,0 +1,95 @@
+# Reproducible final evaluation
+
+The original twenty candidates remain unchanged: 6 supported, 4 contradicted,
+5 multi-hop selection cases and 5 insufficient. Multi-hop is not a fifth verdict.
+Human gold is still incomplete. See `final-annotation-actions.md`, the blind
+`evaluation/review-v2/REVIEWER-GUIDE.md` and the separate unapproved revision proposal.
+
+## Runner and scorer
+
+`scripts/benchmark_run.py` is a sequential client of the **normal** hosted API.
+Only `{text, request_id, inference_mode}` crosses the model-workflow boundary;
+gold, candidate evidence and reference answers never enter a prompt. Real batches
+require `annotations.validate_frozen` before preparation or execution. Fake mode
+is explicitly distinct and cannot be scored as final real-model performance.
+
+A session manifest binds the frozen dataset digest and exact batch case/run IDs;
+it uses the same spending journal as the web application. Hosted dispatch guards
+are keyed by dataset checksum and case ID across batches, preventing automatic
+reruns of completed, failed or interrupted cases. Fake guards use a separate
+namespace. An interrupted POST is read-back-only; a missing saved run remains an
+explicit client-failure artifact. A new case requires admission; no automatic retry.
+
+The runner records an independent initial G3 top-five probe using the **original
+unsplit input**, before submission. Normal per-atomic initial rankings, attempts,
+paths, tool events, G4 checks, latency and provider audits remain in saved records.
+Each result is independently GET-read again and its quotes checked against stored
+source via G4. Failed cases are saved before stopping the batch. Usage with no
+finalized atoms is retained from the durable request journal. Completed cases are
+read back without another POST. Scoring uses the existing `records.normalize` and
+read-only `scripts/evaluate.py score`; no new scoring pipeline was introduced.
+
+Prepare only after actual human freezing (these are future commands, not approval):
+
+```powershell
+$python = '.\backend\.venv\Scripts\python.exe'
+& $python scripts/benchmark_run.py prepare --dataset evaluation/frozen-v2.json --ids CV-01 CV-07 CV-16 --max-micro-usd 1000000 --max-run-micro-usd 300000 --max-requests 78 --max-tokens 200000 --max-run-tokens 100000
+# Owner reviews UUID/digest and provides separate fresh authorization/account proof.
+# Configure the normal application for that exact session only after authorization.
+& $python scripts/benchmark_run.py execute-approved --dataset evaluation/frozen-v2.json --session <UUID>
+& $python scripts/evaluate.py score --dataset evaluation/frozen-v2.json --records artifacts/openai-sessions/<UUID>/records-index.json --output artifacts/final-evaluation-batch-1
+```
+
+The first proposed batch covers support, contradiction and insufficiency. Select
+one qualified multi-hop case as the next small batch; then cover remaining IDs
+without rerunning earlier cases. Exact selection must follow the finally approved
+frozen version. Outputs retain all failures; the scorer includes missing cases in
+the full twenty-case denominator, so a partial batch is **not** a final benchmark.
+For final scoring combine unique batch indices into one immutable twenty-ID index.
+
+## Denominators and targets
+
+| Metric | Definition / failed-case treatment | Proposal target |
+|---|---|---:|
+| Verdict accuracy | Correct final case verdict / all 20; failure/abstention is not a match | ≥70% |
+| Initial case hit@5 | Eligible cases with ≥1 gold section in original-input initial five / cases with nonempty gold evidence | ≥75% |
+| Conventional recall@5 | Gold IDs retrieved / all gold IDs; report micro and per-case macro separately | Report |
+| Insufficient recall | Correct insufficient / all gold-insufficient cases, including failures | ≥80% |
+| Quotation integrity | G4-passing displayed quotations / all displayed quotations; zero quotes is N/A | 100% |
+| Tool success | Validated successful attempted tools / all attempts; rejected returns fail | ≥90% |
+
+Also report confusion matrix, bucket performance, qualified multi-hop **assessed
+evidence-group coverage**, review/abstention/decisive coverage, selective accuracy,
+provider failures, authorization/budget stops, incomplete cases, unknown usage,
+known actual usage totals, standard estimated expenditure, p50/p95 latency and
+measurement coverage. Merely traversing a reference never counts as successful
+multi-hop reasoning. Preserve exact audited occurrences and G4 at every boundary.
+
+Twenty cases provide descriptive engineering evidence, not legal validation.
+Publish counts, denominators, Wilson uncertainty where implemented and examples
+of errors. Freeze before final execution. No prompt tuning on reference answers;
+disclose any later exploratory change and preserve unfavorable runs.
+
+## Efficient proposed financial policy
+
+The old theoretical five-atom, all-reformulation ceiling is not a demand to reserve
+all twenty worst-case runs simultaneously. Admit one serialized request at a time,
+reserve its actual byte/framing bound plus completion cap, then settle known usage.
+Retain uncertain reservations and stop. A per-case cap can safely stop a costly
+case; it cannot guarantee every case completes under that cap.
+
+The one accepted real Article 11 run used 4,165 tokens / $0.013098 standard estimate;
+it is **one observation**, not a universal cost estimate. Normal arbitrary inputs
+can produce 1–5 atoms and 3–26 requests, including permitted reformulation. At
+current standard $2/$10 per million and conservative reservation $5/$10, the shared
+journal distinguishes usage-derived estimates from outstanding reservations.
+
+Proposed owner review: one web smoke capped at **$0.20**, then a **$1.00 three-case
+batch** (≤$0.30/case; ≤78 requests, 200,000 aggregate token allocation; one process).
+Review observed costs/quality before another small allocation. A practical initial
+total envelope of **$3.20** ($0.20 smoke + at most $3.00 sequential evaluation)
+fits only if the owner freshly confirms at least that available credit, quota and
+unchanged pricing. It is a proposal, not authorization or a guarantee twenty cases
+finish. Do not assume the original ~$5 remains. No purchase or recharge is needed
+or permitted automatically. Stop and report if the approved balance cannot support
+the next required request; never lower evidence quality to disguise a budget stop.

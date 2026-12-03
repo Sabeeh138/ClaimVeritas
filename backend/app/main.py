@@ -4,12 +4,13 @@ import logging
 from functools import lru_cache
 from uuid import UUID
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import create_engine
 from starlette.exceptions import HTTPException
 
+from app.api.application import ApplicationService
 from app.api.presentation import PresentationResponse, load_presentation
 from app.api.schemas import (
     ErrorResponse,
@@ -20,7 +21,6 @@ from app.api.schemas import (
     RunResponse,
     VerifyRequest,
 )
-from app.api.workflow_service import WorkflowService
 from app.core.config import Settings
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ def demo_service():
         connect_args={"connect_timeout": 5},
         hide_parameters=True,
     )
-    return WorkflowService(engine)
+    return ApplicationService(engine)
 
 
 def create_app(service_factory=demo_service) -> FastAPI:
@@ -65,7 +65,7 @@ def create_app(service_factory=demo_service) -> FastAPI:
             405: ("METHOD_NOT_ALLOWED", "Method not allowed."),
             501: ("NOT_IMPLEMENTED", "Available in a later goal."),
             503: ("INTERNAL_ERROR", "Local data is unavailable. Check database readiness."),
-            403: ("INVALID_INPUT", "Reviewer writes are disabled."),
+            403: ("INVALID_INPUT", "This write is disabled or lacks local owner authorization."),
             422: ("INVALID_INPUT", "Use at most five nonempty lines."),
             409: ("INVALID_INPUT", "Request ID already belongs to a different submission."),
         }.get(exc.status_code, ("INTERNAL_ERROR", "The request could not be completed."))
@@ -118,9 +118,46 @@ def create_app(service_factory=demo_service) -> FastAPI:
         """Liveness only; does not claim DB, corpus or provider readiness."""
         return HealthResponse()
 
-    @app.post("/api/v1/verify", response_model=RunResponse, responses=errors)
-    def verify(_body: VerifyRequest) -> RunResponse:
-        return service_factory().submit_request(_body)
+    @app.post(
+        "/api/v1/verify",
+        response_model=RunResponse,
+        responses={**errors, 202: {"model": RunResponse}},
+    )
+    def verify(_body: VerifyRequest, request: Request, response: Response) -> RunResponse:
+        origin = request.headers.get("origin")
+        if origin and origin not in {
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:8000",
+            "http://127.0.0.1:8000",
+        }:
+            raise HTTPException(403)
+        result = service_factory().submit_request(_body)
+        if result.status == "running":
+            response.status_code = 202
+        return result
+
+    @app.get("/api/v1/mode")
+    def mode():
+        service = service_factory()
+        return (
+            service.mode_info()
+            if hasattr(service, "mode_info")
+            else {
+                "inference_mode": "mock",
+                "model_id": "offline-scripted-mock",
+                "admission_ready": True,
+                "transport": "scripted",
+                "worker_seconds": 90,
+            }
+        )
+
+    @app.get("/api/v1/runs/{run_id}/accounting", responses=errors)
+    def accounting(run_id: UUID):
+        service = service_factory()
+        if not hasattr(service, "accounting"):
+            raise HTTPException(404)
+        return service.accounting(run_id)
 
     @app.get("/api/v1/runs/{run_id}", response_model=RunResponse, responses=errors)
     def get_run(run_id: UUID) -> RunResponse:

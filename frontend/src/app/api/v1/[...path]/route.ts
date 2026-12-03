@@ -5,7 +5,7 @@ async function proxy(
 ) {
   const path = (await context.params).path.join("/");
   if (
-    !/^(verify|ready|presentation\/art11|runs\/[0-9a-f-]+(?:\/evidence)?|results\/[0-9a-f-]+\/reviews)$/.test(
+    !/^(verify|ready|mode|presentation\/art11|runs\/[0-9a-f-]+(?:\/(?:evidence|accounting))?|results\/[0-9a-f-]+\/reviews)$/.test(
       path,
     )
   )

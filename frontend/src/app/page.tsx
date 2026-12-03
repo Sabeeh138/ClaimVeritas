@@ -23,10 +23,10 @@ export default async function Home({
         </p>
       </header>
       <p className="notice">
-        <strong>Offline demonstration</strong> · Choose the mock assessment
-        behavior. Every submission runs real retrieval, reference traversal and
-        quotation checks. Mock verdicts demonstrate routing and require
-        independent human interpretation.
+        <strong>Source-checked verification workspace</strong> · The active
+        inference mode is shown below. Offline mode is the default. Hosted
+        assessments require a bounded, explicitly authorized local session.
+        Every submission uses the same retrieval and quotation checks.
       </p>
       <p><Link href="/presentation">Open the authentic saved OpenAI execution →</Link> · Read-only historical result; no API credits spent.</p>
       <Workspace initialRunId={initialRunId} />

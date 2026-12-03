@@ -1,5 +1,6 @@
 """Safe defaults: boot and test without secrets, network or a downloaded model."""
 
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, SecretStr
@@ -11,16 +12,21 @@ MAX_INPUT_CHARACTERS = 1500
 MAX_ATOMIC_CLAIMS = 5
 MAX_REFERENCE_HOPS = 2
 MAX_REFORMULATIONS = 1
+CONFIG_ROOT = Path(__file__).resolve().parents[3]
+if not (CONFIG_ROOT / "data").is_dir():
+    CONFIG_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="../.env", extra="ignore", frozen=True)
+    model_config = SettingsConfigDict(env_file=CONFIG_ROOT / ".env", extra="ignore", frozen=True)
 
     database_url: SecretStr = SecretStr(
         "postgresql+psycopg://claimveritas:local-demo-only@127.0.0.1:5432/claimveritas"
     )
     live_llm_enabled: bool = False
     local_review_enabled: bool = False
+    app_inference_mode: Literal["mock", "openai"] = "mock"
+    openai_session_id: str = ""
     llm_provider: str = "openai"
     llm_model: str = "gpt-6.1-sol"
     llm_api_key: SecretStr = SecretStr("")

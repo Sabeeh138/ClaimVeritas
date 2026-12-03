@@ -4,6 +4,11 @@ import type { components } from "@/lib/api.generated";
 type Run = components["schemas"]["RunResponse"];
 type HistoricalRun = components["schemas"]["ScopedResponse"];
 type Result = components["schemas"]["AtomicResult"];
+type InferenceMode = {
+  inference_mode: "mock" | "openai";
+  transport: "scripted" | "live" | "fake_https";
+  admission_ready: boolean;
+};
 const verdicts = [
   "SUPPORTED",
   "CONTRADICTED",
@@ -55,13 +60,20 @@ function parseDisplayRun(value: unknown, historical: boolean): Run | HistoricalR
     typeof run.run_id !== "string" ||
     !(historical
       ? ["openai:gpt-6.1-sol"]
-      : ["offline-g6-fixture", "offline-scripted-mock"]
+      : [
+          "offline-g6-fixture",
+          "offline-scripted-mock",
+          "offline-openai-application-gpt-6.1-sol",
+          "openai:gpt-6.1-sol",
+        ]
     ).includes(run.model_id) ||
     (historical
       ? run.assessment_mode !== "hosted" ||
         run.run_id !== "a93313c1-0a16-48d2-ab8a-f2850d89b7a6" ||
         run.status !== "completed"
-      : run.assessment_mode !== undefined && run.assessment_mode !== "mock") ||
+      : run.model_id === "openai:gpt-6.1-sol"
+        ? run.assessment_mode !== "hosted"
+        : run.assessment_mode !== undefined && run.assessment_mode !== "mock") ||
     !["running", "completed", "failed"].includes(run.status) ||
     typeof run.document_version !== "string" ||
     !/^[a-f0-9]{64}$/.test(run.corpus_sha256) ||
@@ -138,12 +150,12 @@ function parseDisplayRun(value: unknown, historical: boolean): Run | HistoricalR
   }
   return run;
 }
-export async function api(path: string, body?: unknown): Promise<unknown> {
+export async function api(path: string, body?: unknown, timeoutMs = 125000): Promise<unknown> {
   const response = await fetch("/api/v1/" + path, {
     method: body === undefined ? "GET" : "POST",
     headers: { "Content-Type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(125000),
+    signal: AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
   if (!response.ok) {
@@ -164,6 +176,28 @@ export async function api(path: string, body?: unknown): Promise<unknown> {
     throw new Error(message);
   }
   return response.json();
+}
+
+export async function waitForRun(
+  initial: Run,
+  observe: (run: Run) => void,
+  options = { milliseconds: 345000, interval: 1500 },
+) {
+  let current = initial;
+  const deadline = Date.now() + options.milliseconds;
+  while (current.status === "running") {
+    if (Date.now() >= deadline)
+      throw new Error("Polling deadline reached. Load the saved run; do not resubmit.");
+    await new Promise((resolve) => setTimeout(resolve, options.interval));
+    const remaining = deadline - Date.now();
+    if (remaining <= 0)
+      throw new Error("Polling deadline reached. Load the saved run; do not resubmit.");
+    current = parseRun(await api(
+      "runs/" + encodeURIComponent(current.run_id), undefined, Math.min(15000, remaining),
+    ));
+    observe(current);
+  }
+  return current;
 }
 function Review({
   result,
@@ -245,7 +279,7 @@ export function ResultCards({
   refresh,
   readOnly = false,
 }: {
-  run: Pick<Run, "atomic_results">;
+  run: Pick<Run, "atomic_results" | "assessment_mode">;
   refresh: () => Promise<void>;
   readOnly?: boolean;
 }) {
@@ -258,7 +292,8 @@ export function ResultCards({
           </span>
           <h2>{result.atomic_claim}</h2>
           <p className="metadata">Assessment confidence · {assessmentConfidence(result)} · Review requested · {result.needs_review ? "yes" : "no"}</p>
-          {readOnly && <p className="metadata">Model assessment explanation · not a source quotation</p>}
+          {(readOnly || run.assessment_mode === "hosted") &&
+            <p className="metadata">Model assessment explanation · not a source quotation</p>}
           <p>{result.reasoning}</p>
           {result.needs_review && <p>Human review requested</p>}
           {!result.evidence.length && <p>No verified evidence available.</p>}
@@ -340,12 +375,12 @@ export function ResultArea({
       ) : run ? (
         <>
           <p className="metadata">
-            Offline mock assessment · {run.mock_scenario} · saved run{" "}
+            {run.assessment_mode === "hosted" ? "OpenAI hosted assessment · gpt-6.1-sol" : run.model_id === "offline-openai-application-gpt-6.1-sol" ? "OFFLINE FAKE OpenAI protocol assessment" : `Offline mock assessment · ${run.mock_scenario}`} · saved run{" "}
             {run.run_id}
           </p>
           <p className="metadata">
             Run {run.status} · {(run.duration_ms / 1000).toFixed(2)} s ·{" "}
-            {run.usage?.model_calls ?? 0} mock model calls
+            {run.usage?.model_calls ?? 0} {run.assessment_mode === "hosted" ? "hosted" : "mock"} model calls
           </p>
           {run.status === "running" && (
             <p role="status">
@@ -389,10 +424,23 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
   const [error, setError] = useState("");
   const [savedId, setSavedId] = useState(initialRunId);
   const [scenario, setScenario] = useState<Scenario>("insufficient");
+  const [mode, setMode] = useState<InferenceMode | null>(null);
   const lastRequest = useRef({ key: "", id: "" });
   const [readiness, setReadiness] = useState("Checking local dependencies…");
   useEffect(() => {
     let active = true;
+    api("mode")
+      .then((value) => {
+        const m = value as InferenceMode;
+        if (!m || !["mock", "openai"].includes(m.inference_mode) ||
+          typeof m.admission_ready !== "boolean" ||
+          !["scripted", "live", "fake_https"].includes(m.transport))
+          throw new Error("Invalid inference mode.");
+        if (active) setMode(m);
+      })
+      .catch(() => {
+        if (active) setError("Cannot confirm inference mode. Submission remains disabled.");
+      });
     api("ready")
       .then(() => {
         if (active) setReadiness("Local corpus and CPU cache ready.");
@@ -439,7 +487,7 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
     if (
       !text.trim() ||
       Array.from(text).length > 1500 ||
-      text.split("\n").filter((s) => s.trim()).length > 5
+      (mode?.inference_mode !== "openai" && text.split("\n").filter((s) => s.trim()).length > 5)
     ) {
       setError("Enter up to five nonempty lines and 1,500 characters.");
       return;
@@ -447,7 +495,8 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
     setBusy(true);
     setRun(null);
     try {
-      const key = JSON.stringify([text, scenario]);
+      if (!mode || !mode.admission_ready) throw new Error("Hosted session requires fresh local owner authorization.");
+      const key = JSON.stringify([text, scenario, mode.inference_mode]);
       if (lastRequest.current.key !== key)
         lastRequest.current = { key, id: crypto.randomUUID() };
       setSavedId(lastRequest.current.id);
@@ -456,11 +505,13 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
         await api("verify", {
           text,
           mock_scenario: scenario,
+          inference_mode: mode.inference_mode,
           request_id: lastRequest.current.id,
         }),
       );
       setRun(data);
       setSavedId(data.run_id);
+      await waitForRun(data, setRun);
     } catch (error) {
       setError(
         (error instanceof Error
@@ -475,6 +526,8 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
   return (
     <div className="workspace">
       <section className="input-panel">
+        <p className="notice" role="status">{!mode ? "Confirming inference mode…" : mode.inference_mode === "mock" ? "Offline mock mode · scripted assessments, real source checks" : mode.transport === "fake_https" ? "OFFLINE FAKE OpenAI protocol · no real AI inference" : "OpenAI · gpt-6.1-sol · low reasoning · bounded owner-authorized session"}
+        {mode?.inference_mode === "openai" && !mode.admission_ready && " · Admission blocked"}</p>
         <p role="status" className="metadata">
           {readiness}
         </p>
@@ -485,16 +538,16 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
             rows={6}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Use one line per atomic claim."
+            placeholder="Enter a regulatory claim. The workflow can decompose up to five atomic claims."
             aria-describedby="limits"
           />
           <p id="limits" className="metadata">
             {Array.from(text).length}/1,500 characters · up to five claims
           </p>
-          <button disabled={busy || !text.trim()}>
+          <button disabled={busy || !text.trim() || !mode?.admission_ready}>
             {busy ? "Checking source…" : "Check claim"}
           </button>
-          <label>
+          {mode?.inference_mode !== "openai" && <label>
             Offline mock assessment scenario
             <select
               value={scenario}
@@ -508,9 +561,9 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
               <option value="retry_success">One retry then support</option>
               <option value="retry_abstain">One retry then insufficient</option>
             </select>
-          </label>
+          </label>}
         </form>
-        <details>
+        {mode?.inference_mode !== "openai" && <details>
           <summary>Try an offline example</summary>
           {examples.map((e) => (
             <button
@@ -537,7 +590,7 @@ export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
           >
             Try multiple claims
           </button>
-        </details>
+        </details>}
         <form
           onSubmit={async (e) => {
             e.preventDefault();

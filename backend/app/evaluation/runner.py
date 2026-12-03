@@ -1,0 +1,225 @@
+"""Sequential benchmark client of the normal API. Reference answers never enter requests.
+
+Preparation is offline. Execution requires the same owner-approved session as the
+web application, plus human-frozen gold for real runs. Claims once admitted to a
+batch are never POSTed again, even after interruption or failure.
+"""
+
+import json
+import time
+from pathlib import Path
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
+from uuid import uuid4
+
+from app.core.budget import BudgetDenied
+from app.core.groq_diagnostic_trial import _write_exclusive
+from app.core.groq_workflow_guard import digest as policy_digest
+from app.core.groq_workflow_guard import read_record
+from app.core.openai_session import make_policy, prepare
+from app.evaluation.annotations import validate_frozen
+from app.evaluation.benchmark import digest
+from app.evaluation.records import model_input, normalize
+from app.ingestion.snapshot import load_snapshot
+
+
+class LocalAPI:
+    def __init__(self, base="http://127.0.0.1:8000"):
+        parts = urlparse(base)
+        if (
+            parts.scheme != "http"
+            or parts.hostname not in {"localhost", "127.0.0.1", "::1"}
+            or parts.path not in {"", "/"}
+            or parts.username
+            or parts.password
+            or parts.query
+            or parts.fragment
+        ):
+            raise ValueError("Only the local application is supported")
+        self.base = base.rstrip("/")
+
+    def __call__(self, method, path, body=None):
+        wire = json.dumps(body).encode() if body is not None else None
+        request = Request(
+            self.base + "/api/v1/" + path,
+            data=wire,
+            method=method,
+            headers={"Content-Type": "application/json"},
+        )
+
+        # No retry and no redirect to a provider. The API owns all provider access.
+        class NoRedirect(HTTPRedirectHandler):
+            def redirect_request(self, req, fp, code, msg, headers, newurl):
+                raise BudgetDenied("Local API redirects are forbidden")
+
+        with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=120) as response:
+            raw = response.read(2000001)
+        if len(raw) > 2000000:
+            raise ValueError("Application response too large")
+        return json.loads(raw)
+
+
+def prepare_batch(
+    root,
+    dataset,
+    ids,
+    *,
+    max_micro_usd,
+    max_run_micro_usd,
+    max_requests,
+    max_tokens,
+    max_run_tokens,
+    mode="hosted",
+):
+    snapshot = load_snapshot(root / "data")
+    if mode == "hosted":
+        validate_frozen(dataset, snapshot)
+    cases = {c["id"]: c for c in dataset["cases"]}
+    if not ids or len(ids) > 20 or len(set(ids)) != len(ids) or set(ids) - set(cases):
+        raise ValueError("Select distinct existing benchmark IDs")
+    batch = dict(
+        dataset_sha256=digest(dataset),
+        cases=[
+            dict(id=i, run_id=str(uuid4()), claim_sha256=policy_digest(cases[i]["claim"]))
+            for i in ids
+        ],
+    )
+    policy = make_policy(
+        root,
+        mode=mode,
+        max_runs=len(ids),
+        max_requests=max_requests,
+        max_run_requests=min(26, max_requests),
+        max_micro_usd=max_micro_usd,
+        max_run_micro_usd=max_run_micro_usd,
+        max_tokens=max_tokens,
+        max_run_tokens=max_run_tokens,
+        dataset_sha256=digest(dataset),
+        batch_manifest_sha256=policy_digest(batch),
+        allowed_claim_hashes=[policy_digest(cases[i]["claim"]) for i in ids],
+    )
+    directory = prepare(root, policy)
+    _write_exclusive(directory / "benchmark.json", batch)
+    return policy
+
+
+def execute_batch(
+    root, dataset, store, api, probe, quote_check, *, sleep=time.sleep, clock=time.monotonic
+):
+    """Read-back after interruption is allowed; redispatch of a claimed case is not."""
+    snapshot = load_snapshot(root / "data")
+    fake = store.policy.mode == "offline_fake_application"
+    if not fake:
+        validate_frozen(dataset, snapshot)
+    batch = read_record(store.directory / "benchmark.json")
+    if (
+        digest(dataset) != store.policy.dataset_sha256
+        or policy_digest(batch) != store.policy.batch_manifest_sha256
+    ):
+        raise BudgetDenied("Benchmark dataset/manifest mismatch")
+    mode = api("GET", "mode")
+    if mode["inference_mode"] != "openai" or (mode["transport"] == "fake_https") != fake:
+        raise BudgetDenied("Application mode does not match benchmark")
+    cases = {c["id"]: c for c in dataset["cases"]}
+    output = store.directory / "benchmark-records"
+    output.mkdir(exist_ok=True)
+    index = []
+    for entry in batch["cases"]:
+        case, run_id = cases[entry["id"]], entry["run_id"]
+        if policy_digest(case["claim"]) != entry["claim_sha256"]:
+            raise BudgetDenied("Changed benchmark claim")
+        result_file = output / (case["id"] + ".json")
+        if result_file.exists():
+            saved = read_large(result_file)
+            if saved["result"]["run_id"] != run_id:
+                raise BudgetDenied("Changed saved benchmark result")
+            index.append(
+                dict(
+                    id=case["id"],
+                    run_id=run_id,
+                    path=str(result_file.resolve()),
+                    retrieval_probe=saved["retrieval_probe"],
+                )
+            )
+            continue
+        namespace = "offline-fake-" + store.session_id if fake else "hosted"
+        guard = (
+            root
+            / "artifacts/benchmark-dispatch"
+            / namespace
+            / digest(dataset)
+            / (case["id"] + ".json")
+        )
+        existing = read_record(guard) if guard.exists() else None
+        if existing and existing != dict(session_id=store.session_id, run_id=run_id):
+            raise BudgetDenied(
+                "Case already dispatched in a different allocation; no automatic rerun"
+            )
+        if existing is None:
+            store.verify()
+            retrieval = probe(case["claim"])
+            _write_exclusive(output / (case["id"] + "-probe.json"), retrieval)
+            _write_exclusive(guard, dict(session_id=store.session_id, run_id=run_id))
+            try:
+                result = api(
+                    "POST",
+                    "verify",
+                    dict(**model_input(case), request_id=run_id, inference_mode="openai"),
+                )
+            except Exception:
+                _write_exclusive(
+                    output / (case["id"] + "-client-failure.json"),
+                    dict(error="submission_unknown_do_not_redispatch", run_id=run_id),
+                )
+                raise BudgetDenied("Submission interrupted; read back only") from None
+        else:
+            # The durable dispatch claim may precede HTTP admission. Never POST
+            # again: a missing run is an explicit incomplete record, not a retry.
+            result = api("GET", "runs/" + run_id)
+        end = clock() + 330
+        while result["status"] == "running":
+            if clock() >= end:
+                raise BudgetDenied("Benchmark polling deadline; no redispatch")
+            sleep(1)
+            result = api("GET", "runs/" + run_id)
+        independent = api("GET", "runs/" + run_id)
+        if independent != result or result["input_text"] != case["claim"]:
+            raise BudgetDenied("Saved-result read-back mismatch")
+        receipt = api("GET", f"runs/{run_id}/accounting")
+        while not receipt.get("ready_for_next", False):
+            if clock() >= end:
+                raise BudgetDenied("Worker finalization deadline; no redispatch")
+            sleep(1)
+            receipt = api("GET", f"runs/{run_id}/accounting")
+        retrieval = read_record(output / (case["id"] + "-probe.json"))
+        row = normalize(
+            case, result, snapshot, quote_check, ledger=receipt["ledger"], retrieval_probe=retrieval
+        )
+        saved = dict(
+            result=result,
+            receipt=receipt,
+            retrieval_probe=retrieval,
+            scoring_record=row,
+            readback_verified=True,
+            mode="offline_fake" if fake else "hosted",
+        )
+        _write_exclusive(result_file, saved)
+        index.append(
+            dict(
+                id=case["id"],
+                run_id=run_id,
+                path=str(result_file.resolve()),
+                retrieval_probe=retrieval,
+            )
+        )
+        # Persist the failed case before stopping. Unknown usage stays reserved.
+        if row["status"] != "completed" or (store.directory / "stopped.json").exists():
+            break
+    return index
+
+
+def read_large(path):
+    raw = Path(path).read_bytes()
+    if len(raw) > 2000000:
+        raise BudgetDenied("Oversized benchmark result")
+    return json.loads(raw)
