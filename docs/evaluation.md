@@ -78,14 +78,17 @@ reserve its actual byte/framing bound plus completion cap, then settle known usa
 Retain uncertain reservations and stop. A per-case cap can safely stop a costly
 case; it cannot guarantee every case completes under that cap.
 
-The one accepted real Article 11 run used 4,165 tokens / $0.013098 standard estimate;
-it is **one observation**, not a universal cost estimate. Normal arbitrary inputs
+The earlier accepted real Article 11 run used 4,165 tokens / $0.013098 standard estimate;
+the subsequently authorized normal-web run used 3,931 / $0.012006, with a closed
+single-use session (`live-web-smoke-2026-12-03.md`). These are development observations,
+not a universal cost estimate or benchmark measurement. Normal arbitrary inputs
 can produce 1–5 atoms and 3–26 requests, including permitted reformulation. At
 current standard $2/$10 per million and conservative reservation $5/$10, the shared
 journal distinguishes usage-derived estimates from outstanding reservations.
 
-Proposed owner review: one web smoke capped at **$0.20**, then a **$1.00 three-case
-batch** (≤$0.30/case; ≤78 requests, 200,000 aggregate token allocation; one process).
+The separately authorized web smoke capped at **$0.20** has completed and closed.
+Still proposed only: a **$1.00 three-case batch** after real human gold is frozen
+(≤$0.30/case; ≤78 requests, 200,000 aggregate token allocation; one process).
 Review observed costs/quality before another small allocation. A practical initial
 total envelope of **$3.20** ($0.20 smoke + at most $3.00 sequential evaluation)
 fits only if the owner freshly confirms at least that available credit, quota and

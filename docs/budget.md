@@ -1,5 +1,15 @@
 # Current budget status
 
+**Subsequent separately authorized web smoke, 3 December 2026:** one normal-web run,
+three actual OpenAI HTTP-200 requests, 3,413 input / 518 output / **3,931 total**
+tokens, including 339 reasoning tokens within output. Standard usage-derived
+estimate **$0.012006**, conservative settlement **$0.022245**, outstanding reserve
+**$0**. Session `19df691d-8b64-4b87-b664-b4da6e0f1806` is closed. Owner confirmed
+sufficient credit/headroom before execution; no exact remaining balance or invoice
+was queried or inferred. No benchmark spending is authorized. The $3.00 evaluation
+allowance and initial $1.00 batch remain proposals. See
+`live-web-smoke-2026-12-03.md`; earlier zero-spend entries describe their own phases.
+
 Final integration sprint, 3 December 2026: **zero new OpenAI/Groq requests and
 $0.00 new project API/hosting expenditure**. Fake-response token counts are synthetic
 and never included in real usage. Current credit balance is unknown and must be

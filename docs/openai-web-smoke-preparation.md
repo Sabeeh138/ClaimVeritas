@@ -1,5 +1,13 @@
 # Prepared normal-web OpenAI smoke — no execution authorization
 
+**Execution follow-up, 3 December 2026:** the owner subsequently authorized this
+exact UUID/digest. One normal-web run succeeded with three actual HTTP-200 requests,
+3,931 tokens, $0.012006 standard estimate and exact G4/PG read-back. The session is
+now **closed and consumed**; new submissions are mock-only again. See
+[actual result](live-web-smoke-2026-12-03.md). Everything below is the preserved
+pre-execution preparation record; its zero-use/absent-approval statements describe
+that earlier state. The old authorization wording cannot grant another execution.
+
 Prepared offline on verified integration commit
 `ee5a3f1ac40eb94b992272eedcb866981d9e8cde`, after the clean **786 passed / zero skipped**
 DB/cached-model regression and final frontend/proxy/build checks. The normal G5

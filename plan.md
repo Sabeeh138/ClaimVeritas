@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Final MVP completion sprint in progress on codex/final-mvp-completion, based on verified 37b7162. Normal bounded OpenAI application integration and shared benchmark runner are implemented offline; comprehensive final verification passed (786 tests, zero skips). Mock mode and the authentic historical viewer remain available. G8 final human gold/paid benchmark and G9 measured submission/sign-off remain open. No paid request, push or CI change is authorized.**
+> State: **Final MVP completion sprint in progress on codex/final-mvp-completion, based on verified 37b7162. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. G8 human gold/paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
 
 ## 0. Instructions to Codex — read this first
 
@@ -78,7 +78,7 @@ The project is not complete until **all** of these are true:
 - [x] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records. **Verified G2:** frozen source/vector inventory and zero-insert rerun, rechecked unchanged in G3.
 - [x] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. **Verified G3/G7:** backend, container and integrated API/UI execution; see `docs/g3-verification.md` and `docs/g7-verification.md`.
 - [x] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI. **Verified G4/G7:** adversarial unit/API/render checks and 18/18 quotes in eight integrated development probes. G8 benchmark measurement remains separate.
-- [ ] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5/G7:** actual local corpus tools with explicit mock assessments, isolated-process deadline and integrated HTTP/UI persistence. Real-model accuracy remains unmeasured.
+- [x] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5/G7 and 3 December live web smoke:** actual normal frontend/OpenAI/G3/audited references/G4/assessment/persistence/read-back; bounded reformulation and failure/deadline cases covered by the 786-test comprehensive regression. This one live development case does not establish benchmark accuracy; see `docs/live-web-smoke-2026-12-03.md`.
 - [x] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note. **Verified G6/G7:** renderer regressions and actual browser submissions, saved URL reload and reviewer override.
 - [x] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo. **Verified G6/G7:** append-only reviews, local loopback configuration and exact result/review reload after DB/API/frontend restarts.
 - [x] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets. **Verified G7:** 246 full backend tests, frontend/static/contract checks, eight HTTP probes, five browser scenarios and credential-signature scan; see `docs/g7-verification.md`.
@@ -436,7 +436,7 @@ integration remains G7. See `docs/g6-verification.md`.
 
 **Exit checks**
 
-- [ ] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Separate production-container project/new volume used normal migrations and ingestion; real G3/G4 evidence and audited two-hop result persisted through the frontend HTTP proxy. Only hosted model behavior is explicitly mocked, as authorized. Five browser scenarios passed on the normal local stack.
+- [x] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Prior separate production-container/new-volume migration/ingestion and five browser scenarios passed. On 3 December a separately authorized normal frontend submission also completed all three actual OpenAI stages through G3/audited traversal/G4 and PostgreSQL read-back; session closed, mock mode restored. No scripted hosted output or CLI replay was used; see `docs/live-web-smoke-2026-12-03.md`.
 - [x] All visible quotes in golden runs pass offset validation; each citation link opens the correct official source edition/location. G4 proof and official link/anchor binding are rechecked at persistence/read boundaries; all 18 development-probe quotations match original text.
 - [x] Reviewer decisions persist after refresh; errors are survivable; latency and model call count are visible in logs. Eight recorded results/reviews survived all three container restarts; browser restored its saved override from the run URL; sanitized production timing log observed.
 - [x] **Original G7 feature-freeze checkpoint recorded.** The current owner explicitly authorized final normal hosted integration, benchmark completion and independent G9 work; earlier phase-stop instructions are historical, not current blockers.
@@ -1249,13 +1249,14 @@ Next unblocked goal:
 - [x] Restore the actual existing backup into a fresh network-disabled tmpfs PostgreSQL container; verify frozen and historical row hashes, remove only that disposable container; production volume untouched.
 - [x] Final comprehensive DB/cached-model regression: **786 passed, zero skips, 2,262.53 s**. Actual frontend/proxy, Docker/browser/reviewer, source/history and isolated-backup checks pass; see `docs/final-mvp-verification.md`. Local milestone commits recorded after final staged credential scan.
 - [ ] Owner decides versioned benchmark revision; two independent humans complete forty judgments, third adjudicates twenty cases; validate/freeze final dataset.
-- [ ] Fresh owner account/credit/quota/pricing proof and separate exact bounded web-smoke/batch authorization. This sprint spends no API credit.
+- [x] Fresh owner account/credit/quota confirmation and exact one-use web-smoke authorization; 3 December execution succeeded (three requests, 3,931 tokens; $0.012006 standard / $0.022245 conservative usage estimates), session closed and mock-only Docker restored. This does not authorize evaluation batches.
 - [ ] Execute/score all twenty real cases without concealing failures; compare original targets, then finalize recording/report/team reproduction and release sign-off.
 
 **Current limitations:** original D1 still lacks independent teammate-machine proof;
 G3 reachability is verified but genuine multi-provision necessity requires human
-qualification; normal hosted integration is offline-tested, not a newly authorized
-live web run. G8/G9 and the whole project remain incomplete until those gates pass.
+qualification. Normal hosted web execution now has one successful real development
+case; compound/reformulation/error cases are offline-tested. Human gold, final real
+evaluation and G9 team submission still prevent full completion.
 
 
 Final integration verification, 2026-12-03: clean all-opt-in regression **786 passed,
@@ -1284,3 +1285,41 @@ smoke manifest (session `19df691d-8b64-4b87-b664-b4da6e0f1806`, SHA
 is prepared with zero requests, no owner grant and live mode still false. It caps
 one run at six requests/$0.20 and requires fresh account proof plus separate owner
 approval; see `docs/openai-web-smoke-preparation.md`. No benchmark/paid dispatch.
+
+
+## Authorized normal-web validation — 3 December 2026
+
+- [x] Revalidate accepted f53679e/ee5a3f1 source/code bindings, exact manifest
+  19df691d-8b64-4b87-b664-b4da6e0f1806 / SHA
+  829b299aff94c963db68fedd6606065234f477bbeb5cb4b8f7d23fdffc2bec76,
+  fresh owner account sufficiency and official current pricing; record scoped grant.
+- [x] Submit exact single-obligation Article 11 claim once through the normal frontend,
+  observe hosted banner, loading/saved polling and real OpenAI result. New run:
+  844229a8-a284-49f2-a5c0-1eff9e1ff0f8. All three HTTP-200 stages pass strict
+  schema/Pydantic, one atom, original offsets [0,134), SUPPORTED/no review.
+- [x] Verify G3 hybrid rank-one Article 11 and audited reference expansion to
+  Annex IV/Annex I/Article 9; unreviewed/unresolved excluded. One original Article
+  11(1) quote [146,1330), 1,184 code points, passes G4/save/read and independent SQL.
+- [x] Independently read normal API/frontend proxy/evidence endpoint and PG rows;
+  browser reload preserves hosted provenance after shutdown. Actual screenshots
+  are in artifacts/final-mvp-web-smoke/. Historical viewer and old records preserved.
+- [x] Actual usage 3,413 input / 518 output / 339 reasoning included / 3,931 total;
+  standard estimate $0.012006, conservative settled $0.022245, unknown/outstanding 0.
+  Duration 27.477 s, API latencies total 20.269 s; three of six slots, zero HTTP
+  retries/fallback/query reformulations. Limits unchanged and respected.
+- [x] Close exact session with durable stopped record; restore main Docker mock
+  configuration, live=false, no provider key/session ID in running backend. No
+  replacement grant/run. Current 705 runs / 668 atoms / 796 spans / 89 reviews;
+  frozen tables, old row hashes and historical file inventory match fresh baseline.
+- [ ] Actual two-reviewer qualification/forty judgments and twenty adjudications,
+  separate owner adoption decision, validate/freeze proposed-v2; no labels invented.
+- [ ] Fresh account confirmation and separately authorized staged benchmark; $3.00
+  total evaluation and first $1.00 batch remain proposals, not grants.
+- [ ] Final measured evaluation/report/recording, independent teammate startup and
+  release sign-off. Project remains incomplete; no push/CI or extra paid requests.
+
+No runtime code changed; accepted 786-test comprehensive regression remains the
+code baseline. Additional read-only source/DB/accounting/API checks, actual browser
+submission/reload and mock-only Docker operational checks cover this execution.
+See docs/live-web-smoke-2026-12-03.md. Earlier no-spend/pending-web statements remain
+historical at their recorded checkpoints, superseded here for current status.

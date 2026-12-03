@@ -1,5 +1,13 @@
 # Final MVP integration verification
 
+**Subsequent authorized live validation:** the normal web smoke succeeded on
+3 December with all three OpenAI stages, one exact G4 quotation, SUPPORTED and
+independent PostgreSQL/API/browser read-back. Session `19df691d-8b64-4b87-b664-b4da6e0f1806`
+is closed; main mode is mock again. Usage 3,931 tokens, standard estimate $0.012006.
+See [actual execution](live-web-smoke-2026-12-03.md). The earlier offline sprint
+and its no-spend statements below remain chronological evidence, not the current
+status of that subsequently authorized smoke. No benchmark has been run.
+
 3 December 2026. Branch `codex/final-mvp-completion`, based on accepted `37b7162`.
 The working demonstration, accepted real OpenAI result, all earlier goal history,
 consumed Groq/OpenAI allocations, source/vectors and reviewer records are preserved.

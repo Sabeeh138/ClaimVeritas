@@ -44,6 +44,17 @@ model pipeline. PostgreSQL reviews append decisions without changing machine ver
 
 ## Observed engineering results
 
+The first normal-web hosted validation subsequently succeeded on 3 December:
+`844229a8-a284-49f2-a5c0-1eff9e1ff0f8`, using the same development Article 11 input
+but a genuinely new execution through the ordinary frontend/API/graph. All three
+OpenAI requests returned HTTP 200 with strict-schema/Pydantic acceptance; G4
+verified one complete Article 11(1) quotation, SUPPORTED persisted, and independent
+DB/API/browser reload verified the saved result after returning to mock mode.
+Actual usage: 3,413 input + 518 output = 3,931 tokens, including 339 reasoning
+tokens. Standard estimate $0.012006; conservative settlement $0.022245; duration
+27.477 seconds. No retries or reformulations. Its session is closed and cannot
+authorize a benchmark. Full evidence: `live-web-smoke-2026-12-03.md`.
+
 One separately authorized real OpenAI Article 11 execution completed all three
 stages, returned SUPPORTED and verified both source quotations through G4 and
 independent PostgreSQL read-back. Provider usage: 3,569 input + 596 output = 4,165
@@ -117,7 +128,7 @@ incorrectly. Qualitative confidence is uncalibrated. Multi-hop path reachability
 is not reasoning success. Offline fixtures do not measure real-model accuracy.
 
 Before final submission: owner decides revision; complete forty independent
-judgments/twenty adjudications; freeze gold; authorize a web smoke and staged real
+judgments/twenty adjudications; freeze gold; authorize staged real
 benchmark; report measured failures/metrics; independently reproduce setup on a
 teammate laptop; finalize this report/slides, actual 3–5-minute recording and team
 rehearsal; only then freeze/tag the final release. The existing demonstrable

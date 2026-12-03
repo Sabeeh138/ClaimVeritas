@@ -6,7 +6,8 @@ verified engineering from legal accuracy and human/project sign-off. Historical
 checkboxes are evidence at their dates, not proof of later hosted/evaluation gates.
 
 No source edition, corpus, embeddings, labels or accepted live result is replaced.
-No paid call or repository push is authorized by this sprint.
+The later exact web-smoke authorization was consumed once and closed; no further
+paid call, benchmark or repository push is authorized. See `live-web-smoke-2026-12-03.md`.
 
 ## Dependency-ordered remaining work
 
@@ -16,8 +17,9 @@ No paid call or repository push is authorized by this sprint.
    exact source/history preservation and private-backup restoration. Demo remains usable.
 3. Owner decides proposed CV-11–15 revision; two independent reviewers complete
    forty judgments, third adjudicates twenty cases; validate/freeze a new checksum.
-4. Owner freshly confirms credit, quota, model/pricing and explicitly authorizes
-   one bounded web smoke, then small benchmark batches under separate allocations.
+4. **Verified live web smoke:** new normal frontend/OpenAI/G3/G4/PG execution passed;
+   its session is closed. Fresh account evidence and separate small benchmark
+   allocations are still required after human gold is frozen.
 5. Run the frozen twenty cases sequentially, retaining failures; score all targets
    and report uncertainty, costs and failure examples without tuning on gold.
 6. Teammate independently follows setup; finalize measured report, actual 3–5
@@ -36,7 +38,7 @@ requirements. See individual G0–G8 reports for original measured evidence.
 | D2 | An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | D3 | A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | D4 | Tests demonstrate 100% integrity of all displayed quotations: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
-| D5 | LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. | **PARTIALLY COMPLETE** | Normal hosted integration verified offline; separately authorized live web smoke pending. |
+| D5 | LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. | **VERIFIED COMPLETE** | Actual normal-web hosted smoke completed all three OpenAI stages, G3/audited traversal/G4, PostgreSQL and saved read-back; compound/reformulation/failure paths verified offline. One case is not benchmark accuracy.
 | D6 | The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | D7 | Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | D8 | Automated tests and a manual end-to-end smoke run pass without exposing secrets. | **VERIFIED COMPLETE** | 786-test comprehensive DB/cached-model regression, final static/proxy/Docker/browser/preservation checks; no known open P0 found. |
@@ -123,7 +125,7 @@ requirements. See individual G0–G8 reports for original measured evidence.
 | G7.3 | Verify five golden scenarios through the UI: directly supported, contradicted, requires a linked section, out of corpus, conflicting/needs review. Actual browser runs are recorded in `docs/g7-verification.md`; labels are controlled mock assessments, not real-model accuracy. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G7.4 | Add graceful startup validation (missing API key, missing corpus, DB down), timeout error UI, and human-readable setup remedies. Offline mode needs no API key and refuses enabled live calls. Source, cache, database/migration, malformed output, timeout and interrupted-run cases pass. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G7.5 | Resolve contract/drift issues, run integration tests, and record five demo run IDs/screenshots if useful to the team (do not embed secrets). Eight HTTP traces and five browser run IDs documented; 246 full backend tests and frontend/static checks pass. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
-| G7-exit-1 | The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Separate production-container project/new volume used normal migrations and ingestion; real G3/G4 evidence and audited two-hop result persisted through the frontend HTTP proxy. Only hosted model behavior is explicitly mocked, as authorized. Five browser scen... | **PARTIALLY COMPLETE** | Normal hosted integration verified offline; separately authorized live web smoke pending. |
+| G7-exit-1 | The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Separate production-container project/new volume used normal migrations and ingestion; real G3/G4 evidence and audited two-hop result persisted through the frontend HTTP proxy. Only hosted model behavior is explicitly mocked, as authorized. Five browser scen... | **VERIFIED COMPLETE** | Actual normal-web hosted smoke completed all three OpenAI stages, G3/audited traversal/G4, PostgreSQL and saved read-back; compound/reformulation/failure paths verified offline. One case is not benchmark accuracy.
 | G7-exit-2 | All visible quotes in golden runs pass offset validation; each citation link opens the correct official source edition/location. G4 proof and official link/anchor binding are rechecked at persistence/read boundaries; all 18 development-probe quotations match original text. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G7-exit-3 | Reviewer decisions persist after refresh; errors are survivable; latency and model call count are visible in logs. Eight recorded results/reviews survived all three container restarts; browser restored its saved override from the run URL; sanitized production timing log observed. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G7-exit-4 | Freeze new feature development after this gate unless a P0 defect blocks correctness. G8/G9 remain unstarted and require separate approval. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
@@ -156,6 +158,6 @@ The proposal additionally requires AI-assistance disclosure, no legal certificat
 a local fallback, original-source licensing/provenance, a budget record, practical
 startup commands and a final university report/recording. Existing disclaimers,
 source attribution and local fallback are verified; the final report draft records
-AI assistance and the limits of the single real-provider engineering milestone.
+AI assistance and the limits of the development-only real-provider observations.
 Final measured evaluation and genuinely independent review remain open. Optional
 public hosting/domain purchase is not required and has not been introduced.

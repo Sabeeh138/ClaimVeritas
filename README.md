@@ -4,8 +4,11 @@ An Agentic AI research MVP for checking short regulatory claims against a frozen
 English EU AI Act subset. It returns per-claim verdicts, original source quotations,
 retrieval paths and append-only human review. **Not legal advice or compliance certification.**
 
-The working local demo is preserved. One real OpenAI workflow completed successfully
-(4,165 tokens, $0.013098 standard estimate); that is an engineering milestone,
+The working local demo is preserved. The original saved OpenAI milestone remains
+available. A new normal-web hosted smoke also completed all three actual OpenAI
+stages, G4 and PostgreSQL read-back (3,931 tokens, $0.012006 standard estimate);
+its session is closed and new submissions default to mocks again.
+[Actual web validation](docs/live-web-smoke-2026-12-03.md) is an engineering milestone,
 not benchmark accuracy. Human gold and the final twenty-case real evaluation remain
 open. See [definition-of-done audit](docs/final-requirements-audit.md) and
 [final integration verification](docs/final-mvp-verification.md).

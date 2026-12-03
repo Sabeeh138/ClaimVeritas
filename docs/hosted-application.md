@@ -1,5 +1,10 @@
 # Local OpenAI application mode and budget policy
 
+**Verified operation, 3 December 2026:** one separately authorized normal frontend
+submission completed real decomposition/selection/assessment, G3/G4 and PG read-back.
+Its one-use session is closed; the default app is mock-only again. See
+`live-web-smoke-2026-12-03.md`. Historical grants do not enable future sessions.
+
 Offline/mock mode is the default in `.env.example` and `compose.yaml`. The
 historical `/presentation` view remains read-only and spends no credits. This
 sprint authorizes **no** provider requests. The API key remains in ignored `.env`,

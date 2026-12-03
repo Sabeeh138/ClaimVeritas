@@ -1,4 +1,13 @@
-# G8 current status — final integration preparation
+# G8 current status — live web validation complete, benchmark blocked
+
+3 December 2026 follow-up: owner separately authorized the exact prepared normal-web
+manifest. Run `844229a8-a284-49f2-a5c0-1eff9e1ff0f8` succeeded through all three
+OpenAI stages, G3/audited traversal/G4, SUPPORTED, PG/API/normal-browser read-back.
+3,931 actual tokens, $0.012006 standard estimate / $0.022245 conservative settled
+accounting, 27.477 seconds, zero HTTP retries. Scope closed; main Docker is mock
+with no provider key. [Full evidence](live-web-smoke-2026-12-03.md).
+Human gold/qualification/freeze, real twenty-case metrics and separate benchmark
+authorization remain open. The earlier offline-preparation text below is historical.
 
 3 December 2026: normal bounded OpenAI application and general benchmark-client
 implementation is now available offline on `codex/final-mvp-completion`. It reuses

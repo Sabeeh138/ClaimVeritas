@@ -38,3 +38,14 @@ Safe stop/start of the normal demo is `docker compose stop`, then
 `docker compose up -d --no-build --pull never`. It keeps the original named volume.
 Missing accepted history is an explicit viewer error: use labelled real backup
 assets until recovery, never fabricate a run or reuse a consumed API allocation.
+
+
+## New completed-web-run backup (3 December 2026)
+
+`artifacts/final-mvp-web-smoke/postgres-after-smoke.dump` includes the new normal-web
+OpenAI run. Read-only pg_dump exited zero; archive signature checked, 2,268,967
+bytes, SHA-256 `da05a49c9b18741189dbb0a8384dd738fe8574171b2765f666bd46e4917a2bb3`.
+The original tested presentation backup remains untouched. This new archive has
+**not** been restored; do not describe the earlier isolated restore test as a test
+of this newer dump. Keep both private. The established safe restoration procedure
+above applies only to a new isolated database, never the existing persistent volume.

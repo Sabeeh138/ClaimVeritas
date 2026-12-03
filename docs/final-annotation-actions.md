@@ -21,18 +21,25 @@ CV-13 and CV-15 overlap in topic. A correct audited path alone proves no entailm
 
 The shortest team action sequence is:
 
-1. **Owner/adjudicator:** decide original versus proposed wording before labeling.
-   Record approval separately. If adopting a revision, copy it to a separately
-   named approved candidate version, preserving originals and this draft; create
-   fresh blank forms bound to that version. Do not rebind signed forms automatically.
+1. **Owner/adjudicator:** assign the actual two independent reviewers and third
+   adjudicator; distribute the already prepared proposed-v2 A/B blind packets
+   separately. Review the exact proposed digest for qualification, without treating
+   it as adopted gold. Keep proposed answers, engineering reports and peer forms out.
 2. **Reviewer A and reviewer B, independently:** use only the blind form, neutral
    source index and frozen source. Complete all twenty judgments, original spans,
    evidence groups, applicability/compound-claim notes and necessity tests. Do not
    share proposed evidence, this report, predictions or each other's answers.
 3. **Adjudicator:** validate both forms, compare disagreements, review the original
    source and complete all twenty adjudications, preserving both original forms.
-4. **Team:** validate/freeze a new checksum, then request a small paid batch. The
-   final benchmark runner refuses unfrozen human gold in hosted mode.
+4. **Owner and team:** after qualification, explicitly adopt or reject the exact
+   proposed version. Adoption approval belongs in a separate record, not edits to
+   the judged candidate JSON. If copying identical content to an approved filename,
+   verify the canonical digest is unchanged; no new blank forms are needed solely
+   for a filename change. Changed wording/evidence metadata requires a new version,
+   fresh independent judgments/reconfirmation and adjudication under the protocol.
+   Do not rebind signed forms automatically. Validate/freeze a new final checksum,
+   then request a separately authorized small paid batch. The hosted runner refuses
+   unfrozen human gold. Current $3.00 / first $1.00 evaluation figures are proposals.
 
 Run from the repository root in PowerShell. For the current untouched version:
 
