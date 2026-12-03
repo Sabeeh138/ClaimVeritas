@@ -1,4 +1,4 @@
-# ClaimVeritas presentation runbook — 6 December 2026
+# ClaimVeritas demonstration runbook
 
 Presentation mode: **no new hosted inference, no API credits required**. Show the
 authentic saved OpenAI run separately from current, explicitly mocked submissions.
@@ -6,7 +6,7 @@ The screenshots/JSON backup are historical evidence, never a live simulation.
 
 ## Prerequisites
 
-Use the verified presentation branch on the existing Windows laptop, Docker Desktop
+Use the current verified integration branch (the earlier presentation branch remains preserved) on the existing Windows laptop, Docker Desktop
 running with Linux containers/WSL 2, the existing `claimveritas` named database volume,
 and the pinned `data/` and `.cache/fastembed/` files. The backend Python environment
 and Node 24/npm are needed for host-side checks. Do not download model weights on stage.
@@ -74,8 +74,8 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/presentation/art11 |
   Select-Object kind,input_tokens,output_tokens,total_tokens,reasoning_tokens,standard_estimated_micro_usd
 ```
 
-Do not load the hosted UUID through the ordinary mock-only `/runs/{id}` route;
-its intentional 503 is not corruption. The narrowly scoped presentation route is
+The normal saved-run reader now also understands hosted identity. For the preserved
+demonstration, use the fixed historical presentation route. That route is
 GET-only, fixes the accepted UUID, validates provider identity/usage, reruns G4 and
 checks retrieved paths against the unchanged allowlist. It cannot submit a claim.
 

@@ -1,11 +1,15 @@
-# December 6 presentation readiness checklist
+Current priority: complete the actual MVP; no date-based scheduling applies.
+The earlier dated preparation below is historical evidence. Remaining team tasks
+are sequential handoff items, not deadlines. See final-requirements-audit.md.
+
+# Demonstration and submission handoff checklist
 
 Owner-authorized priority change on **2 December 2026**: working demonstration,
 truthful evidence and presentation content take priority. G8 gold annotation and
 paid evaluation remain incomplete, preserved and separately gated. A presentation
 can be ready without claiming the whole original G8/G9 finish line is complete.
 
-## December 2 — engineering preparation
+## engineering preparation
 
 - [x] Branch from accepted `ae9610e`; preserve earlier engineering/audit history and README/tmp work.
 - [x] Rebuild/start existing Compose services; confirm pgvector/migration/source/cache and health/readiness.
@@ -18,7 +22,7 @@ can be ready without claiming the whole original G8/G9 finish line is complete.
 - [x] Run one default regression, targeted changed-interface checks and frontend/static checks.
 - [ ] Owner reviews the presentation checkpoint and assigns speakers.
 
-## December 3 — team demonstration rehearsal
+## team demonstration rehearsal
 
 - [ ] Each presenter can explain historical real inference versus current scripted mock mode.
 - [ ] Team independently follows the runbook on the presentation laptop; confirm correct named volume/history.
@@ -27,7 +31,7 @@ can be ready without claiming the whole original G8/G9 finish line is complete.
 - [ ] Rehearse startup with internet unavailable using cached images/model; no fresh inference.
 - [ ] Time the demonstration and choose a fixed fallback threshold (suggest 60 seconds).
 
-## December 4 — presentation content
+## presentation content
 
 - [ ] Transfer the content outline to the team's final slide template; confirm actual presentation time.
 - [ ] Render the supplied Mermaid diagram or use it as source for an accurate architecture slide.
@@ -37,7 +41,7 @@ can be ready without claiming the whole original G8/G9 finish line is complete.
 - [ ] Optional only: discuss a qualified small pilot. No provider execution without separate approval,
   and no assumption that the original $5 credit balance remains available.
 
-## December 5 — backup and final rehearsal
+## backup and final rehearsal
 
 - [ ] Run the technical demo end to end and answer the Q&A without notes where possible.
 - [ ] Keep images/cache, committed presentation assets and the private database backup accessible locally.
@@ -62,7 +66,7 @@ visible. Confirm the recording includes system/browser content but no private au
 8. Stop the recorder, save locally, play the whole file once, check readable text/audio and duration,
    then record its actual filename/size here. Do not mark the recording complete before playback.
 
-## December 6 — presentation
+## presentation
 
 - [ ] Start cached services well before the slot; run readiness/smoke and open both demo pages.
 - [ ] Keep screenshots and historical export ready in a local viewer.

@@ -1,3 +1,19 @@
+# G8 current status — final integration preparation
+
+3 December 2026: normal bounded OpenAI application and general benchmark-client
+implementation is now available offline on `codex/final-mvp-completion`. It reuses
+G5/G3/G4/G7 and existing scoring. Comprehensive final verification is recorded in
+[final integration report](final-mvp-verification.md); no new live request or gold
+annotation is implied. The original twenty candidates/reviewer forms, frozen
+source/vectors, consumed allocations and accepted real result are preserved.
+Human revision/qualification, forty judgments/twenty adjudications, final freeze,
+fresh owner credit/quota and separately authorized paid batches remain open.
+
+The earlier report below is chronological evidence. Statements that the general
+runner or normal hosted integration were not implemented describe those earlier
+checkpoints, not the newly implemented offline capability. The default earlier
+619 passed / 139 skipped run must not be called comprehensive.
+
 # G8-A offline evaluation and reliability verification
 
 **December 6 presentation sprint, authorized 2 December:** A dedicated

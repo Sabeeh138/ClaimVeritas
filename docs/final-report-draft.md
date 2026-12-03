@@ -1,0 +1,124 @@
+# ClaimVeritas — final project report draft
+
+**Draft, 3 December 2026. Final human benchmark results, team review and recording
+remain pending. This document does not declare the project finished.**
+
+## Objective and scope
+
+ClaimVeritas is a local research MVP for checking short regulatory claims against
+one fixed original English EU AI Act subset. It decomposes up to five atoms,
+retrieves relevant provisions, follows audited explicit references, verifies source
+quotations deterministically, assesses evidence and records an inspectable result
+and human review. It provides decision support, not legal advice or certification.
+
+The implementation follows the original FAST-NUCES proposal and `plan.md`; scope
+excludes arbitrary uploads, live web retrieval, public multi-user SaaS and extra
+corpora. See `final-requirements-audit.md` for every original acceptance item.
+
+## Methodology and architecture
+
+The frozen source is original English OJ Regulation (EU) 2024/1689, 12 July 2024,
+raw SHA `8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a`.
+It contains fifteen selected articles/five annexes, 347 section IDs and original
+text/root offsets. Local BAAI/bge-small-en-v1.5 produces 384-dimensional vectors;
+347 section means and 375 lossless chunks remain unchanged.
+
+PostgreSQL lexical ranking and pgvector chunk cosine rankings are fused using RRF
+k=60. Only twelve exactly audited reference occurrences may be traversed, at most
+two legal-reference hops and ten added sections; 112 unreviewed/57 unresolved or
+external diagnostics cannot become trusted edges. Downward containment preserves
+hierarchy without inventing legal references. Retrieval scores are not probabilities.
+
+The bounded G5 LangGraph runs decomposition, retrieval, traversal, span selection,
+G4, assessment, deterministic routing and at most one evidence-driven reformulation
+per atom. OpenAI Responses strict schemas and Pydantic protect structure; G4 proves
+exact original quotations/source offsets independently. Quotations are rechecked
+on save/read. Legal entailment remains a model judgment. Four verdicts and a
+separate review flag prevent forced confident answers when evidence conflicts.
+
+The Next.js/FastAPI normal application supports default mocks and a separately
+authorized local OpenAI mode using the same workflow. Hosted execution is
+asynchronous saved-run polling, bounded by shared per-run/session request/token/
+financial accounting. The general benchmark runner calls this API, not a second
+model pipeline. PostgreSQL reviews append decisions without changing machine verdicts.
+
+## Observed engineering results
+
+One separately authorized real OpenAI Article 11 execution completed all three
+stages, returned SUPPORTED and verified both source quotations through G4 and
+independent PostgreSQL read-back. Provider usage: 3,569 input + 596 output = 4,165
+tokens; 333 reasoning tokens were included in output. Historical standard estimate
+$0.013098; conservative usage accounting $0.023805. API latency total 24.578 seconds;
+167.211-second workflow included deliberate ≥65-second pacing. No retries occurred.
+This is one engineering observation and cannot establish verdict accuracy.
+
+The actual result remains visible read-only at `/presentation`, with original
+identity/usage/quotes and no new inference. Earlier failures remain preserved,
+including the failed compound-claim experiment; its exact original rejection stage
+remains unknown. Offline tests show that a valid multi-claim output would violate
+that trial's one-claim profile, without establishing the historical cause. New
+diagnostic categories distinguish schema/offset/model errors from experiment-profile
+restrictions.
+
+Offline final integration tests exercise normal hosted-mode contracts with fake
+HTTPS, actual cached G3/G4, multi-claim/reformulation paths, budgets, errors and
+persistence. The clean all-opt-in regression passed **786 tests, zero skips** (2,262.53 s),
+including fresh isolated migration/CPU ingestion and fake-provider integration.
+Detailed operational evidence is in
+`final-mvp-verification.md`; default 619 passed/139 opt-in skipped was the **earlier
+presentation checkpoint**, not a comprehensive all-opt-in run.
+
+## Evaluation protocol and pending results
+
+Twenty candidates retain six supported/four contradicted/five multi-hop/five
+insufficient selection buckets. Two independent human reviewers must label every
+case with source spans/evidence groups; a third adjudicates. All current proposed
+multi-hop cases have preliminary single-provision-answer concerns. A separate
+versioned proposal is unapproved and unlabelled; no independent judgments are
+fabricated. Final gold is frozen before paid execution and excluded from prompts.
+
+Deterministic scoring reports all-case accuracy, confusion matrix, original-input
+case hit@5 separately from conventional evidence recall@5, insufficient recall,
+quote integrity, tool success, per-category/multi-hop evidence coverage,
+review/abstention, failures, actual usage-derived cost estimates and latency.
+Failures stay in denominators; zero quotations is N/A. Targets are ≥70% accuracy,
+≥75% case hit@5, ≥80% insufficient recall, 100% quote integrity and ≥90% tool success.
+**Actual twenty-case metric results: not yet available.** Small-sample uncertainty
+and legal judgment limitations must accompany final scores.
+
+## Safety, budget and ethics
+
+Model output cannot generate SQL/code or bypass G4. Reference/citation provenance,
+immutable corpus, strict contracts and content-free errors protect the trust
+boundary. API keys stay in ignored local configuration; no frontend secret or
+raw rejected output/hidden reasoning is stored. Live mode is off by default and
+requires a fresh digest-bound owner grant. Zero HTTP retries/fallback, concurrency
+one, financial/rate/request/token limits, isolated deadlines and nonresumable
+interruption handling stop uncontrolled expenditure.
+
+The original $100 proposal cap is not an authorization to spend; present OpenAI
+balance must be confirmed afresh. Historical estimated usage is recorded in
+`budget.md`, not treated as a provider invoice. A proposed $0.20 web smoke plus
+small sequential benchmark allocations needs separate explicit approval. No paid
+request, hosting purchase, recharge, CI change or push is performed by this sprint.
+
+Only public regulation and team-selected nonconfidential claims are intended for
+evaluation. Local runs/reviews and private backups may still contain user text;
+retain them locally and avoid uploading confidential claims to any hosted provider.
+AI tools assisted engineering/documentation; actual team members remain responsible
+for the implementation, human judgments, validation and academic-integrity disclosure.
+
+## Limitations and final completion tasks
+
+Coverage is a selected original edition, not current consolidated law or universal
+compliance coverage. Bounded windows/rate/money/time/output limits may require
+review without completing an answer. A model can interpret an authentic quote
+incorrectly. Qualitative confidence is uncalibrated. Multi-hop path reachability
+is not reasoning success. Offline fixtures do not measure real-model accuracy.
+
+Before final submission: owner decides revision; complete forty independent
+judgments/twenty adjudications; freeze gold; authorize a web smoke and staged real
+benchmark; report measured failures/metrics; independently reproduce setup on a
+teammate laptop; finalize this report/slides, actual 3–5-minute recording and team
+rehearsal; only then freeze/tag the final release. The existing demonstrable
+checkpoint remains available throughout.

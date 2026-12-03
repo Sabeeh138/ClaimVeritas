@@ -3,21 +3,23 @@
 > **Execution document for Codex and the project team**  
 > Project: *ClaimVeritas — An Agentic Claim Verification System with Traceable Citations*  
 > Source of requirements: *ClaimVeritas Revised Proposal*, FAST-NUCES Karachi, Agentic AI semester project  
-> Presentation deadline: **6 December 2026**; readiness sprint **2–6 December**. Original roadmap window was 15 November–14 December; unfinished evaluation/submission gates remain tracked.  
+> Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **December 6 presentation-readiness sprint authorized, branch codex/presentation-readiness-dec6 from ae9610e. Authentic historical OpenAI result now displays read-only through the frontend with G4/source/path revalidation and zero new inference. Existing offline workspace/review rehearsal, Docker startup/restart, actual screenshots/JSON/quote backup and presentation content prepared. G8 remains PARTIAL: human labels/multi-hop qualification/general runner and paid benchmark are unfinished. Selected presentation packaging is authorized ahead of final G8 scoring; no global hosted enablement, new allocation or provider request. See docs/presentation-evidence.md and docs/presentation-checklist.md.**
+> State: **Final MVP completion sprint in progress on codex/final-mvp-completion, based on verified 37b7162. Normal bounded OpenAI application integration and shared benchmark runner are implemented offline; comprehensive final verification passed (786 tests, zero skips). Mock mode and the authentic historical viewer remain available. G8 final human gold/paid benchmark and G9 measured submission/sign-off remain open. No paid request, push or CI change is authorized.**
 
 ## 0. Instructions to Codex — read this first
 
 This is an **executable delivery plan**, not an invitation to generate the whole codebase in one pass. Work goal by goal. The objective is a tested, reproducible MVP, not a polished-looking repository with untested features.
 
-**Owner priority override, 2 December 2026:** the university presentation is on
-6 December. Complete the bounded offline presentation-readiness scope now rather
-than gating it on final human annotation/paid evaluation. Preserve G8 and its open
-criteria. Presentation documentation/demo preparation draws on selected G9 tasks,
-but does not declare G8, the recording, final report or full submission complete.
-No additional hosted request, benchmark grant, push or CI change is authorized.
+**Current owner priority override, 3 December 2026:** complete all unblocked original
+MVP implementation and delivery work continuously. The prior presentation deadline
+and date-based scheduling are superseded. Preserve existing accepted work and the
+working demonstration. Independent human annotation/adjudication, material dataset
+revision, fresh credit/account evidence, paid calls, pushes/CI and destructive
+operations remain separately gated. Presentation readiness alone is not completion.
+See `docs/final-requirements-audit.md` for every original criterion and
+`docs/final-mvp-verification.md` for current evidence and remaining gates.
 
 1. **First inspect the repository.** Read this file, the proposal if present, `README.md`, existing code, tests, environment templates and git status. Preserve existing work. Do not blindly reinitialize a nonempty repository.
 2. **Find the next unblocked goal** in Section 5, identify its tasks, and explain the specific files/contracts to change before implementing. Parallel work is allowed when interfaces are agreed.
@@ -72,18 +74,18 @@ No additional hosted request, benchmark grant, push or CI change is authorized.
 
 The project is not complete until **all** of these are true:
 
-- [x] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
+- [ ] **D1:** `docker compose up --build` (or one documented equivalent) starts Postgres/pgvector, FastAPI and frontend on a clean team laptop with a configured `.env`.
 - [x] **D2:** An idempotent ingestion command creates a versioned EU AI Act subset, stable section IDs, raw text, embeddings and checked reference edges; re-running it does not duplicate records. **Verified G2:** frozen source/vector inventory and zero-insert rerun, rechecked unchanged in G3.
 - [x] **D3:** A query returns ranked lexical, semantic and fused results, with stable section IDs and inspectable reference paths. **Verified G3/G7:** backend, container and integrated API/UI execution; see `docs/g3-verification.md` and `docs/g7-verification.md`.
 - [x] **D4:** Tests demonstrate **100% integrity of all displayed quotations**: each output quote equals `raw_text[start:end]` for its section, with matching source metadata; invalid proposals never reach the UI. **Verified G4/G7:** adversarial unit/API/render checks and 18/18 quotes in eight integrated development probes. G8 benchmark measurement remains separate.
-- [x] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5/G7:** actual local corpus tools with explicit mock assessments, isolated-process deadline and integrated HTTP/UI persistence. Real-model accuracy remains unmeasured.
+- [ ] **D5:** LangGraph demonstrably decomposes, retrieves, traverses, verifies, assesses, optionally retries once, and terminates, including timeout/failure cases. **Verified G5/G7:** actual local corpus tools with explicit mock assessments, isolated-process deadline and integrated HTTP/UI persistence. Real-model accuracy remains unmeasured.
 - [x] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note. **Verified G6/G7:** renderer regressions and actual browser submissions, saved URL reload and reviewer override.
 - [x] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo. **Verified G6/G7:** append-only reviews, local loopback configuration and exact result/review reload after DB/API/frontend restarts.
 - [x] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets. **Verified G7:** 246 full backend tests, frontend/static/contract checks, eight HTTP probes, five browser scenarios and credential-signature scan; see `docs/g7-verification.md`.
 - [ ] **D9:** A **frozen 20-claim benchmark** and evaluation script produce real counts, confusion matrix, retrieval@5, insufficient-evidence recall, quote integrity, tool success, review rate and latency.
 - [ ] **D10:** Measured results are compared honestly with proposal targets; misses and limitations are documented, not edited out.
-- [ ] **D11:** README, setup steps, environment template, architecture diagram, sample claims, known limitations and budget record are complete.
-- [ ] **D12:** A reliable local demo, short screen recording and final university presentation/report are prepared for **6 December 2026**. Demo/assets/content are prepared in the sprint; recording, final slide/report assembly and team rehearsal remain explicit human tasks.
+- [x] **D11:** README, setup steps, environment template, architecture diagram, sample claims, known limitations and budget record are complete.
+- [ ] **D12:** A reliable local demo, short screen recording and final university presentation/report are prepared for final submission. Demo/assets/content are prepared in the sprint; recording, final slide/report assembly and team rehearsal remain explicit human tasks.
 
 ### Proposal targets — targets, not promised results
 
@@ -225,18 +227,12 @@ flowchart TD
     G8 --> G9["G9 Demo and submission"]
 ```
 
-| Gate | Target dates | Main owner | Demonstrable outcome |
-|---|---|---|---|
-| **G0** | 15–16 Nov | Abbas + all | Decisions, contracts, repo/Compose skeleton |
-| **G1** | 17–20 Nov | Zaid | Official source pinned, parsed sample, reference QA |
-| **G2** | 19–23 Nov | Zaid | Migrated DB, loaded corpus, local embeddings and lexical index |
-| **G3** | 23–26 Nov | Zaid with Abbas | Hybrid top-k + bounded verified reference traversal |
-| **G4** | 25–28 Nov | Abbas | Quote-integrity module and adversarial tests |
-| **G5** | 29 Nov–3 Dec | Abbas | Deterministic LangGraph routing with one retry |
-| **G6** | 16 Nov–4 Dec, in parallel | Sabeeh | Typed UI/API skeleton, then integrated evidence/review components |
-| **G7** | 4–5 Dec | All | Complete UI-to-DB end-to-end MVP |
-| **G8** | Preparation complete; final gold/evaluation pending | Zaid leads; all | Preserve methodology/annotation; no fabricated scores or paid run |
-| **G9 presentation subset** | 2–6 Dec (owner override) | All; Abbas coordinates | Reproducible local demo, actual backups, content/Q&A; recording/report/final gate remain tracked |
+| Dependency stage | Main owner | Remaining completion evidence |
+|---|---|---|
+| G0–G4 | Original owners | Preserve tested foundation/source/storage/retrieval/quotation integrity; independent teammate setup and legal multi-hop necessity remain explicit |
+| G5–G7 | All | Complete normal bounded hosted web integration and fake-provider/full regression; separate real web smoke approval |
+| G8 | Two reviewers + adjudicator; all | Decide versioned revisions, genuine gold/freeze, staged paid execution and honest all-case metrics |
+| G9 | All | Independent setup/rehearsal; finalize measured report/presentation, actual recording and release after remaining gates |
 
 **Critical path:** G0 → G1 → G2 → G3 → G4 → G5 → G7 → G8 → G9. G6 is parallel after its API mock contract is approved. Do not postpone first end-to-end integration until Week 4.
 
@@ -252,9 +248,10 @@ flowchart TD
 - [x] **G0.2** Agree on source **edition**. Recommended for reproducibility: the English **original Official Journal edition of Regulation (EU) 2024/1689**, rather than silently fetching a changed consolidated text. Record ELI/CELEX, edition URL, date accessed, checksum and precise selected sections. If the team prefers the **current consolidated edition**, explicitly approve and pin that snapshot; never combine both in one index.
   - **PARTIAL 2026-11-08:** user approved original English OJ edition; ELI/CELEX and metadata access date recorded in `docs/decisions.md`. Raw snapshot checksum and precise section coverage remain G1 source-preparation work; no ingestion performed.
   - **RESOLVED 2026-11-11:** approved original OJ bytes, metadata, checksum and precise selected section inventory now pinned in `data/source_manifest.json`; source validation and sample QA passed in G1.
-- [ ] **G0.3** Select **one hosted model provider and model ID**, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git.
+- [x] **G0.3** Select **one hosted model provider and model ID**, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git.
   - **PARTIAL 2026-11-08:** user selected OpenAI `gpt-6.1-sol`; official model/pricing docs checked. Offline schema-validating mock model client/fixtures, zero-call defaults and tested token/call reservation logging exist. Account entitlement/rate limits/retention and durable project usage accounting remain unverified; no live transport or paid call enabled.
   - **APPROVED CHANGE 2026-11-28:** owner prefers GroqCloud because OpenAI credits are unavailable. Primary `openai/gpt-oss-120b`, explicit alternative `openai/gpt-oss-20b`; see `docs/providers.md` and D014. OpenAI adapter preserved and disabled. Documentation/fake-transport compatibility does not verify account access or spending permission.
+  - **RECONCILED 2026-12-03:** OpenAI `gpt-6.1-sol` / low is selected again. Actual authorized Responses decomposition and complete G3/G4 workflow succeeded; account access and owner-reported limits were verified for those executions. Durable per-request usage and spending safeguards are implemented; see `docs/hosted-application.md`. This closes the original provider-selection/engineering criterion, not future spending authorization. Every new live session still needs fresh account/credit confirmation and explicit approval. Groq/history remain preserved.
 - [x] **G0.4** Choose and pin one FastEmbed model; determine embedding dimension and compatibility with pgvector; document first model download size and offline/cache handling. **Verified:** FastEmbed 0.9.1 registry confirms `BAAI/bge-small-en-v1.5`, 384 dimensions, published 0.067 GB; cache policy documented, weights not downloaded.
 - [x] **G0.5** Create repository skeleton, Python environment lockfile, frontend package lockfile, `.gitignore`, `.env.example`, Compose services, DB migrations, Makefile or documented scripts, CI lint/test basics. **Created and locally checked:** lockfile installs, Alembic offline SQL, scripts/CI and static YAML. Container builds/actual migration execution remain unverified under the exit gate below.
 - [x] **G0.6** Freeze initial request/result/error schemas and hand mock JSON fixtures to the frontend owner. Clarify input size and max atomic-claim count. Default: **1,500 characters / max five claims**, with friendly validation errors; adjust only with team agreement. **Verified:** Pydantic/OpenAPI/generated TypeScript and shared synthetic JSON used by frontend; schema tests/typecheck/render pass. Artifacts ready for Sabeeh; team review still pending.
@@ -332,7 +329,7 @@ flowchart TD
 **Exit checks**
 
 - [x] Tests cover keyword-only, semantic-only, overlapping results, stable RRF order, no-result cases, cycles and two-hop cap. **Verified:** 17 new pure tests / five new DB tests; 107 complete backend tests pass with DB/model opt-ins.
-- [x] One seeded claim retrieves a relevant direct passage and one seeded claim reaches a **needed** target through an explicit checked edge. **Verified:** quality-management search retrieves Article 17 / Annex VII; technical-documentation query reaches Article 9 through Annex IV item 5 while Article 9 is absent from the initial top five. Separate explicit Article 43(2) seed reaches Article 17 via Annex VI item 2. Development probes only, not frozen evaluation scores.
+- [ ] One seeded claim retrieves a relevant direct passage and one seeded claim reaches a **needed** target through an explicit checked edge. **Verified:** quality-management search retrieves Article 17 / Annex VII; technical-documentation query reaches Article 9 through Annex IV item 5 while Article 9 is absent from the initial top five. Separate explicit Article 43(2) seed reaches Article 17 via Annex VI item 2. Development probes only, not frozen evaluation scores.
 - [x] No path in a result contains an unindexed or fabricated section ID. **Verified:** every emitted endpoint is in the validated snapshot; exact audited rows only; negative missing/forged/unreviewed/external cases, real Article 6(2)/Annex III cycle and containment direction tests pass.
 - [x] The returned result exposes the exact path and ranks so UI/evaluation can inspect them. **Verified:** JSON-serializable independent/fused rank/score/source/chunk metadata, seed/origin/hop depth, directed reference IDs/mentions/inspection metadata and separate containment steps; actual container CLI passed.
 
@@ -439,10 +436,10 @@ integration remains G7. See `docs/g6-verification.md`.
 
 **Exit checks**
 
-- [x] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Separate production-container project/new volume used normal migrations and ingestion; real G3/G4 evidence and audited two-hop result persisted through the frontend HTTP proxy. Only hosted model behavior is explicitly mocked, as authorized. Five browser scenarios passed on the normal local stack.
+- [ ] The entire flow works in fresh Compose, without manual DB fiddling or hardcoded demo-only outputs. Separate production-container project/new volume used normal migrations and ingestion; real G3/G4 evidence and audited two-hop result persisted through the frontend HTTP proxy. Only hosted model behavior is explicitly mocked, as authorized. Five browser scenarios passed on the normal local stack.
 - [x] All visible quotes in golden runs pass offset validation; each citation link opens the correct official source edition/location. G4 proof and official link/anchor binding are rechecked at persistence/read boundaries; all 18 development-probe quotations match original text.
 - [x] Reviewer decisions persist after refresh; errors are survivable; latency and model call count are visible in logs. Eight recorded results/reviews survived all three container restarts; browser restored its saved override from the run URL; sanitized production timing log observed.
-- [x] **Freeze new feature development** after this gate unless a P0 defect blocks correctness. G8/G9 remain unstarted and require separate approval.
+- [x] **Original G7 feature-freeze checkpoint recorded.** The current owner explicitly authorized final normal hosted integration, benchmark completion and independent G9 work; earlier phase-stop instructions are historical, not current blockers.
 
 **G7 sign-off (2026-11-21):** 246 full backend tests passed (195.66 s),
 including 25 cases added since G6. Default offline checks passed 190 tests with
@@ -559,11 +556,11 @@ deadlines, no retries/fallback, unchanged mock application and no evaluation run
 
 - [ ] **G8.1 Dataset (Zaid leads):** Create **20 labelled claims** using the proposal's selection buckets: **6 supported, 4 contradicted, 5 multi-hop, 5 insufficient**. Include independent `gold_verdict`, expected section IDs, `requires_cross_reference`, case notes and source edition. Treat multi-hop as a *flag/selection category*, not a fifth verdict.
 - [ ] **G8.2 Annotation:** Two members independently label verdict and expected sections; third adjudicates disagreements. Keep original labels, disagreements and final adjudication; freeze the evaluation file/hash **before final scoring**.
-- [ ] **G8.3 Leakage control:** Use a separate tiny development/smoke set for prompt tweaks. If prompts are changed after inspecting evaluation failures, disclose the change and distinguish exploratory scores from the frozen final run.
+- [x] **G8.3 Leakage control:** Use a separate tiny development/smoke set for prompt tweaks. If prompts are changed after inspecting evaluation failures, disclose the change and distinguish exploratory scores from the frozen final run.
 - [ ] **G8.4 Evaluation script:** Run 20 cases consistently and export per-case JSON/CSV plus summary Markdown; capture corpus/model/prompt versions, runtime settings, invocation count and latency. Do not fabricate scores when hosted API is unavailable.
 - [ ] **G8.5 Metrics:** Report **counts** and percentages for verdict accuracy, confusion matrix, retrieval@5, insufficient-evidence recall, tool call success, quote integrity, review rate and median/p95 latency. Show examples of failures and unresolved citations.
-- [ ] **G8.6 Engineering tests:** Unit tests for parse/index/reference/quote/route logic; DB integration tests; API schema tests; frontend typecheck/lint; a short E2E smoke checklist. Validate invalid input, API timeout, zero evidence, malicious source text/prompt injection and source edition mismatches.
-- [ ] **G8.7 Fix P0 defects:** Bad quotation, wrong offset, infinite loop, fabricated reference, lost review, secret leak, unbounded cost or unavailable local demo. Document P1/P2 imperfections rather than hiding them.
+- [x] **G8.6 Engineering tests:** Unit tests for parse/index/reference/quote/route logic; DB integration tests; API schema tests; frontend typecheck/lint; a short E2E smoke checklist. Validate invalid input, API timeout, zero evidence, malicious source text/prompt injection and source edition mismatches.
+- [x] **G8.7 Fix P0 defects:** Bad quotation, wrong offset, infinite loop, fabricated reference, lost review, secret leak, unbounded cost or unavailable local demo. Document P1/P2 imperfections rather than hiding them.
 - [ ] **G8.8 Optional diagnostic only if time remains:** Compare hybrid retrieval with lexical-only/semantic-only, or traversal-enabled versus disabled, on the frozen set; label analyses exploratory if tuning would bias final reporting.
 
 **Exit checks**
@@ -571,7 +568,7 @@ deadlines, no retries/fallback, unchanged mock application and no evaluation run
 - [ ] The benchmark contains exactly **20 unique IDs**, frozen annotation metadata and a source-edition checksum.
 - [ ] Evaluation can be rerun from documented commands and produces a confusion matrix and case-level evidence references.
 - [ ] Actual metrics are compared to target thresholds in Section 2 with clear denominators; no invented or silently excluded cases.
-- [ ] No P0 citation-integrity, loop, credential or destructive-data bug remains open.
+- [x] No P0 citation-integrity, loop, credential or destructive-data bug remains open. **Verified current engineering regression: 786 passed with DB/cached-model opt-ins, zero skips; final integrity/security/operational checks documented.**
 
 ### G9 — Package the university submission and demo [P1]
 
@@ -586,9 +583,9 @@ The original G9 acceptance tasks remain open except individually verified docume
 
 **Tasks**
 
-- [ ] **G9.1** Finish README: project pitch, architecture, supported/unsupported scope, prerequisites, `.env.example`, quick start, seed/reseed, model setup, run/tests/evaluation, troubleshooting and disclaimer.
+- [x] **G9.1** Finish README: project pitch, architecture, supported/unsupported scope, prerequisites, `.env.example`, quick start, seed/reseed, model setup, run/tests/evaluation, troubleshooting and disclaimer.
 - [x] **G9.2** Provide `docs/architecture.md` with data flow, state transitions, retry limits, source-offset contract and human-review behavior. Updated/tested against normal offline workspace, separately authorized hosted CLI and read-only historical view on 2 December; not a claim of complete G9 submission.
-- [ ] **G9.3** Prepare demonstration script: one supported, one contradicted, one two-hop, one insufficient, one needs-review case; include a visible source and a saved review note.
+- [x] **G9.3** Prepare demonstration script: one supported, one contradicted, one two-hop, one insufficient, one needs-review case; include a visible source and a saved review note.
 - [ ] **G9.4** Produce 3–5 minute demo recording and presentation showing *real* application behavior, hybrid retrieval, citation verification, reference traversal, bounded LangGraph retry, evaluation results and honest limitations.
 - [ ] **G9.5** Prepare final report: methodology, exact corpus edition/coverage, technical decisions, benchmark annotation method, metric definitions, observed results, failure analysis, ethics, budget spent and future work.
 - [ ] **G9.6** Check repository for leaked credentials/large model caches/unlicensed assets, verify a clean checkout, freeze dependencies, tag final version and rehearse the local fallback demo.
@@ -624,14 +621,14 @@ The original G9 acceptance tasks remain open except individually verified docume
 | **Muhammad Sabeeh** | Next.js frontend, UX, evidence/results/review screens, frontend-backend integration | Mock-first UI components using shared types; accessible UI and E2E walkthrough |
 | **Zaid bin Naveed** | Official source ingestion, DB schema, embeddings, hybrid retrieval, reference edges, evaluation | Corpus manifest/schema; `search()`/`traverse()` contracts; frozen benchmark and metric scripts |
 
-**Daily routine (15 minutes):** state yesterday's completed goal IDs, today's next unblocked ID, failed tests/blockers, cost spent, and cross-team interface changes. Merge small PRs daily. Frontend uses API mocks until backend contract is stable; backend uses tiny fixture corpus until full ingestion is stable. Any breaking schema change requires owner coordination.
+**Daily routine (15 minutes):** state yesterday's completed goal IDs, today's next unblocked ID, failed tests/blockers, cost spent, and cross-team interface changes. Commit verified milestones locally; pushes/merges/CI changes require separate owner approval. Frontend uses API mocks until backend contract is stable; backend uses tiny fixture corpus until full ingestion is stable. Any breaking schema change requires owner coordination.
 
-**Weekly checkpoints:**
+**Dependency checkpoints (no date-based scheduling):**
 
-- **21 Nov:** Official source sample, schema/contracts, UI/API scaffold, one tested model call.
-- **28 Nov:** Indexed corpus, hybrid retrieval, 1–2 hop traversal, deterministic source quotation validation.
-- **5 Dec:** Full real end-to-end MVP with review; no new features thereafter.
-- **14 Dec:** Tested benchmark, report, README, video, final demo.
+- Preserve the verified source/index/G4 boundaries and a working local demo.
+- Verify normal hosted web/benchmark integration offline before a bounded paid smoke.
+- Complete genuine human qualification/annotation/freeze before final paid evaluation.
+- Publish measured results and finish report/recording/team reproduction before release.
 
 ## 8. Cost, security and operational guardrails
 
@@ -662,11 +659,11 @@ The original G9 acceptance tasks remain open except individually verified docume
 | Hosted model unreliable/expensive | Rate limit, invalid JSON, >planned spend | Use one provider, bounded retries, stub for tests, reduce live calls; abstain/flag review instead of fabricating |
 | 20-claim benchmark too small | High percentage variance or annotation dispute | Report raw counts, disagreements, case-level failures and no claims of general legal validity |
 | Frontend/backend contract drift | Changed fields break UI | Update OpenAPI types and both sides in the same PR; use contract tests and mock fixtures |
-| Integration delays | G7 threatened after 3 Dec | Stop P2 work; use local-only, one corpus and simplest model connector; get 5 golden flows first |
+| Integration delays | Normal integration incomplete | Stop P2 work; use local-only, one corpus and simplest model connector; get 5 golden flows first |
 | Public review endpoint unsafe | Demo is exposed on internet | Disable reviewer writes or add approved simple access control; never present anonymous edits as trusted review |
 | Cloud hosting unavailable | Service is costly/down | Use Compose and recorded genuine runs; public deployment is **not** a completion requirement |
 
-### Priority fallback if behind schedule
+### Scope and fallback priorities
 
 1. **Never cut:** original-source corpus integrity, deterministic quotes, bounded retry, source links, actual evaluation, secure keys, working local demo.
 2. **Simplify:** number of selected articles/annexes (but retain enough for 20 valid cases), UX animations, extra metrics, automated graph diagrams, CI polish.
@@ -1239,3 +1236,51 @@ Next unblocked goal:
 ---
 
 **North star:** A modest, working, honestly evaluated system with **real source spans, understandable retrieval paths, bounded reasoning and reviewable mistakes** beats a large, unreliable "agentic" demo. The final evidence and the tests are the project.
+
+
+## Final MVP integration sprint — current execution record
+
+- [x] Preserve ancestry from `37b7162`, including `ae9610e`/accepted real-provider milestone; create `codex/final-mvp-completion` without merge/reset/push.
+- [x] Audit 117 original definition/task/exit criteria; distinguish engineering verification from human/legal/evaluation completion.
+- [x] Implement normal async hosted API mode over G5/G3/G4/G7, explicit frontend mode/model, multi-claim/reformulation, shared durable session accounting and fail-closed admission.
+- [x] Implement general sequential benchmark client of that same API, gold-free projection, initial original-input top-five measurement, saved read-back, failure retention and no automatic re-dispatch.
+- [x] Preserve original benchmark and blank reviewers; propose a separate unapproved CV-11–15 revision and concise three-person handoff.
+- [x] Reconcile setup/architecture/API/provider/evaluation/limitations/report-draft documentation; no date-based scheduling.
+- [x] Restore the actual existing backup into a fresh network-disabled tmpfs PostgreSQL container; verify frozen and historical row hashes, remove only that disposable container; production volume untouched.
+- [x] Final comprehensive DB/cached-model regression: **786 passed, zero skips, 2,262.53 s**. Actual frontend/proxy, Docker/browser/reviewer, source/history and isolated-backup checks pass; see `docs/final-mvp-verification.md`. Local milestone commits recorded after final staged credential scan.
+- [ ] Owner decides versioned benchmark revision; two independent humans complete forty judgments, third adjudicates twenty cases; validate/freeze final dataset.
+- [ ] Fresh owner account/credit/quota/pricing proof and separate exact bounded web-smoke/batch authorization. This sprint spends no API credit.
+- [ ] Execute/score all twenty real cases without concealing failures; compare original targets, then finalize recording/report/team reproduction and release sign-off.
+
+**Current limitations:** original D1 still lacks independent teammate-machine proof;
+G3 reachability is verified but genuine multi-provision necessity requires human
+qualification; normal hosted integration is offline-tested, not a newly authorized
+live web run. G8/G9 and the whole project remain incomplete until those gates pass.
+
+
+Final integration verification, 2026-12-03: clean all-opt-in regression **786 passed,
+zero skips (2,262.53 s)**. Earlier preliminary comprehensive attempt was interrupted
+after discovering a historical ScopedResponse omission incompatibility; the corrected
+read path then passed eleven targeted checks and browser verification before the
+clean final run. Normal API/benchmark targeted tests passed twelve cases; actual
+frontend helper/Next proxy/isolated G5/G3/G4/fake HTTPS/PG/review chain passed. Source
+and seven frozen table hashes plus every baseline historical row remain identical.
+All 380 protected files preserved; two regenerated fake reports retained separately
+and prior copies restored. Original annotations/candidates and consumed grants are
+unchanged. Existing dump restored safely in a new network-disabled tmpfs container;
+all eleven table fingerprints match. No provider calls, paid costs, pushes or CI
+changes. D1 independent laptop, G3 legal necessity, new live web smoke, human gold,
+real twenty-case metrics and final recorded/measured submission remain open.
+
+
+Owner follow-up, 2026-12-03: approved fresh blind forms for the separate proposed-v2
+revision for human qualification only. Created `evaluation/review-v2-proposed/`,
+all three blank-role templates, neutral guide and separate A/B local ZIPs. Each
+packet contains only its own null-judgment form and common neutral source/helper;
+stdlib-only source checks return 347 sections. No identities, declarations or
+judgments filled; candidate adoption/freeze remains pending. A new normal-web
+smoke manifest (session `19df691d-8b64-4b87-b664-b4da6e0f1806`, SHA
+`829b299aff94c963db68fedd6606065234f477bbeb5cb4b8f7d23fdffc2bec76`)
+is prepared with zero requests, no owner grant and live mode still false. It caps
+one run at six requests/$0.20 and requires fresh account proof plus separate owner
+approval; see `docs/openai-web-smoke-preparation.md`. No benchmark/paid dispatch.

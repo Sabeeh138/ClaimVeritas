@@ -1,3 +1,27 @@
+# Current budget status
+
+Final integration sprint, 3 December 2026: **zero new OpenAI/Groq requests and
+$0.00 new project API/hosting expenditure**. Fake-response token counts are synthetic
+and never included in real usage. Current credit balance is unknown and must be
+freshly owner-confirmed. Historical estimates below are not invoices/balances.
+
+The accepted real Article 11 workflow used 4,165 actual provider tokens and a
+$0.013098 standard historical estimate ($0.023805 conservative accounting).
+Current standard pricing checked from official docs is $2/M input, $10/M output;
+new reservations conservatively use $5/M input, $10/M output. Reasoning is part
+of output. Unknown usage retains outstanding reserves; actual known usage settles
+unused reserves. Sequential admission avoids reserving twenty worst cases at once.
+
+Proposed only: $0.20 normal web smoke, then $1.00 representative three-case batch,
+with further small allocations subject to review. A $3.20 overall initial envelope
+requires at least that fresh available balance and does not guarantee all twenty
+cases finish. No additional credit, recharge or paid tool is enabled. Exact per-run
+and cumulative session caps are immutable in the separately approved manifest.
+See `evaluation.md` and `hosted-application.md`. The original $100 project ceiling
+is not permission to spend, and original ~$5 credit is not assumed unchanged.
+
+---
+
 # Budget record
 
 | Date | Provider/category | Reason | Actual USD | Cumulative USD |

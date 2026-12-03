@@ -1,76 +1,72 @@
-# ClaimVeritas architecture — presentation checkpoint, 2 December 2026
+# ClaimVeritas architecture — final integration
 
-The implemented system has two clearly separated demonstration modes:
-
-- **Current workspace:** Next.js → FastAPI → bounded G5 LangGraph with explicit
-  scripted mock assessments, actual G3 retrieval/audited traversal/G4 quotations
-  and PostgreSQL persistence. The normal API refuses global live inference.
-- **Historical real-provider view:** Next.js `/presentation` → GET
-  `/api/v1/presentation/art11` → read-only PostgreSQL reader for the original
-  accepted OpenAI UUID. It reuses the hosted audit schema, common G4 read/serializer
-  and audited-path checks, but never invokes a worker, model or authorization grant.
-
-OpenAI `gpt-6.1-sol` / low is the preferred hosted adapter; Groq and all historical
-experiments remain preserved. One separately authorized scoped CLI run completed
-three real model stages, SUPPORTED routing and exact save/read-back. It used 45 s
-per-request / 360 s worker bounds and at least 65 s between responses. Historical
-Groq profiles used different bounds; they are not current defaults. The successful
-run's single-use allocation is consumed/nonresumable. Main Compose stays offline.
+The default local workspace uses explicit scripted mock assessments. The optional
+owner-authorized OpenAI workspace uses the **same** G5 graph, G3/G4 tools and G7
+persistence. A separate read-only historical view preserves the accepted real run.
+Normal hosted mode is implemented offline; a new live web smoke needs separate approval.
 
 ```mermaid
 flowchart TD
-  UI[Next.js current offline workspace] --> API[FastAPI / Pydantic]
-  API --> GRAPH[Bounded LangGraph state machine]
-  GRAPH --> RET[PostgreSQL FTS + CPU FastEmbed / RRF]
-  RET --> DB[(PostgreSQL 17 / pgvector)]
-  GRAPH --> REF[12 audited occurrences / at most 2 hops]
+  UI[Next.js: explicit mode and model] --> API[FastAPI validation]
+  API --> ADMIT[Local owner session / durable request and spending admission]
+  ADMIT --> GRAPH[Isolated bounded G5 LangGraph]
+  GRAPH --> MODEL[Mock or OpenAI Responses strict schema]
+  GRAPH --> G3[G3 FTS + CPU FastEmbed + pgvector + RRF]
+  G3 --> DB[(PostgreSQL)]
+  GRAPH --> REF[Only 12 audited references / up to 2 hops]
   REF --> DB
-  GRAPH --> QUOTE[G4 deterministic source-span verification]
-  QUOTE --> DB
-  GRAPH --> MOCK[Structured offline model adapter]
-  CLI[Separately authorized scoped CLI] --> GRAPH
-  GRAPH -. Scoped hosted execution only .-> LLM[OpenAI gpt-6.1-sol / low]
-  GRAPH --> SAVE[Validated verdict / append-only persistence]
+  GRAPH --> G4[G4 deterministic original quotation checks]
+  G4 --> DB
+  GRAPH --> SAVE[Deterministic verdict / G4 recheck / persistence]
   SAVE --> DB
-  UI --> REVIEW[Local append-only reviewer decision]
+  API --> POLL[202 UUID / saved-state GET polling]
+  POLL --> UI
+  UI --> REVIEW[Local append-only review]
   REVIEW --> DB
-  HIST[Next.js historical presentation view] --> READ[Fixed-run GET / read-only DB]
+  BENCH[Bounded benchmark client / claim text only] --> API
+  HIST[Historical presentation GET] --> READ[Fixed accepted UUID / read-only G4 checks]
   READ --> DB
-  READ --> QUOTE
 ```
 
-The graph processes at most five atomic claims in order. It retrieves, follows
-only checked explicit references, selects original-text spans, invokes G4,
-assesses verified evidence and deterministically routes the verdict. Weak evidence
-can permit one query reformulation per atom under normal G5 limits. Conflict,
-uncertainty and invalid processing route to review. An isolated process and budgets
-bound execution; there is no autonomous swarm or unrestricted model-generated tool code.
-The successful three-request diagnostic explicitly disabled reformulation.
+```mermaid
+flowchart LR
+  D[decompose 1-5] --> R[retrieve]
+  R --> F[follow audited references]
+  F --> Q[select spans and G4 verify]
+  Q --> A[assess verified evidence]
+  A --> V[deterministic decision]
+  V -->|weak evidence; retry_count 0| RE[reformulate once]
+  RE --> R
+  V -->|adequate| C[finish claim]
+  V -->|conflict / uncertainty| H[mark review]
+  R -->|failure| H
+  Q -->|failure| H
+  A -->|provider / validation failure| H
+  H --> C
+  C -->|next atom| R
+  C -->|all atoms processed| END[finalize / G4 check / persist]
+```
 
-Strict schemas cover decomposition, span selection, assessment and reformulation.
-Hosted HTTP retries/fallback are disabled in the controlled experiments. Embeddings
-remain local CPU FastEmbed `BAAI/bge-small-en-v1.5` / 384 dimensions, with pinned
-cache and lossless chunk provenance. No external vector DB or additional corpus
-is introduced.
+No second agent pipeline, job queue, vector database, streaming or production auth
+was introduced. Hosted POST returns a running UUID quickly; browser GET polling
+avoids multi-minute frontend/proxy requests. One worker at a time, 45-second HTTP,
+300-second hard process deadline, at most 26 calls/80 graph steps, one optional
+query reformulation per atom, no HTTP retries/fallback. Financial/rate/session
+bounds may stop earlier. See [operating policy](hosted-application.md).
 
-G4 proves exact quotation/source/offset integrity, **not legal entailment**. Offsets
-are Python Unicode code points, end-exclusive. The frontend renders the returned
-original string instead of reslicing UTF-16 text. The historical view reuses the
-same result cards with reviewer controls disabled and a prominent recorded-live
-notice; normal mock-only API/parser behavior remains isolated.
+Strict schemas, Pydantic and original claim offsets are checked independently.
+All persisted/displayed source quotations pass deterministic G4 and exact audited
+path validation. The LLM explanation is not the source quotation; integrity is not
+proof of legal entailment. Offsets are Unicode code points, end exclusive.
 
-Review writes require the existing explicit local setting and approved loopback
-browser origins; they append an override/note and preserve the original suggestion.
-This is a local student MVP, not production authentication or multi-user hosting.
-The historical milestone is not modified during presentation rehearsal.
+The normal mode endpoint distinguishes live, scripted mock and explicitly injected
+fake HTTPS tests. Hosted results omit mock scenario metadata. The historical viewer
+uses the fixed accepted UUID, read-only controls and original usage; no grant or
+worker executes on refresh. Groq and consumed experimental records remain intact.
 
-G0–G7 engineering, G8 provider safeguards and one real-provider success are preserved.
-G8 final human gold and twenty-case evaluation remain incomplete. A general live
-benchmark runner and unrestricted hosted UI are not implemented. Owner-authorized
-December 2–6 presentation preparation does not mark those criteria complete.
-See [demo runbook](presentation-demo-runbook.md), [evidence ledger](presentation-evidence.md)
-and [remaining checklist](presentation-checklist.md). The detailed G2–G7 boundaries
-below describe the existing modules and remain relevant.
+G8 human gold, genuine multi-hop qualification and paid twenty-case metrics remain
+open. G9 final evaluated report/recording/release is not declared complete. There
+is no current date-based scheduling. Existing detailed module boundaries follow.
 
 ## G2 storage boundary
 

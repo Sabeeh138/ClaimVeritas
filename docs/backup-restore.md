@@ -1,0 +1,40 @@
+# Private database backup and restoration
+
+Existing ignored backup: `artifacts/presentation-backup/postgres-20261202.dump`.
+SHA-256: `2fa454904b81b9ec761d2bd54a55af30febfc9aaef8b0b074e0799f8f087b73f`.
+Keep it private: it includes user-submitted text, experiment results and reviews.
+It is not a substitute for the separate ignored authorization/accounting journals.
+The authentic public demo export remains under `docs/presentation-assets/`.
+
+On 3 December, `scripts/check_backup_restore.py` restored this actual dump using
+`pg_restore --exit-on-error --no-owner --no-privileges` in a **new**, uniquely named
+PostgreSQL/pgvector container. Networking was disabled, no host ports or persistent
+volumes were attached, and PGDATA used tmpfs. The seven restored frozen table and four historical table
+full-row fingerprints matched the development baseline and migration was
+`0004_workflow_runs`. It contained 599 runs, 556 atomic results, 710 evidence spans
+and 53 review decisions. The disposable container was stopped/removed without `-v`.
+The development database and existing volume were never a restore target.
+
+Reproduce only with Docker running and the pinned image already cached:
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/check_backup_restore.py
+```
+
+The script checks the known backup checksum, creates only its own fresh isolated
+container and compares against `artifacts/final-mvp-before.json`. It refuses a
+different backup. For another machine, establish an independently checked expected
+source/history inventory before adapting the test; do not pretend a missing local
+baseline has been verified.
+
+For actual recovery, first preserve current data and journals. Restore into a new
+empty database/Compose project, verify migration, corpus hashes, G4 quotations,
+accepted run UUID and reviewer history, then separately approve switching the app
+connection. Never restore over the current development database or remove its
+volume as a troubleshooting shortcut. `--no-owner/--no-privileges` is appropriate
+to the separate local test; production role/security changes are outside this MVP.
+
+Safe stop/start of the normal demo is `docker compose stop`, then
+`docker compose up -d --no-build --pull never`. It keeps the original named volume.
+Missing accepted history is an explicit viewer error: use labelled real backup
+assets until recovery, never fabricate a run or reuse a consumed API allocation.

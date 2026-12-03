@@ -292,3 +292,32 @@ counts, not hidden reasoning. Owner-reported account caps fit declared usage;
 remaining credit/daily headroom still require fresh proof. Preserve the unapproved
 v1 draft and use v2 after tightening hosted test-injection guards. See
 `g8-openai-workflow-preparation.md`. No live call or G9 work is authorized here.
+
+
+## D017 — Final normal hosted integration and sequential benchmark policy
+
+Owner approved final MVP completion, superseding the prior presentation schedule.
+Reuse G5/G3/G4/G7 and the existing Responses protocol; no second model workflow.
+Hosted API uses 202/saved-run polling to avoid proxy timeouts. General 1–5 atom
+policy permits one evidence-driven reformulation each, up to 26 calls, 45-second
+HTTP/300-second isolated worker, zero HTTP retries/fallback, concurrency one.
+The 1,024 provider completion cap remains independent of G5's 8,192-byte JSON guard.
+Decomposition/reformulation allocation ceilings rise from the tiny diagnostic's
+2,048 to 4,096 to accommodate normal 1,500-character production input; selection
+24,064/assessment 7,168 remain unchanged. Required evidence is never pruned to fit.
+
+A shared exclusive/fsynced session journal and OS project lock serve web and
+benchmark execution; owner digest-bound fresh credit/quota/pricing confirmation
+is separate from preparation. Reserve actual serialized input bound per call,
+settle known conservative usage, retain unknown reservations and stop. Do not
+reserve all twenty worst cases in advance or infer the remaining balance. Replace
+fixed 65-second gaps only in this new policy with 65-second rolling admission
+below 90% of confirmed limits, further restricted by safe numeric provider headers.
+No old trial policy, historical grant, dataset or corpus is rewritten.
+
+The general benchmark runner uses normal API contracts, human-frozen datasets,
+claim text only, original-input top-five probe and independent saved G4 checks.
+Fake tests have separate identity/dispatch namespaces and cannot produce final
+real-model metrics. CV-11–15 revisions remain explicitly unapproved drafts; actual
+humans supply judgments. All new hosted dispatch remains disabled pending owner
+approval. See `hosted-application.md`, `evaluation.md` and final verification.

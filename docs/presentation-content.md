@@ -1,6 +1,6 @@
 # ClaimVeritas — presentation outline and speaker notes
 
-University presentation: **6 December 2026**. Suggested 8-minute talk plus a
+No date-based scheduling applies. Suggested 8-minute talk plus a
 2–3-minute demonstration/Q&A. These are content/notes, **not a completed slide deck**.
 Assign speakers with the team; no individual assignment is invented here.
 
@@ -37,8 +37,8 @@ flowchart LR
   G --> Q[G4 exact quotation verification]
   Q --> DB
   G --> M[Structured model adapter]
-  M --> OFF[Current UI: offline scripted model]
-  M -. Separately authorized scoped CLI .-> OA[OpenAI gpt-6.1-sol / low]
+  M --> OFF[Default UI: offline scripted model]
+  M -. Owner-authorized bounded normal workflow .-> OA[OpenAI gpt-6.1-sol / low]
   G --> SAVE[Validated verdict + persistence]
   SAVE --> DB
   DB --> H[Read-only historical API + Next.js view]
@@ -48,7 +48,8 @@ flowchart LR
 
 **Say:** “FastEmbed runs locally on CPU, producing 384-dimensional vectors. OpenAI
 is used for structured language-model operations, not embeddings. Fresh hosted
-execution stays scoped and separately authorized; normal UI submissions are mocked.”
+execution is implemented in the normal UI but requires a separately authorized
+bounded session. Default UI submissions remain explicitly mocked.”
 
 ## 4. What is agentic? (60 seconds)
 
@@ -131,10 +132,11 @@ limitations will be reported. Mock scores are not real-model accuracy.”
 
 Partial, frozen edition; twelve audited references; model-dependent interpretation;
 one successful real workflow; unadjudicated small benchmark; local deployment;
-current general UI uses mock assessments; general live benchmark runner pending.
+default UI uses mocks; normal hosted mode and the general runner are verified
+offline, with no newly authorized live web/benchmark execution.
 
 Next: owner-approved case qualification, independent human annotations/adjudication,
-bounded general runner and separately authorized small pilot; then honest final
+separately authorized web smoke and small benchmark batches; then honest final
 metrics. These do not block a transparent presentation of the verified engineering.
 
 ## Closing sentence

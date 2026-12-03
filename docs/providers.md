@@ -1,3 +1,13 @@
+# Hosted providers — current configuration and preserved history
+
+Current final integration uses OpenAI `gpt-6.1-sol` / low in the normal local
+application **only after separate session authorization**. Default Compose remains
+mock-only. No new provider call is authorized by the completion sprint. Read
+[normal hosted mode, budgets and configuration](hosted-application.md) for current
+operation. Groq adapters and all consumed experimental allocations remain intact.
+Earlier entries below are historical evidence, not current live permission or a
+statement that the newly implemented normal API remains incapable of hosted mode.
+
 # Hosted model configuration — G8-B1, 28 November 2026
 
 **Current presentation checkpoint, 2 December 2026:** OpenAI `gpt-6.1-sol` / low

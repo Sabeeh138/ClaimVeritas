@@ -63,11 +63,12 @@ workflow completed one authorized end-to-end run. Groq low-reasoning decompositi
 also succeeded historically. We have no comparative provider accuracy benchmark
 and do not claim one is universally better. There is no automatic provider fallback.
 
-**What does today's frontend really execute?** New submissions use explicitly
-scripted mock assessments with actual G3/G4 and persistence. `/presentation` reads
-the original hosted OpenAI result with fresh source/path validation and no inference.
-The hosted pipeline was executed through a separately authorized scoped CLI, not
-an unrestricted public live-model endpoint. These modes are labelled separately.
+**What does the frontend execute?** Default mode uses explicit scripted assessments
+with actual G3/G4 and persistence. The newly integrated normal OpenAI mode uses
+that same workflow for 1–5 atoms and one optional reformulation each, but remains
+disabled until a fresh bounded owner-approved session. It has been verified with
+fake HTTPS; a new real web smoke still needs separate authorization. `/presentation`
+reads the original successful hosted run and never dispatches a model request.
 
 **How do you measure accuracy?** Against frozen, independently annotated/adjudicated
 human references. The 20-case scorer includes failures in denominators, reports
@@ -100,5 +101,20 @@ paid request, fake a response or delete the database volume.
 **Main limitations?** A partial original edition, limited audited edge set,
 model-dependent legal interpretation, small non-held-out/unadjudicated benchmark,
 only one complete real-provider success, and a local MVP rather than production SaaS.
-Remaining general hosted UI/benchmark execution and independent-machine rehearsal
-must not be described as already completed.
+Normal hosted UI and the general runner are implemented/tested offline; their new
+paid execution, human gold, final metrics and independent-machine rehearsal remain open.
+
+
+**How is normal web latency bounded?** Hosted POST creates a saved running UUID
+and returns HTTP 202. The browser polls GET state, with short read timeouts, instead
+of holding a long HTTP request. The same isolated worker has a 300-second hard cap;
+provider requests have 45-second deadlines. Closing/reloading does not authorize
+another run. A 65-second rolling rate-admission policy replaces the old experiment's
+fixed gaps only when confirmed account limits fit; it is not a bypass of quotas.
+
+**How can the benchmark fit limited credit?** Reserve the actual serialized request
+bound plus completion cap, settle known conservative usage, retain unknown reserves
+and stop on limits. Admit cases sequentially under a cumulative session cap, rather
+than requiring all twenty worst-case reserves up front. Actual cost varies by atom
+count/reformulation/context. The proposed initial $3.20 envelope is conditional on
+fresh owner credit and separate staged authorization, not a guarantee or expenditure.
