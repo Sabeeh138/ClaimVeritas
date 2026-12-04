@@ -1,5 +1,12 @@
 # G8 revised evaluation protocol — AI-assisted, human-validated
 
+**Actual candidate reviews received, 4 December 2026:** both supplied reviews in `ReviewJsonAI/` now
+import successfully after separately logged mechanical repairs: 20 cases each,
+64 verified source spans, 18/20 verdict agreements. Actual owner decisions are
+still blank; no freeze or provider request. See `g8-ai-review-import.md`
+and `artifacts/ai-review-import-v1/owner-adjudication.html`. Do not regenerate
+these completed reviews. Earlier preparation-only statements below are historical.
+
 4 December 2026. Owner explicitly approved an alternative because the two human
 reviewers and distinct human adjudicator are unavailable. The old protocol and
 artifacts remain historical/usable; this does **not** retroactively satisfy or
@@ -130,3 +137,12 @@ new submissions remain mock/scripted. No production workflow/API/retrieval/G4,
 frontend, corpus, embedding, candidate or previous human-form file changed.
 Working-tree credential scan checked 329 intended project files with zero matches;
 both decompressed packet contents also match no local credential values.
+
+
+AI-candidate qualification correction at actual import: a reviewer may preserve
+verified necessary multi-provision premises while explicitly declining audited
+multi-hop eligibility (false genuine flag, no path, explicit rationale). Only the
+AI candidate validator admits that negative opinion. Original human and final
+owner validators remain strict; such a final multi-hop case cannot freeze. No
+source, unreviewed-edge or evidence-group check was relaxed. See the import report
+for CV-14 and the two added synthetic regression cases.

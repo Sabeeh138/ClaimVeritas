@@ -111,6 +111,8 @@ Hosted POST returns HTTP 202 and a run UUID; the frontend polls saved state inst
 of holding a multi-minute proxy request. GET polling never dispatches. A browser
 failure means **load the saved UUID**, not create a replacement paid run.
 
+Both actual AI reviews are now imported; [owner adjudication handoff](docs/g8-ai-review-import.md) is the next step. No case approvals or frozen benchmark exist yet.
+
 [Evaluation methodology and runner](docs/evaluation.md) documents the general
 bounded runner and existing deterministic scorer. Original candidates are untouched;
 the owner-approved [AI-assisted protocol](docs/g8-ai-assisted-protocol.md) now

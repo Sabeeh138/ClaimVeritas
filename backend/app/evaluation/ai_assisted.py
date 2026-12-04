@@ -117,7 +117,13 @@ def validate_form(dataset, form, role, snapshot):
                 or any(c not in "0123456789abcdef" for c in value)
             ):
                 raise ValueError("Prompt and original submission hashes required")
-    validate_rows(dataset, form["cases"], snapshot, set(expected["cases"][0]))
+    validate_rows(
+        dataset,
+        form["cases"],
+        snapshot,
+        set(expected["cases"][0]),
+        candidate_qualification=role in ROLES[:2],
+    )
     for row in form["cases"]:
         if not isinstance(row["uncertainty"], str):
             raise ValueError("Uncertainty must be explicit text")

@@ -90,7 +90,7 @@ def validate_form(dataset, form, role, snapshot):
     return form
 
 
-def validate_rows(dataset, rows, snapshot, expected_keys):
+def validate_rows(dataset, rows, snapshot, expected_keys, *, candidate_qualification=False):
     """Shared mechanical evidence checks; declares no human or AI authorship."""
     sections = {s["id"]: s for s in snapshot["sections"]}
     validate(dataset, sections)
@@ -189,9 +189,15 @@ def validate_rows(dataset, rows, snapshot, expected_keys):
             distinct_groups = any(
                 a.isdisjoint(b) for i, a in enumerate(root_groups) for b in root_groups[i + 1 :]
             )
+            # An AI candidate may honestly find cross-provision reasoning necessary
+            # while rejecting this benchmark's audited traversal qualification.
+            # Final owner/human reference validation never enables this exception.
+            qualified_path = row["genuine_multi_hop"] and bool(edges)
+            declined_candidate = (
+                candidate_qualification and row["genuine_multi_hop"] is False and not path
+            )
             if (
-                not row["genuine_multi_hop"]
-                or not edges
+                not (qualified_path or declined_candidate)
                 or len(groups) < 2
                 or len(roots) < 2
                 or not distinct_groups

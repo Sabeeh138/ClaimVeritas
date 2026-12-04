@@ -159,6 +159,48 @@ def test_unknown_family_does_not_count_as_a_different_family(source):
     assert not comparison["different_model_families_reported"]
 
 
+def test_ai_negative_path_qualification_is_preserved_but_cannot_freeze_as_gold(source):
+    d = candidates()
+    forms, approval = synthetic(d, source)
+    row = forms[0]["cases"][10]
+    row.update(
+        genuine_multi_hop=False,
+        reference_ids=[],
+        why_single_provision_insufficient="SYNTHETIC: multiple provisions; audited route rejected.",
+    )
+    ai.validate_form(d, forms[0], ai.ROLES[0], source)
+    forms[2]["reviewed_ai_form_sha256"] = [digest(f) for f in forms[:2]]
+    forms[2]["cases"][10].update(
+        deepcopy(row),
+        human_approved=True,
+        source_inspected=True,
+        adjudication_action="resolve_disagreement",
+        adjudication_note="Synthetic owner response, not actual gold.",
+    )
+    with pytest.raises(ValueError, match="Multi-hop"):
+        ai.freeze(d, *forms, approval, source)
+    forms[2]["cases"][10].update(
+        deepcopy(forms[1]["cases"][10]),
+        human_approved=True,
+        source_inspected=True,
+        adjudication_action="resolve_disagreement",
+        adjudication_note="Synthetic explicit qualification decision.",
+    )
+    assert ai.freeze(d, *forms, approval, source)["status"] == "frozen"
+
+
+def test_negative_candidate_still_rejects_unreviewed_edges_and_missing_premises(source):
+    d = candidates()
+    forms, _ = synthetic(d, source)
+    row = forms[0]["cases"][10]
+    row.update(genuine_multi_hop=False, reference_ids=["not-audited"])
+    with pytest.raises(ValueError):
+        ai.validate_form(d, forms[0], ai.ROLES[0], source)
+    row.update(reference_ids=[], evidence_groups=[])
+    with pytest.raises(ValueError):
+        ai.validate_form(d, forms[0], ai.ROLES[0], source)
+
+
 def test_import_calculates_source_offsets_without_changing_judgments(source):
     d = candidates()
     forms, _ = synthetic(d, source)

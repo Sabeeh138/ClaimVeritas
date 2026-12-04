@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. G8 AI-assisted human-validated references/paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
+> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. Both actual AI reviews are imported (20 cases each, 64 verified source spans); owner adjudication/reference freeze, paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1366,3 +1366,36 @@ historical at their recorded checkpoints, superseded here for current status.
 No live API, paid review, benchmark grant, GitHub push/CI change or corpus/embedding
 mutation. The original two-independent-human criterion is not retroactively met;
 the approved alternative is explicit, inspectable and carries its limitations.
+
+
+## Actual AI review import and adjudication handoff — 4 December 2026
+
+- [x] Verify accepted fd7ea9d; locate ReviewJsonAI/ai_reviewer_a.json and
+  ai_reviewer_b.json, copy raw bytes unchanged and record SHA-256 inventories.
+- [x] Validate both exact twenty-ID/claim/source/dataset bindings; record supplied
+  model/context/blindness declarations without inventing precision/authentication.
+- [x] Log 77 mechanical field repairs: 46 group wrappers with already-declared
+  relationships, 25 B harmless-format quote restorations, B CV-06 offset 103→65,
+  five duplicated-prefix IDs in B CV-13. No verdict/note/uncertainty/declaration changed.
+- [x] Preserve A's CV-14 negative graph qualification; narrow candidate-only
+  validator correction admits dissent, while final owner/human freeze stays strict.
+- [x] Import A 20/20 with 39 verified spans; B 20/20 with 25. Compare: 18 verdict
+  agreements; CV-03/CV-16 disagree, CV-14 qualification differs, three logical-form
+  and eleven exact-span differences. No disagreement is hidden or auto-approved.
+- [x] Generate owner HTML/Markdown report, full root source contexts, blank decision
+  shorthand sheet and existing blank owner form bound to exact checked-review hashes.
+  Structural check: 20 case sections, 64 quotations, no executable scripts/iframes.
+  Browser file-protocol preview blocked and not bypassed; visual rendering not claimed.
+- [x] Focused evaluation/runner/quotation regression 152 passed (26.53 s), including
+  negative candidate dissent versus final strict freeze. No repetitive full regression.
+- [ ] Actual owner source inspection and case-by-case decisions for all twenty;
+  resolve CV-03/14/16 honestly, not by forcing the intended selection category.
+- [ ] Owner confirms actual prompt/context/model metadata and adopts exact proposed-v2
+  checksum or authorizes a versioned material revision. No original candidate edited.
+- [ ] Validate/freeze actual AI-assisted human-validated references, then prepare a
+  separately authorized paid batch. $3.00 total / first $1.00 remain proposals.
+
+See docs/g8-ai-review-import.md and artifacts/ai-review-import-v1/DECISIONS.txt.
+Raw reviews preserved in both original ReviewJsonAI and ignored byte-identical raw
+copies. No human approval, frozen dataset, financial allocation/grant, provider
+request, GitHub push or CI change. Unrelated README/tmp work remains preserved.

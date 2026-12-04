@@ -1,5 +1,12 @@
 # G8 current status — live web validation complete, benchmark blocked
 
+**Actual AI review import, 4 December 2026:** both supplied reviews in `ReviewJsonAI/` now
+import successfully after separately logged mechanical repairs: 20 cases each,
+64 verified source spans, 18/20 verdict agreements. Actual owner decisions are
+still blank; no freeze or provider request. See `g8-ai-review-import.md`
+and `artifacts/ai-review-import-v1/owner-adjudication.html`. Do not regenerate
+these completed reviews. Earlier preparation-only statements below are historical.
+
 **4 December 2026 — approved alternative annotation preparation:** two AI candidate
 reviews in separate blind contexts plus one actual owner validating all twenty
 cases. Explicit provenance, source-checked import, readable comparison and guarded
