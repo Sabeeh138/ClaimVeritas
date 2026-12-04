@@ -16,7 +16,14 @@ from app.core.budget import BudgetDenied
 from app.core.groq_diagnostic_trial import _write_exclusive
 from app.core.groq_workflow_guard import digest as policy_digest
 from app.core.groq_workflow_guard import read_record
-from app.core.openai_session import make_policy, prepare
+from app.core.model_diagnostics import ModelDiagnostics
+from app.core.openai_offline import OpenAICall
+from app.core.openai_session import (
+    BenchmarkSessionPolicy,
+    contained_decomposition,
+    make_policy,
+    prepare,
+)
 from app.evaluation.annotations import validate_frozen
 from app.evaluation.benchmark import digest
 from app.evaluation.records import model_input, normalize
@@ -70,6 +77,8 @@ def prepare_batch(
     max_tokens,
     max_run_tokens,
     mode="hosted",
+    benchmark_cohort_id=None,
+    case_failure_policy=None,
 ):
     snapshot = load_snapshot(root / "data")
     if mode == "hosted":
@@ -84,8 +93,14 @@ def prepare_batch(
             for i in ids
         ],
     )
+    recovery = {}
+    if benchmark_cohort_id is not None or case_failure_policy is not None:
+        recovery = dict(
+            benchmark_cohort_id=benchmark_cohort_id, case_failure_policy=case_failure_policy
+        )
     policy = make_policy(
         root,
+        **recovery,
         mode=mode,
         max_runs=len(ids),
         max_requests=max_requests,
@@ -101,6 +116,50 @@ def prepare_batch(
     directory = prepare(root, policy)
     _write_exclusive(directory / "benchmark.json", batch)
     return policy
+
+
+def contained_case_failure(store, result, receipt):
+    """Continue only a terminal decomposition-only failure with an exact ledger match."""
+    if not isinstance(store.policy, BenchmarkSessionPolicy) or result.get("status") != "failed":
+        return False
+    run_id = result.get("run_id")
+    local = store.accounting(run_id)
+    ledger = receipt.get("ledger", {})
+    if (
+        not receipt.get("execution_finished")
+        or not receipt.get("ready_for_next")
+        or local["unknown_usage_requests"]
+        or local["outstanding_micro_usd"]
+        or any(ledger.get(k) != v for k, v in local.items())
+        or local["slots_consumed"] != 1
+    ):
+        return False
+    entries = [e for e in store.entries() if e["run_id"] == run_id]
+    call = OpenAICall.model_validate(entries[0]["outcome"])
+    if ledger.get("calls") != [call.model_dump(mode="json")]:
+        return False
+    diag = call.diagnostics or ModelDiagnostics()
+    codes = set(result.get("errors", []))
+    expected = diag.failure_category
+    ambiguous = (
+        call.status == "validated"
+        and diag.ambiguous is True
+        and diag.offsets_verified is True
+        and diag.provider_completion_status == "completed"
+        and codes == {"ambiguous_decomposition"}
+    )
+    rejected = (
+        call.status == "failed"
+        and codes == {expected}
+        and contained_decomposition(store.policy, call.operation, diag, call.usage)
+    )
+    return (
+        call.http_status == 200
+        and call.operation == "Decomposition"
+        and call.usage is not None
+        and (ambiguous or rejected)
+        and not (store.directory / "stopped.json").exists()
+    )
 
 
 def execute_batch(
@@ -143,6 +202,8 @@ def execute_batch(
             )
             continue
         namespace = "offline-fake-" + store.session_id if fake else "hosted"
+        if isinstance(store.policy, BenchmarkSessionPolicy):
+            namespace += "/cohort-" + store.policy.benchmark_cohort_id
         guard = (
             root
             / "artifacts/benchmark-dispatch"
@@ -195,6 +256,9 @@ def execute_batch(
         row = normalize(
             case, result, snapshot, quote_check, ledger=receipt["ledger"], retrieval_probe=retrieval
         )
+        may_continue = row["status"] != "completed" and contained_case_failure(
+            store, result, receipt
+        )
         saved = dict(
             result=result,
             receipt=receipt,
@@ -203,6 +267,15 @@ def execute_batch(
             readback_verified=True,
             mode="offline_fake" if fake else "hosted",
         )
+        if isinstance(store.policy, BenchmarkSessionPolicy):
+            saved["failure_disposition"] = (
+                "contained_decomposition_no_retry"
+                if may_continue
+                else "none"
+                if row["status"] == "completed"
+                else "session_stop"
+            )
+            saved["benchmark_cohort_id"] = store.policy.benchmark_cohort_id
         _write_exclusive(result_file, saved)
         index.append(
             dict(
@@ -212,8 +285,12 @@ def execute_batch(
                 retrieval_probe=retrieval,
             )
         )
-        # Persist the failed case before stopping. Unknown usage stays reserved.
-        if row["status"] != "completed" or (store.directory / "stopped.json").exists():
+        # Persist all failures. Only the explicitly bound v2 policy can continue,
+        # after independently checking the terminal run and durable usage ledger.
+        if (store.directory / "stopped.json").exists():
+            break
+        if row["status"] != "completed" and not may_continue:
+            store.stop("case_failure_not_contained")
             break
     return index
 

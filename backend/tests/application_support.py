@@ -82,12 +82,12 @@ class Responder:
         assert body["text"]["format"]["strict"] is True
         assert body["max_output_tokens"] == 1024 and body["reasoning"]["effort"] == "low"
         payload = json.loads(body["input"].rpartition("\n")[2])
-        if name == "Decomposition":
+        if name == "PassageDecomposition":
             claim = payload["input"]
             parts = claim.split("\n")
             start, atoms = 0, []
             for part in parts:
-                atoms.append(dict(text=part, start=start, end=start + len(part)))
+                atoms.append(dict(text=part))
                 start += len(part) + 1
             value = dict(claims=atoms, ambiguous=False)
         elif name == "Selection":

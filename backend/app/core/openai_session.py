@@ -67,6 +67,53 @@ class SessionPolicy(StrictModel):
         return self
 
 
+class BenchmarkSessionPolicy(SessionPolicy):
+    """Explicit new evaluation cohort; never reinterpret historical v1 manifests."""
+
+    version: Literal[2] = 2
+    benchmark_cohort_id: str
+    case_failure_policy: Literal["continue_contained_decomposition_only_v1"]
+    pricing_checked_on: Literal["2026-12-05"] = "2026-12-05"
+
+    @model_validator(mode="after")
+    def benchmark_bounds(self):
+        UUID(self.benchmark_cohort_id)
+        if not self.dataset_sha256 or not self.batch_manifest_sha256:
+            raise ValueError("Version 2 requires a benchmark dataset and batch")
+        return self
+
+
+def parse_policy(value):
+    cls = BenchmarkSessionPolicy if value.get("version") == 2 else SessionPolicy
+    return cls.model_validate(value)
+
+
+# A narrow allowlist: only decomposition output validation, never provider,
+# accounting, credential, timeout, context, citation or budget failures.
+CONTAINED_DECOMPOSITION_FAILURES = frozenset(
+    {
+        "structured_output_invalid_json",
+        "structured_schema_invalid",
+        "structured_pydantic_invalid",
+        "decomposition_boundaries_invalid",
+        "decomposition_text_mismatch",
+        "decomposition_spans_overlap_or_unordered",
+        "decomposition_passage_ambiguous",
+        "decomposition_coverage_invalid",
+    }
+)
+
+
+def contained_decomposition(policy, operation, diagnostic, usage):
+    return (
+        isinstance(policy, BenchmarkSessionPolicy)
+        and operation == "Decomposition"
+        and diagnostic.failure_category in CONTAINED_DECOMPOSITION_FAILURES
+        and diagnostic.provider_completion_status == "completed"
+        and usage is not None
+    )
+
+
 class OwnerApproval(StrictModel):
     manifest_sha256: str
     approved_at: float = Field(ge=0, allow_inf_nan=False)
@@ -130,7 +177,8 @@ def make_policy(root, **limits):
     from app.ingestion.snapshot import load_snapshot
 
     files = sorted((root / "backend/app").rglob("*.py"))
-    return SessionPolicy(
+    cls = BenchmarkSessionPolicy if "benchmark_cohort_id" in limits else SessionPolicy
+    return cls(
         session_id=str(uuid4()),
         bindings={
             str(p.relative_to(root)).replace("\\", "/"): digest(p.read_text(encoding="utf-8"))
@@ -142,7 +190,7 @@ def make_policy(root, **limits):
 
 
 def prepare(root, policy):
-    policy = SessionPolicy.model_validate(policy.model_dump())
+    policy = parse_policy(policy.model_dump())
     directory = Path(root) / "artifacts/openai-sessions" / policy.session_id
     _write_exclusive(directory / "manifest.json", policy.model_dump(mode="json"))
     _write_exclusive(
@@ -157,16 +205,14 @@ class SessionStore:
         self.root = Path(root)
         self.session_id = str(UUID(str(session_id)))
         self.directory = self.root / "artifacts/openai-sessions" / self.session_id
-        self.policy = SessionPolicy.model_validate(read_record(self.directory / "manifest.json"))
+        self.policy = parse_policy(read_record(self.directory / "manifest.json"))
         if self.policy.session_id != self.session_id:
             raise BudgetDenied("Session identity mismatch")
         self.manifest_digest = digest(self.policy.model_dump(mode="json"))
 
     def verify(self, *, now=None):
         now = time.time() if now is None else now
-        if self.policy != SessionPolicy.model_validate(
-            read_record(self.directory / "manifest.json")
-        ):
+        if self.policy != parse_policy(read_record(self.directory / "manifest.json")):
             raise BudgetDenied("Changed session policy")
         for name, expected in self.policy.bindings.items():
             path = self.root / name

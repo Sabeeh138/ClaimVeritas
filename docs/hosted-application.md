@@ -138,3 +138,12 @@ raw rejected response, hidden reasoning or authorization file. HTTP 429, refusal
 incomplete/invalid output, missing usage, budget/timeout/source failure stop further
 dispatch; G5 routes to review or a failed run. One query reformulation is a new
 bounded reasoning stage after inadequate evidence, **not** an HTTP retry.
+
+The separately authorized version-2 benchmark policy is narrower than a general
+continuation mode: only a terminal, fully accounted decomposition-output failure
+can allow the next case, with no retry of the failed case. All other safety stops
+remain. Normal web/version-1 policies retain their existing behavior. The normal
+OpenAI decomposition wire now requests exact passages; Python derives unique
+Unicode offsets before returning the unchanged G5/API contracts. See
+`g8-decomposition-recovery.md` for exact matching and policy requirements. Neither
+this documentation nor a prepared manifest enables live inference.

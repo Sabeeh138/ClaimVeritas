@@ -53,7 +53,7 @@ def test_normal_application_path(scenario, atoms, monkeypatch):
     options = dict(max_run_micro_usd=1000) if scenario == "budget" else {}
     store = session(**options)
     fake = FakeOpenAIHTTPS(Responder(scenario), timeout_limit=45)
-    statement = "\n".join([CLAIM] * atoms)
+    statement = "\n".join(f"Part {i + 1}: {CLAIM}" for i in range(atoms))
     run_id = uuid4()
     with repository() as repo:
         hosted = HostedService(

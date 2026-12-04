@@ -21,6 +21,10 @@ def main():
     parser.add_argument("--dataset", required=True, type=Path)
     parser.add_argument("--ids", nargs="+")
     parser.add_argument("--session")
+    parser.add_argument("--benchmark-cohort-id")
+    parser.add_argument(
+        "--case-failure-policy", choices=["continue_contained_decomposition_only_v1"]
+    )
     parser.add_argument("--max-micro-usd", type=int, default=1000000)
     parser.add_argument("--max-run-micro-usd", type=int, default=300000)
     parser.add_argument("--max-requests", type=int, default=78)
@@ -38,6 +42,8 @@ def main():
             max_requests=args.max_requests,
             max_tokens=args.max_tokens,
             max_run_tokens=args.max_run_tokens,
+            benchmark_cohort_id=args.benchmark_cohort_id,
+            case_failure_policy=args.case_failure_policy,
         )
         store = SessionStore(ROOT, p.session_id)
         print(
@@ -77,6 +83,11 @@ def main():
     print(
         json.dumps(dict(records_index=str(output), cases=len(index), accounting=store.accounting()))
     )
+    # Saving a failed case is not successful completion of the scheduled batch.
+    # Contained failures may finish the batch; a session safety stop must be nonzero.
+    batch = json.loads((store.directory / "benchmark.json").read_text(encoding="utf-8"))
+    if (store.directory / "stopped.json").exists() or len(index) != len(batch["cases"]):
+        raise SystemExit(2)
 
 
 if __name__ == "__main__":

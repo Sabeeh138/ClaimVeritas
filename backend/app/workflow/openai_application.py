@@ -17,9 +17,9 @@ from app.core.model_diagnostics import ModelDiagnostics, ModelOutputFailure, rej
 from app.core.openai_http import OpenAIHTTPTransport
 from app.core.openai_offline import FakeOpenAIHTTPS, OpenAICall, validated_output, validated_usage
 from app.core.openai_preparation import request_body
-from app.core.openai_session import INPUT_CAPS, SessionStore
+from app.core.openai_session import INPUT_CAPS, SessionStore, contained_decomposition
 from app.ingestion.snapshot import load_snapshot
-from app.workflow.decomposition import offset_failure
+from app.workflow.decomposition import PassageDecomposition, resolve_passages
 from app.workflow.evidence_prompt import compact_prompt
 from app.workflow.offline import corpus_dependencies
 from app.workflow.openai_workflow_trial import bounded_exchange
@@ -114,9 +114,19 @@ class ApplicationClient:
                 raise BudgetDenied("Worker parent is unavailable")
             if self.store.policy.mode == "hosted" and parent is None:
                 raise BudgetDenied("Hosted requests require the isolated application worker")
-            body = request_body(
-                prompt, response_schema, "gpt-6.1-sol", 1024, reasoning_effort="low"
+            wire_schema = (
+                PassageDecomposition if response_schema is Decomposition else response_schema
             )
+            if response_schema is Decomposition:
+                instruction, separator, payload = prompt.rpartition("\n")
+                prompt = (
+                    instruction
+                    + " Copy each atomic passage exactly from the input; do not rewrite it. "
+                    "Python locates passages and calculates offsets. Each passage must occur "
+                    "exactly once. Preserve conjunctions, punctuation, negation and all "
+                    "non-whitespace input in the original order." + separator + payload
+                )
+            body = request_body(prompt, wire_schema, "gpt-6.1-sol", 1024, reasoning_effort="low")
             body.update(service_tier="default", stream=False)
             wire = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
             bound = len(wire) + 512
@@ -168,18 +178,15 @@ class ApplicationClient:
             record.accounted_micro_usd = (
                 record.usage.input_tokens * 5 + record.usage.output_tokens * 10
             )
-            result = validated_output(status, response, response_schema, diagnostics=diagnostic)
+            result = validated_output(status, response, wire_schema, diagnostics=diagnostic)
             if response_schema is Decomposition:
                 diagnostic.stage = "offsets"
-                failure = offset_failure(result, self.claim)
+                diagnostic.atomic_claim_count = len(result.claims)
+                diagnostic.ambiguous = result.ambiguous
+                result, failure = resolve_passages(result, self.claim)
                 diagnostic.offsets_verified = failure is None
                 if failure:
-                    raise reject(
-                        diagnostic,
-                        "decomposition_coverage_invalid"
-                        if failure == "incomplete_decomposition"
-                        else "decomposition_offsets_invalid",
-                    )
+                    raise reject(diagnostic, failure)
                 # Normal G5 handles ambiguous and 1-5 claim outputs. No trial profile.
             diagnostic.stage, record.status = "complete", "validated"
             return result
@@ -194,7 +201,13 @@ class ApplicationClient:
                 diagnostic.failure_category = "provider_usage_invalid"
             else:
                 diagnostic.failure_category = "provider_transport_failure"
-            self.store.stop(diagnostic.failure_category)
+            if not contained_decomposition(
+                self.store.policy,
+                response_schema.__name__,
+                diagnostic,
+                record.usage if record is not None else None,
+            ):
+                self.store.stop(diagnostic.failure_category)
             raise ModelOutputFailure(diagnostic) from None
         finally:
             if record is not None:

@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Functional hosted web workflow and general runner remain implemented; exploratory AI-only references are frozen unchanged. On 5 December the owner authorized all three exact manifests and freshly confirmed account sufficiency. Execution stopped safely in batch 1: CV-01 SUPPORTED with G4/save/read-back; CV-07 failed decomposition input-offset validation. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard estimate; $0.013545 conservative settlement). Eighteen cases were not executed; all three scopes are closed and mock mode restored. Partial diagnostic tables/charts are exported, not a completed twenty-case benchmark. G8 completion is blocked by the safety failure; no retry, replacement allocation or further paid call is authorized. Original human-gold criteria remain unmet under the selected exploratory method. Recording, independent reproduction proof/disclosure and final measured release remain pending.**
+> State: **The prior partial benchmark remains preserved and closed (CV-01 completed, CV-07 decomposition validation failed). A generic offline exact-passage decomposition correction and explicit version-2 contained-decomposition failure policy are verified: 787 clean selected-regression tests plus 3 CLI safety tests pass. Frozen source, reference annotations and historical artifacts/rows are unchanged; default application mode remains mock. Fresh full twenty-case cohort manifests are being prepared on the corrected implementation; no new live execution or spending is authorized. G8 measured completion, final results/report, recording and release remain pending; original independent-human-gold criteria remain unmet. See docs/g8-decomposition-recovery.md.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1576,3 +1576,35 @@ See docs/g8-real-benchmark-partial.md and
 evaluation/results/exploratory-v1-partial/README.md. This is a preserved failed
 execution with one valid completed case, not completion of the twenty-case benchmark.
 Original independent-human/human-validation criteria remain openly unmet.
+
+
+### 5 December 2026 — Generic decomposition reliability and benchmark recovery (offline)
+
+- [x] Investigate the retained failure without reconstructing discarded output.
+  HTTP/schema/Pydantic success does not identify the failed bounds/text/order/
+  coverage subcheck. Synthetic fixtures reproduce generic failure classes.
+- [x] Ask the normal OpenAI adapter for strict exact input passages and derive
+  unique Unicode offsets in Python. Reject missing/repeated/overlapping/unordered
+  or incomplete passages; preserve 1–5 atoms, all non-whitespace coverage, original
+  G5/API offsets, G3, G4 and normal assessment/persistence contracts.
+- [x] Add precise content-free diagnostic categories; retain no raw rejected output
+  or hidden reasoning. Preserve the normal failed/NEEDS_REVIEW route.
+- [x] Implement separately versioned, explicit contained-decomposition-only case
+  continuation. Known complete usage, terminal run, exact independent ledger and
+  released worker required; no failed-case retry. Provider, usage, budget, source,
+  timeout and all other failures stop the session. CLI safety stops exit nonzero.
+- [x] Verify 787 tests (all unit tests then present plus selected database/cached-model
+  API/benchmark/quote/retrieval/historical-readback integrations), zero skips, plus
+  3 CLI status tests. This is not a rerun claim for all repository opt-ins.
+  Ruff, OpenAPI, ESLint/TypeScript, source/reference validators and Docker/API/UI
+  smoke pass. See docs/g8-decomposition-recovery.md for exact commands/failures.
+- [x] Compare 1,619 protected historical files, seven frozen tables and all prior
+  rows against the pre-change baseline. New fake-only integration records appended;
+  no prior artifacts/allocations/rows changed. Three old manifest digests/closed
+  scopes and authentic saved demonstrations remain intact. Main mode mock/no key.
+- [ ] Prepare and independently verify the new full twenty-case cohort manifests
+  after committing this verified implementation; do not combine prior predictions.
+- [ ] Obtain separate digest-bound owner execution approval and fresh account
+  evidence. Proposed ceiling remains $3; no live call, grant, push or CI change.
+- [ ] Execute/score the newly authorized cohort, disclose benchmark development
+  exposure, then finish measured reporting, recording and release requirements.

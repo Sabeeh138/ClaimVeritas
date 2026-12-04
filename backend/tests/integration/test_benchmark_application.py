@@ -1,11 +1,13 @@
 """The general runner exercises normal API, graph, cached G3, G4 and saved PG results."""
 
 import json
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from app.api.application import ApplicationService, HostedService
+from app.core.budget import BudgetDenied
 from app.core.openai_offline import FakeOpenAIHTTPS
 from app.core.openai_session import SessionStore
 from app.evaluation.runner import execute_batch, prepare_batch
@@ -23,13 +25,35 @@ pytestmark = [
 ]
 
 
-@pytest.mark.parametrize("scenario", ["supported", "rate_limit", "two_cases"])
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "supported",
+        "rate_limit",
+        "two_cases",
+        "contained_then_success",
+        "ambiguous_then_success",
+        "missing_usage_stop",
+        "incomplete_stop",
+    ],
+)
 def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
     dataset = candidates()
+    recovery = scenario.endswith("then_success") or scenario.endswith("_stop")
+    two_cases = scenario == "two_cases" or recovery
+    options = (
+        dict(
+            benchmark_cohort_id=str(uuid4()),
+            case_failure_policy="continue_contained_decomposition_only_v1",
+        )
+        if recovery
+        else {}
+    )
     policy = prepare_batch(
         ROOT,
         dataset,
-        ["CV-11", "CV-01"] if scenario == "two_cases" else ["CV-11"],
+        ["CV-11", "CV-01"] if two_cases else ["CV-11"],
+        **options,
         mode="offline_fake_application",
         max_micro_usd=600000,
         max_run_micro_usd=300000,
@@ -39,9 +63,28 @@ def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
     )
     store = SessionStore(ROOT, policy.session_id)
     authorize_fake(store)
-    fake = FakeOpenAIHTTPS(
-        Responder("benchmark" if scenario == "two_cases" else scenario), timeout_limit=45
-    )
+    responder = Responder("benchmark" if two_cases else scenario)
+    first = True
+
+    def respond(body):
+        nonlocal first
+        status, envelope = responder(body)
+        if recovery and first:
+            first = False
+            if scenario == "missing_usage_stop":
+                envelope.pop("usage")
+            elif scenario == "incomplete_stop":
+                envelope["status"] = "incomplete"
+            else:
+                value = json.loads(envelope["output"][0]["content"][0]["text"])
+                if scenario == "contained_then_success":
+                    value["claims"][0]["text"] = "PRIVATE FABRICATED DEVELOPMENT PASSAGE"
+                else:
+                    value["ambiguous"] = True
+                envelope["output"][0]["content"][0]["text"] = json.dumps(value)
+        return status, envelope
+
+    fake = FakeOpenAIHTTPS(respond, timeout_limit=45)
     with repository() as repo:
         hosted = HostedService(
             repo.connection.engine, store=store, fake=fake, executor=execute_inline
@@ -74,20 +117,34 @@ def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
                 )
 
             index = execute_batch(ROOT, dataset, store, api, probe, quote)
-            assert len(index) == (2 if scenario == "two_cases" else 1)
+            assert len(index) == (2 if two_cases and not scenario.endswith("_stop") else 1)
             saved = json.loads(open(index[0]["path"], encoding="utf-8").read())
             assert saved["readback_verified"]
             assert saved["scoring_record"]["status"] == (
-                "failed" if scenario == "rate_limit" else "completed"
+                "failed" if scenario == "rate_limit" or recovery else "completed"
             ), saved["scoring_record"]
-            assert saved["scoring_record"]["dispatch_count"] == min(3, len(fake.wires))
+            assert saved["scoring_record"]["dispatch_count"] == (
+                1 if recovery else min(3, len(fake.wires))
+            )
             if scenario == "two_cases":
                 assert len(fake.wires) == 6
                 assert store.accounting()["slots_consumed"] == 6
                 assert store.accounting()["outstanding_micro_usd"] == 0
+            if scenario.endswith("then_success"):
+                assert len(fake.wires) == 4  # failed case once, then three normal stages
+                second = json.loads(open(index[1]["path"], encoding="utf-8").read())
+                assert second["scoring_record"]["status"] == "completed"
+                assert not (store.directory / "stopped.json").exists()
+                assert "PRIVATE" not in json.dumps(saved)
+            if scenario.endswith("_stop"):
+                assert len(fake.wires) == 1 and (store.directory / "stopped.json").exists()
             assert saved["scoring_record"]["initial_top5"]
             before = len(fake.wires)
-            assert execute_batch(ROOT, dataset, store, api, probe, quote) == index
+            if scenario.endswith("_stop"):
+                with pytest.raises(BudgetDenied):
+                    execute_batch(ROOT, dataset, store, api, probe, quote)
+            else:
+                assert execute_batch(ROOT, dataset, store, api, probe, quote) == index
             assert len(fake.wires) == before
             assert not any(
                 b"gold_verdict" in wire or b"candidate_sections" in wire for wire in fake.wires
