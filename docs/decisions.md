@@ -321,3 +321,20 @@ Fake tests have separate identity/dispatch namespaces and cannot produce final
 real-model metrics. CV-11–15 revisions remain explicitly unapproved drafts; actual
 humans supply judgments. All new hosted dispatch remains disabled pending owner
 approval. See `hosted-application.md`, `evaluation.md` and final verification.
+
+
+## D018 — Explicit alternative annotation provenance, owner approved 4 December 2026
+
+Teammates are unavailable. Preserve the original independent-human-v2 protocol,
+forms and declarations; do not falsely satisfy them. Implement a separate
+ai-assisted-human-validated-v1 workflow: two source-only blind AI candidates,
+preferably different families, then actual owner source inspection and approval
+of all twenty cases. Record exact identities/context and raw/prompt/review hashes;
+no automatic consensus approval. Final provenance explicitly denies independently
+human-generated gold. Shared deterministic G4/paths/groups and scorer equations
+remain strict. A separate exact-checksum owner dataset-adoption record is required
+before freezing the already-proposed CV-11–15 revision. No material revision,
+actual reviewer response, owner judgment or financial grant is fabricated.
+Existing normal OpenAI app/production prompts/retrieval/quotations/policies remain
+unchanged. No paid request, benchmark, push or CI change. See
+`g8-ai-assisted-protocol.md` and `evaluation/review-ai-v1/README.md`.

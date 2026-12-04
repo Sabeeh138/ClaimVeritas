@@ -1,5 +1,15 @@
 # Reproducible final evaluation
 
+**Approved methodology revision, 4 December 2026:** the final benchmark may use
+`ai-assisted-human-validated-v1`: two separately contextualized AI candidate reviews
+and actual owner validation of every case. It must be reported as AI-assisted,
+human-validated, not independently human-generated gold. The original protocol
+below is preserved; its three-human staffing requirement is superseded for this
+approved alternative, not fabricated as completed. All scoring/G4/failure rules
+remain. See [protocol](g8-ai-assisted-protocol.md) and
+[commands/prompts](../evaluation/review-ai-v1/README.md). No references are frozen
+and no paid review or benchmark execution is authorized yet.
+
 The original twenty candidates remain unchanged: 6 supported, 4 contradicted,
 5 multi-hop selection cases and 5 insufficient. Multi-hop is not a fifth verdict.
 Human gold is still incomplete. See `final-annotation-actions.md`, the blind

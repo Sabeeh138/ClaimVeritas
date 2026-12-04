@@ -1,5 +1,12 @@
 # Final human benchmark decisions
 
+**Current owner-approved alternative, 4 December 2026:** teammates are unavailable.
+Use `evaluation/review-ai-v1/README.md` for two blind AI candidates and actual owner
+inspection/approval of all twenty cases. This replaces the staffing requirement
+for the alternative only; original human forms/instructions below remain historical
+and usable. No human-authorship declarations may be fabricated. Candidate adoption,
+source qualification, reference freeze and separate spending approval remain required.
+
 The owner approved preparing fresh blind forms for proposed v2 on 3 December.
 This is not adoption or completed annotation. No human labels were supplied. The
 original candidates and all three `evaluation/review-v2/` forms remain unchanged.

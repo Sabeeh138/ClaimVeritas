@@ -86,8 +86,15 @@ def validate_form(dataset, form, role, snapshot):
             raise ValueError
     except (AttributeError, TypeError, ValueError):
         raise ValueError("Completed review needs an ISO timestamp with timezone") from None
+    validate_rows(dataset, form["cases"], snapshot, set(template(dataset, role)["cases"][0]))
+    return form
+
+
+def validate_rows(dataset, rows, snapshot, expected_keys):
+    """Shared mechanical evidence checks; declares no human or AI authorship."""
+    sections = {s["id"]: s for s in snapshot["sections"]}
+    validate(dataset, sections)
     cases = {c["id"]: c for c in dataset["cases"]}
-    rows = form["cases"]
     if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
         raise ValueError("Cases must be annotation objects")
     if (
@@ -95,9 +102,8 @@ def validate_form(dataset, form, role, snapshot):
         or len({r["id"] for r in rows}) != 20
         or {r["id"] for r in rows} != set(cases)
     ):
-        raise ValueError("Exactly twenty human judgments required")
+        raise ValueError("Exactly twenty case judgments required")
     audited = {r["id"]: r for r in source_records(snapshot)["section_references"] if r["verified"]}
-    expected_keys = set(template(dataset, role)["cases"][0])
     for row in rows:
         if set(row) != expected_keys or row["claim"] != cases[row["id"]]["claim"]:
             raise ValueError("Claim/annotation fields changed")
@@ -107,7 +113,7 @@ def validate_form(dataset, form, role, snapshot):
             raise ValueError("Dependency judgment required")
         if not isinstance(row["note"], str) or not row["note"].strip():
             raise ValueError(
-                "Human rationale required, including insufficient-evidence search scope"
+                "Source-grounded rationale required, including insufficient-evidence search scope"
             )
         evidence_ids = set()
         if not isinstance(row["source_evidence"], list) or not isinstance(
@@ -196,7 +202,7 @@ def validate_form(dataset, form, role, snapshot):
                 )
         elif row["genuine_multi_hop"] or path:
             raise ValueError("Dependency path cannot silently become a single-provision case")
-    return form
+    return rows
 
 
 def disagreements(first, second):
@@ -225,6 +231,22 @@ def freeze_reviewed(dataset, first, second, final, snapshot):
     ]
     if times[2] < max(times[:2]):
         raise ValueError("Adjudication cannot precede independent review")
+    cases, diffs = finalized_cases(dataset, first, second, final)
+    result = dict(
+        dataset,
+        cases=cases,
+        status="frozen",
+        annotation_protocol=PROTOCOL,
+        candidate_dataset=dataset,
+        candidate_dataset_sha256=digest(dataset),
+        annotations=[first, second, final],
+        disagreements=diffs,
+    )
+    return dict(result, benchmark_sha256=digest(result))
+
+
+def finalized_cases(dataset, first, second, final, *, status="human_adjudicated_v2"):
+    """Derive references after caller validates provenance and source evidence."""
     diffs = disagreements(first, second)
     cases = []
     source = {c["id"]: c for c in dataset["cases"]}
@@ -273,24 +295,19 @@ def freeze_reviewed(dataset, first, second, final, snapshot):
                 logical_form=row["logical_form"],
                 requires_cross_reference=row["requires_cross_reference"],
                 required_reference_ids=row["reference_ids"],
-                annotation_status="human_adjudicated_v2",
+                annotation_status=status,
             )
         )
     by_id = {c["id"]: c for c in cases}
-    result = dict(
-        dataset,
-        cases=[by_id[c["id"]] for c in dataset["cases"]],
-        status="frozen",
-        annotation_protocol=PROTOCOL,
-        candidate_dataset=dataset,
-        candidate_dataset_sha256=digest(dataset),
-        annotations=[first, second, final],
-        disagreements=diffs,
-    )
-    return dict(result, benchmark_sha256=digest(result))
+    return [by_id[c["id"]] for c in dataset["cases"]], diffs
 
 
 def validate_frozen(dataset, snapshot):
+    from app.evaluation.ai_assisted import PROTOCOL as AI_PROTOCOL
+    from app.evaluation.ai_assisted import validate_frozen as validate_ai
+
+    if dataset.get("annotation_protocol") == AI_PROTOCOL:
+        return validate_ai(dataset, snapshot)
     if dataset.get("annotation_protocol") != PROTOCOL or dataset.get("status") != "frozen":
         raise ValueError("Final scoring requires v2 human-adjudicated gold")
     if dataset.get("benchmark_sha256") != digest(

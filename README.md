@@ -113,8 +113,12 @@ failure means **load the saved UUID**, not create a replacement paid run.
 
 [Evaluation methodology and runner](docs/evaluation.md) documents the general
 bounded runner and existing deterministic scorer. Original candidates are untouched;
-[human actions](docs/final-annotation-actions.md) and genuine multi-hop qualification
-must precede a human-frozen benchmark. No real twenty-case metrics exist yet.
+the owner-approved [AI-assisted protocol](docs/g8-ai-assisted-protocol.md) now
+supports two blind AI candidates plus actual owner inspection/approval of all twenty
+references. [Prompts and commands](evaluation/review-ai-v1/README.md). Original human
+protocol is preserved; AI-assisted references are not independently human-generated
+gold. Qualification/adoption and reference freeze precede separate paid authorization.
+No real twenty-case metrics exist yet.
 
 ## Verification
 

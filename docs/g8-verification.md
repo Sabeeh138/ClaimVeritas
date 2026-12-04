@@ -1,5 +1,13 @@
 # G8 current status — live web validation complete, benchmark blocked
 
+**4 December 2026 — approved alternative annotation preparation:** two AI candidate
+reviews in separate blind contexts plus one actual owner validating all twenty
+cases. Explicit provenance, source-checked import, readable comparison and guarded
+freeze/scorer support are implemented; original human protocol preserved. Focused
+150 unit tests plus two read-only DB/G4 checks passed. No actual AI reviewer
+submission, human approval, candidate adoption or new frozen benchmark exists.
+See `g8-ai-assisted-protocol.md`; no provider request or paid grant in this phase.
+
 3 December 2026 follow-up: owner separately authorized the exact prepared normal-web
 manifest. Run `844229a8-a284-49f2-a5c0-1eff9e1ff0f8` succeeded through all three
 OpenAI stages, G3/audited traversal/G4, SUPPORTED, PG/API/normal-browser read-back.

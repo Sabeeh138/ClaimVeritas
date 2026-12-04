@@ -6,7 +6,18 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Final MVP completion sprint in progress on codex/final-mvp-completion, based on verified 37b7162. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. G8 human gold/paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
+> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. G8 AI-assisted human-validated references/paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
+
+**Owner-approved evaluation-method amendment, 4 December 2026:** the original
+three-human staffing is unavailable. Preserve independent-human-v2 historically;
+use separately versioned ai-assisted-human-validated-v1 for the final path: two
+blind AI candidates plus actual owner inspection/approval of every reference.
+Do not fabricate human authorship. The reference set must be transparently labelled
+AI-assisted/human-validated and frozen before a separately authorized benchmark.
+Original selection counts, G4, audited paths, production workflow and scoring
+requirements remain; material candidate revisions still require owner adoption.
+See `docs/g8-ai-assisted-protocol.md` and `evaluation/review-ai-v1/README.md`.
+No reviewer/benchmark provider request is authorized by this amendment.
 
 ## 0. Instructions to Codex — read this first
 
@@ -1323,3 +1334,35 @@ code baseline. Additional read-only source/DB/accounting/API checks, actual brow
 submission/reload and mock-only Docker operational checks cover this execution.
 See docs/live-web-smoke-2026-12-03.md. Earlier no-spend/pending-web statements remain
 historical at their recorded checkpoints, superseded here for current status.
+
+
+## G8 alternative reference preparation — 4 December 2026
+
+- [x] Preserve 622dda1/ee5a3f1/f53679e and the successful live application; separate
+  local branch codex/g8-ai-assisted-evaluation. README owner prefix/tmp preserved.
+- [x] Record owner-approved method deviation D018; preserve old human declarations,
+  source artifacts and all results. No independent-human participation fabricated.
+- [x] Reuse mechanical section/span/group/path checks, add explicit alternative
+  provenance with two AI candidates and actual per-case owner approval/source
+  inspection. Exact candidate adoption and all reviewed-form hashes required.
+- [x] Prepare two blind claim-only/source ZIPs and copyable prompts, no peer/gold/
+  prediction data. Standalone source helpers list all 347 sections for both packets.
+  Twenty full root provisions, canonical index and twelve audited references included.
+- [x] Preserve existing proposed-v2 exact twenty claims/checksum and 6/4/5/5 structure;
+  source/path audit for CV-11–15 is provisional engineering analysis, not legal gold.
+- [x] Prepare safe import/offset calculation, disagreement-first comparison and blank
+  owner adjudication. Reuse scorer/runner with explicit AI-assisted provenance;
+  metric equations and production prompts/retrieval/policy untouched.
+- [x] Focused evaluation/runner/quotation tests 150 passed (6.78 s), read-only real
+  DB/G4 checks 2 passed (3.87 s); Ruff lint/format 173 files pass. No full-suite
+  rerun claimed. Test fixture MAX_PATH corrected; no production-runtime fix needed.
+- [ ] Actual separate AI reviews with honest model/context/blindness metadata.
+- [ ] Actual owner source inspection and approval of all twenty final cases;
+  material-version adoption, adjudication and deterministic new reference freeze.
+- [ ] Fresh account/pricing/headroom confirmation and separate staged budget
+  authorization. Up-to-$3.00 evaluation / first up-to-$1.00 batch are proposals only.
+- [ ] Actual twenty-case real-model results, metrics and final measured submission.
+
+No live API, paid review, benchmark grant, GitHub push/CI change or corpus/embedding
+mutation. The original two-independent-human criterion is not retroactively met;
+the approved alternative is explicit, inspectable and carries its limitations.

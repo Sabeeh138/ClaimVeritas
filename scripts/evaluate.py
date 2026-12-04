@@ -64,7 +64,9 @@ def main():
     if args.command == "validate":
         if dataset["status"] == "frozen":
             validate_frozen(dataset, snapshot)
-            print("20 source-bound human-adjudicated cases valid.")
+            print(
+                "20 source-bound reference cases valid; protocol=" + dataset["annotation_protocol"]
+            )
         else:
             print("20 source-bound candidates valid; human labels remain pending.")
         return
@@ -180,6 +182,12 @@ def main():
             output_usd_per_million=10,
         )
         summary.update(
+            annotation_protocol=dataset["annotation_protocol"],
+            reference_provenance=dataset.get(
+                "reference_provenance", "independently_human_generated_v2"
+            ),
+            independently_human_generated=dataset.get("independently_human_generated", True),
+            reference_limitations=dataset.get("limitations", []),
             source_sha256=dataset["source_sha256"],
             document_id=dataset["document_id"],
             model="openai:gpt-6.1-sol",
@@ -297,7 +305,7 @@ def main():
         working_tree_dirty=bool(
             subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT, text=True)
         ),
-        gold_status="human-adjudicated"
+        gold_status=dataset.get("reference_provenance", "human-adjudicated")
         if dataset["status"] == "frozen"
         else "pending-human-annotation",
     )

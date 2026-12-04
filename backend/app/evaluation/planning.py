@@ -84,6 +84,12 @@ def plan(dataset):
                 bucket=c["bucket"],
                 claim_sha256=digest(c["claim"]),
                 human_gold_ready=c.get("annotation_status") == "human_adjudicated_v2",
+                validated_references_ready=c.get("annotation_status")
+                in {
+                    "human_adjudicated_v2",
+                    "ai_assisted_human_validated_not_independent_human_gold",
+                },
+                reference_provenance=c.get("annotation_status"),
                 reading_estimate=envelope(atoms),
                 mvp_reading_estimate=envelope(atoms, 1),
                 reformulation_measurement=reformulation_wire(c["claim"]),
@@ -191,7 +197,7 @@ def plan(dataset):
         first_batch_mvp_planning_units=3
         * (envelope(1, 1)["input_allocation_units"] + envelope(1, 1)["completion_cap_tokens"]),
         blockers=[
-            "complete_independent_human_annotations_and_adjudication",
+            "complete_approved_protocol_reviews_and_actual_human_source_validation",
             "qualify_five_genuine_multihop_cases_without_silent_rewriting",
             "general_benchmark_case_runner_implemented_offline_but_live_authorization_pending",
             "multi_atomic_request_and_worker_budgets_need_separate_review",
