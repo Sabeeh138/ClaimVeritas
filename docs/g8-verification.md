@@ -930,3 +930,20 @@ match; main live flag false; 13 local artifact/output files had no actual key ma
 No additional request or configuration change. Inherited `mock_scenario` and
 generic assessment-prefix fields are misleading on this failed hosted response;
 audit clearly records no assessment. See [complete result](g8-first-e2e-result.md).
+
+
+## Three-case benchmark revision handoff — 4 December 2026
+
+Owner accepted three old AI recommendations as advice only, without READ or
+source-inspection approval. Separate proposed-v3 revises CV-03/14/16; preserves
+original claims/reviews and seventeen unchanged historical review pairs with
+explicit lineage. Two three-case-only blind packets and one twenty-case owner
+sheet are prepared. No new reviewer judgments, final gold, frozen references or
+paid execution authorization. New wording still requires fresh review/adoption.
+
+Focused existing AI/evaluation/runner/G4 regression: 136 passed (23.25 s). Six
+artifact QA groups pass, forty displayed G4 source spans checked and both extracted
+source helpers list 347 sections. Seven frozen tables and all prior historical
+rows/artifacts match the pre-change inventory. See g8-three-case-revision.md and
+evaluation/review-ai-v3-delta/README.md for actual limitations and next steps.
+The successful real web result remains preserved; no application/provider change.

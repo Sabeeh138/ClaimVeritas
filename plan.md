@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. Both actual AI reviews are imported (20 cases each, 64 verified source spans); owner adjudication/reference freeze, paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
+> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. Both actual proposed-v2 AI reviews are imported (20 cases each, 64 verified source spans). Owner accepted A's old CV-03/14/16 recommendations as advice only, without READ attestations. Proposed-v3 revises only those three claims, retains 17 historical review pairs with explicit lineage and has fresh three-case blind packets plus one all-case owner sheet. Six new AI judgments, actual owner source validation/adoption, reference freeze, paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1399,3 +1399,43 @@ See docs/g8-ai-review-import.md and artifacts/ai-review-import-v1/DECISIONS.txt.
 Raw reviews preserved in both original ReviewJsonAI and ignored byte-identical raw
 copies. No human approval, frozen dataset, financial allocation/grant, provider
 request, GitHub push or CI change. Unrelated README/tmp work remains preserved.
+
+
+## Three-case proposed-v3 preparation — 4 December 2026
+
+- [x] Record actual owner acceptance of AI A's old CV-03 NEEDS_REVIEW, CV-16
+  CONTRADICTED and CV-14 SUPPORTED/not-qualified interpretations as advice only;
+  no READ, source-inspection attestation, final reference approval or new adoption.
+- [x] Prepare separate candidates-revision-v3.proposed.json: only CV-03 dataset-use
+  qualification, CV-16 scoped unsupported benchmark-score claim and CV-14
+  Article 43(1) trigger plus Annex VII periodic-audit requirement change. Preserve
+  every original/proposed-v2 claim/review/disagreement and the 6/4/5/5 selection.
+- [x] Bind 17 unchanged historical review pairs to exact original rows, claims,
+  source and review hashes; preserve their real original context/time metadata.
+  Two new blind ZIPs contain only the three revised claims and full frozen source.
+- [x] Generate one readable owner sheet for all twenty cases, forty G4-checked
+  source blocks, full HTML root contexts and plain-English provisional advice.
+  All twenty source-inspection/final-approval fields remain blank.
+- [x] Focused existing protocol/evaluation/runner/quotation tests: 136 passed
+  (23.25 s); six artifact QA groups pass, both packet source browsers list 347
+  sections. Incomplete fragments/old rebound forms cannot compare/freeze. No
+  runtime/schema/prompt changes and no unnecessary full regression repeat.
+- [x] Read-only comparison confirms seven frozen tables, prior artifacts and all
+  historical rows unchanged: 705 runs / 668 atoms / 796 spans / 89 reviews.
+- [ ] Two actual fresh three-case AI responses (six judgments), honest metadata
+  and source-span validation; preserve original seventeen reviews with lineage.
+- [ ] Minimal mixed-context consolidation/validation adaptation before the existing
+  full-form freeze; do not pretend a three-case fragment is a new twenty-case review.
+- [ ] Owner actually inspects/settles every final reference and multi-hop necessity,
+  confirms actual review provenance and explicitly adopts the exact dataset.
+- [ ] Validate/freeze with ai_assisted_human_validated_not_independent_human_gold;
+  fresh account confirmation and separate staged paid authorization, then actual
+  twenty-case benchmark/metrics and final measured G9 report/sign-off.
+
+Candidate SHA-256: 2087dc155f92c8830c10a7d3499814918d7a022e5f0bf4d7e2ff84d228fc5b10.
+See docs/g8-three-case-revision.md, docs/g8-proposed-v3-owner-review.md and
+evaluation/review-ai-v3-delta/README.md. CV-14 necessity remains a review question;
+its existing audited occurrence is the earlier Annex VII mention within the same
+complete Article 43(1) paragraph. CV-16 is an artificial negative, not proof about
+out-of-subset law. No new gold, provider request, grant, GitHub push or CI change.
+Unrelated README/tmp and all original reviews remain preserved.

@@ -338,3 +338,20 @@ actual reviewer response, owner judgment or financial grant is fabricated.
 Existing normal OpenAI app/production prompts/retrieval/quotations/policies remain
 unchanged. No paid request, benchmark, push or CI change. See
 `g8-ai-assisted-protocol.md` and `evaluation/review-ai-v1/README.md`.
+
+
+## D019 — Advice acceptance and three-case versioned revision, 4 December 2026
+
+Owner accepts A's old CV-03 NEEDS_REVIEW, CV-16 CONTRADICTED and CV-14
+SUPPORTED/non-qualified-multi-hop recommendations, expressly without independent
+source-inspection/READ attestations. Record that limited acceptance separately,
+not as final gold, case approval or adoption of replacement wording. Prepare
+proposed-v3 changing only those three claims; preserve all original versions and
+reviews. Keep 6/4/5/5 as selection intentions, never force reference answers.
+Reuse the seventeen unchanged review pairs only with original source/claim/row
+lineage and context metadata; obtain two fresh three-case fragments in blind
+contexts. No false fresh twenty-case identity, rewritten review checksum or
+completed owner approval. Full-form freezing stays blocked until actual fresh
+reviews, lineage-aware consolidation, owner inspection and exact-version adoption.
+No production prompt/runtime changes, paid requests, freeze, push or CI change.
+See g8-three-case-revision.md and evaluation/review-ai-v3-delta/README.md.
