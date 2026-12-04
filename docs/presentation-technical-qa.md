@@ -1,5 +1,48 @@
 # Technical Q&A — answers grounded in the current implementation
 
+## Current exploratory evaluation answers — 4 December 2026
+
+**Are these human-validated gold labels?** No. We transparently selected frozen,
+source-grounded dual-model AI-annotated exploratory references. No human READ or
+legal approval was fabricated. Original human-reference requirements remain unmet.
+
+**What does benchmark agreement mean?** Agreement of the unchanged application
+with AI-created labels. It is useful descriptive engineering evidence, with shared
+family/training-data and correlated-error risks; it is not independent legal accuracy.
+Actual twenty-case scores remain pending until separately authorized execution.
+
+**How independent were reviewers?** Separate source-only contexts are declared.
+A reports GPT-6.2; B reports Gemini for seventeen cases and Claude for three fresh
+revisions. We preserve exact batch metadata; we do not authenticate conversation
+histories or pretend the coding assistant is a third independent reviewer.
+
+**Did you select easier evidence to improve scores?** No benchmark prediction
+was consulted for adjudication. CV-12's two required groups follow the complete
+Annex IV introduction and Article 9; Article 11 is retained as context. Original
+three-group opinions remain embedded. Specific leaf IDs, original text and audited
+paths stay fixed before inference. Production prompts/retrieval are not tuned.
+
+**Does path traversal prove multi-hop reasoning?** No. Each final case states why
+origin alone and target alone cannot settle the proposition; scoring checks
+necessary assessed evidence-group coverage, not the presence of a traversed edge.
+
+**Has the ordinary real web application worked?** Yes, the separately authorized
+normal frontend/API/OpenAI/G3/G4/PostgreSQL run on 3 December passed all three stages
+and read-back. Its grant is closed; default mode is mock and the saved result can
+be opened without new inference. No fresh call is authorized for a viva.
+
+**What prevents runaway spending?** Three prepared manifests at $1.00 each, at
+most $3.00 aggregate; per case $0.30/26 requests; zero HTTP retries/fallback, one
+worker, bounded reformulation, durable reservations before dispatch and known
+usage settlement. Unknown usage/budget/schema/provider/deadline failure stops.
+Approximate remaining $2.00 is not spending permission.
+
+**What remains for completion?** Owner execution approval/account preflight, actual
+twenty-case results and failure analysis, final figures/report/recording and
+release/submission. Independent machine proof or its absence and the reference
+method deviation must be disclosed. Older checkpoint answers below are historical.
+
+
 **Why LangGraph?** It makes the allowed states, conditional retry/review routes and
 termination explicit. Pydantic validates intermediate state; limits bound steps,
 tools, model calls and wall time. A graph is not itself evidence of better accuracy.

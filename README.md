@@ -9,8 +9,8 @@ available. A new normal-web hosted smoke also completed all three actual OpenAI
 stages, G4 and PostgreSQL read-back (3,931 tokens, $0.012006 standard estimate);
 its session is closed and new submissions default to mocks again.
 [Actual web validation](docs/live-web-smoke-2026-12-03.md) is an engineering milestone,
-not benchmark accuracy. Human gold and the final twenty-case real evaluation remain
-open. See [definition-of-done audit](docs/final-requirements-audit.md) and
+not benchmark accuracy. Exploratory AI-only references are now frozen; the final
+twenty-case real-model evaluation remains pending. See [definition-of-done audit](docs/final-requirements-audit.md) and
 [final integration verification](docs/final-mvp-verification.md).
 
 ## Modes and architecture
@@ -111,16 +111,19 @@ Hosted POST returns HTTP 202 and a run UUID; the frontend polls saved state inst
 of holding a multi-minute proxy request. GET polling never dispatches. A browser
 failure means **load the saved UUID**, not create a replacement paid run.
 
-Both actual AI reviews are now imported; [owner adjudication handoff](docs/g8-ai-review-import.md) is the next step. No case approvals or frozen benchmark exist yet.
+The owner selected [source-grounded dual-model AI-annotated exploratory references](evaluation/exploratory-v1/README.md).
+All forty original judgments and batch lineage are retained; AI source adjudication
+resolved structure and froze twenty references before evaluation. These are **not
+independent human gold or human-validated labels**. Older human protocols are
+preserved and their unmet requirements disclosed.
 
-[Evaluation methodology and runner](docs/evaluation.md) documents the general
-bounded runner and existing deterministic scorer. Original candidates are untouched;
-the owner-approved [AI-assisted protocol](docs/g8-ai-assisted-protocol.md) now
-supports two blind AI candidates plus actual owner inspection/approval of all twenty
-references. [Prompts and commands](evaluation/review-ai-v1/README.md). Original human
-protocol is preserved; AI-assisted references are not independently human-generated
-gold. Qualification/adoption and reference freeze precede separate paid authorization.
-No real twenty-case metrics exist yet.
+[Exact three-batch execution handoff](docs/g8-exploratory-execution.md): prepared
+4/8/8-case manifests, at most $1.00 each/$3.00 aggregate, no grants or dispatch.
+Remaining $2.00 contingency is not authorized. The existing production workflow
+receives claim text only; model/prompts/G3/G4 and scorer equations stay fixed.
+No real twenty-case metrics exist yet. After separate approval, retain every failure
+and report agreement with frozen AI labels, measured retrieval/citation/tool quality,
+usage/cost/latency and limitations. Read-only HTML/SVG export is prepared.
 
 ## Verification
 
@@ -154,5 +157,5 @@ hosted behavior. [Database/API contracts](docs/database-api.md),
 
 The final MVP remains a local single-owner research prototype. Corpus coverage,
 legal interpretation, limited evidence windows, sample size, uncalibrated qualitative
-confidence and unfinished human evaluation limit its conclusions. Team members remain
+confidence, AI-reference bias and pending measured evaluation limit its conclusions. Team members remain
 responsible for validation and academic disclosure of AI-assisted engineering.

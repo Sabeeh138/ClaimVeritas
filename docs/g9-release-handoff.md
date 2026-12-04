@@ -1,5 +1,14 @@
 # G9 final delivery handoff — verified engineering, pending evaluation
 
+**Current selected method, 4 December 2026:** exploratory AI-only references are
+adopted/frozen with explicit non-human-validated provenance. Original human methods
+and their unmet criteria remain historical, not falsely fulfilled. No more READ
+attestations or human annotation cycle is required for this selected exploratory
+benchmark. Three exact unapproved manifests and current commands are in
+`docs/g8-exploratory-execution.md` (from docs: `g8-exploratory-execution.md`).
+Paid execution/results are still pending. Earlier human-freeze or draft-manifest
+instructions below are preserved checkpoint context, superseded for this study.
+
 4 December 2026. No final release, independent reproduction, recording or evaluation
 result is fabricated by this document. The working authentic saved OpenAI demos
 remain available. Keep hosted inference disabled during ordinary demonstrations.
@@ -73,7 +82,8 @@ Use an existing local recorder; no streaming/upload or paid request is needed.
 - [x] Original isolated restoration was actually tested; see `backup-restore.md`.
 - [x] The newer completed-web-run backup checksum and preservation are documented.
 - [ ] The newer backup's restoration is **not** tested; do not conflate the two.
-- [ ] Actual owner reference inspection/adoption/freeze and paid benchmark.
+- [x] Owner-selected exploratory AI-only references adopted and frozen; human methods preserved.
+- [ ] Separately authorized actual twenty-case benchmark and measured results.
 - [ ] Insert measured scores/error analysis into the final report and slides.
 - [ ] Independent teammate-machine startup evidence, or disclose unavailable proof.
 - [ ] Actual recording/playback, team/supervisor review and final submission.

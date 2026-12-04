@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. Both proposed-v3 AI reviews are consolidated: 34 historical judgments plus six actual fresh judgments, with original per-batch identities/context/times and 69 G4-checked source spans. All 20 verdicts agree; eight full structured judgments agree. Both reviewers qualify five multi-hop cases and mechanical path checks pass; owner source validation, CV-10 logical form/CV-12 premise necessity, candidate adoption/reference freeze, paid benchmark and G9 final measured submission/sign-off remain open. The bounded proposal is three batches at most $1.00 each/$3.00 total; no grant exists. No further paid request, push or CI change is authorized.**
+> State: **Functional normal OpenAI web workflow and general benchmark runner are implemented/verified. Owner selected the separately versioned source-grounded dual-model AI-annotated exploratory methodology on 4 December. Proposed-v3 is adopted and references are frozen (20 cases; full original 40-judgment lineage preserved), explicitly NOT human-validated or independent human gold. Three immutable 4/8/8-case manifests are prepared at $1.00 each/$3.00 aggregate, with no grants or dispatched benchmark requests. Actual measured twenty-case results, recording, independent reproducibility evidence and final release/sign-off remain pending. Earlier human-validation methods are preserved; their unmet requirements are disclosed rather than falsely completed. No new paid request, push or CI change is authorized.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -18,6 +18,16 @@ Original selection counts, G4, audited paths, production workflow and scoring
 requirements remain; material candidate revisions still require owner adoption.
 See `docs/g8-ai-assisted-protocol.md` and `evaluation/review-ai-v1/README.md`.
 No reviewer/benchmark provider request is authorized by this amendment.
+
+**Current owner-selected evaluation method, 4 December 2026:** the earlier
+AI-assisted human-validation staffing path is also impractical. Preserve it and
+independent-human-v2 unchanged. Use dual-model-ai-exploratory-v1 with provenance
+ai_annotated_exploratory_not_human_validated: source-grounded AI adjudication,
+exact source/span/path validation and a frozen reference set before real inference.
+No human READ or inspection is claimed. Original independent-human reference
+requirements remain unmet; final metric is agreement with AI labels, not verified
+legal accuracy. See evaluation/exploratory-v1/README.md and
+docs/g8-exploratory-execution.md for actual prepared manifests and execution gates.
 
 ## 0. Instructions to Codex — read this first
 
@@ -1483,3 +1493,42 @@ status supersedes earlier historical pending-fragment/prepared-smoke statements.
 No paid provider request, frozen reference, owner READ, execution grant, push or
 CI change was made. The original independent-human criterion is not retroactively
 fulfilled by this alternative. Project completion still requires actual evaluation.
+
+
+## Exploratory reference freeze and final execution preparation — 4 December 2026
+
+- [x] Record explicit owner method change/adoption of exact proposed-v3; preserve
+  both older human protocols and every source/review/experiment artifact. No
+  source-inspection attestation, independent reviewer or paid grant fabricated.
+- [x] Reuse original forty AI judgments with all batch identities/context/times.
+  Source-grounded coding-assistant adjudication retains disagreements: CV-10 is
+  conjunction; CV-12 Article 11 is context, Annex IV item 5/Article 9(2) are two
+  necessary groups linked by their existing audited occurrence. No model prediction
+  or expected score was used; no candidate text or production prompt was changed.
+- [x] Validate/freeze evaluation/frozen-ai-exploratory-v1.json under explicit
+  ai_annotated_exploratory_not_human_validated provenance. All twenty cases and
+  6/4/5/5 selection buckets retained. All five multi-provision cases satisfy strict
+  audited path/group requirements under AI-only source qualification.
+- [x] Prepare three existing-runner manifests for 4/8/8 cases; each $1.00,
+  104/208/208 requests, 200,000 allocation units. Aggregate $3.00 / 520 requests /
+  600,000 units; per case $0.30 / 26 calls / 100,000 units. Contingency $2.00 is
+  not authorized. Source/code/reference bindings pass; grants and dispatches zero.
+- [x] Reuse deterministic scorer without changing equations/denominators; explicit
+  AI-reference-agreement labelling. Add checksum-validated read-only HTML/SVG
+  export for actual hosted score records; no measured graphs fabricated.
+- [x] Update report, presentation notes, architecture/workflow/reference separation,
+  viva, demonstration, reproduction/recording/release checklists. Metric fields
+  remain PENDING, not mock scores. Original reference-method requirements are
+  disclosed as unmet; academic acceptance of the change is not invented.
+- [ ] Separate digest-bound execution authorization, fresh minimum credit/model/
+  pricing/limit/headroom confirmation. Main hosted mode stays disabled until then.
+- [ ] Execute actual twenty cases once, retain failures and unknown usage, score
+  against frozen AI labels, export presentation tables/figures and analyze errors.
+- [ ] Finish measured report/slides and actual recording/playback, independent
+  machine proof or disclosed absence, academic/team review and final release.
+
+Benchmark checksum: 2f702fc238a068539d5d65eab9419b53e93d876be24b2f15c4eec4e8c4789c53.
+Actual batch IDs/digests: evaluation/exploratory-v1/batch-manifests.json. Latest
+execution procedure: docs/g8-exploratory-execution.md. No new provider request,
+GitHub push or CI change. Prior 786-test comprehensive regression remains historical;
+this phase uses focused verification for reference/scoring changes only.

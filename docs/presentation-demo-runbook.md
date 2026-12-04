@@ -1,5 +1,14 @@
 # ClaimVeritas demonstration runbook
 
+**Current selected method, 4 December 2026:** exploratory AI-only references are
+adopted/frozen with explicit non-human-validated provenance. Original human methods
+and their unmet criteria remain historical, not falsely fulfilled. No more READ
+attestations or human annotation cycle is required for this selected exploratory
+benchmark. Three exact unapproved manifests and current commands are in
+`docs/g8-exploratory-execution.md` (from docs: `g8-exploratory-execution.md`).
+Paid execution/results are still pending. Earlier human-freeze or draft-manifest
+instructions below are preserved checkpoint context, superseded for this study.
+
 Presentation mode: **no new hosted inference, no API credits required**. Show the
 authentic saved OpenAI run separately from current, explicitly mocked submissions.
 The screenshots/JSON backup are historical evidence, never a live simulation.
@@ -133,3 +142,19 @@ docker compose up -d --no-build --pull never
 Both commands were tested. After restart, rerun readiness/smoke and reload the
 saved pages. Leave time for cold CPU/model startup. Final project-machine and
 projector rehearsal remains a human task; see the presentation checklist.
+
+
+## Current reproducible presentation route
+
+1. Start cached local services following README; do not delete volumes or enable live mode.
+2. Open the normal saved real web run at
+   `http://127.0.0.1:3000/?run=844229a8-a284-49f2-a5c0-1eff9e1ff0f8`.
+   State that it is an actual saved OpenAI result, not a new paid request.
+3. Show provenance, verified quotation, offsets and saved reload. The older
+   `/presentation` result remains an independent authentic backup.
+4. Label a switch to offline mode before submitting a new mock demonstration.
+5. Show frozen exploratory reference methodology; until execution, say benchmark
+   metrics are pending. After authorized execution, show the actual exported HTML/
+   SVGs and failures, never test fixtures.
+6. Use the recording/playback checklist in g9-release-handoff.md; do not mark a
+   recording complete without actually saving and watching it. No new paid viva call.

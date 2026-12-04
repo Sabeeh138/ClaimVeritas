@@ -108,3 +108,13 @@ no hosted model calls, paid API use or new hosting were provisioned. The authori
 G2 GitHub push triggered the existing private-repository CI workflow (successful);
 account-level CI allowance/billing attribution was not verified and is not asserted
 to be zero. G3 remains a local commit, without another remote workflow trigger.
+
+
+4 December, exploratory reference freeze/preparation: zero new hosted requests
+or paid model usage. Three ungranted normal-runner manifests each cap at $1.00;
+aggregate proposed $3.00, 520 requests, 600,000 allocation units. Owner reports
+approximately $5.00 available, dedicated to the project; no balance API query was
+made and remaining $2.00 is not authorized contingency spending. Fresh minimum
+sufficiency/quota/pricing/model evidence and separate execution approval remain
+mandatory. All historical costs/unknown usage and consumed allocations persist.
+No CI push, tier change, automatic recharge or paid service was enabled.

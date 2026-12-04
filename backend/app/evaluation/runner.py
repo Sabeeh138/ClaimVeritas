@@ -1,7 +1,7 @@
 """Sequential benchmark client of the normal API. Reference answers never enter requests.
 
 Preparation is offline. Execution requires the same owner-approved session as the
-web application, plus human-frozen gold for real runs. Claims once admitted to a
+web application, plus validated frozen protocol-bound references. Claims once admitted to a
 batch are never POSTed again, even after interruption or failure.
 """
 

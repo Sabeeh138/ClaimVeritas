@@ -3,7 +3,8 @@
 The default local workspace uses explicit scripted mock assessments. The optional
 owner-authorized OpenAI workspace uses the **same** G5 graph, G3/G4 tools and G7
 persistence. A separate read-only historical view preserves the accepted real run.
-Normal hosted mode is implemented offline; a new live web smoke needs separate approval.
+Normal hosted mode passed its separately authorized real web smoke on 3 December.
+Its grant is closed; new hosted execution still requires a scoped owner approval.
 
 ```mermaid
 flowchart TD
@@ -155,3 +156,23 @@ results on refresh and displays runtime and call counts. Interrupted reservation
 expire on read. Per-process admission and request IDs bound concurrent/duplicate
 work. Full contracts, trace examples, failure handling and test evidence are in
 [G7 verification](g7-verification.md).
+
+
+## Frozen exploratory references are outside inference
+
+```mermaid
+flowchart LR
+  AI[Two source-only AI review tracks] --> ADJ[Source-grounded AI adjudication]
+  SOURCE[Frozen original source / strict spans / audited paths] --> ADJ
+  ADJ --> REF[Frozen AI-only exploratory references]
+  CLAIM[Original claim text only] --> RUN[Existing bounded normal application]
+  RUN --> SAVED[Saved actual results / receipts / G4 read-back]
+  SAVED --> SCORE[Read-only deterministic scorer]
+  REF --> SCORE
+  SCORE --> OUT[Tables / SVG charts / limitations]
+```
+
+No reference label, gold ID or adjudication note flows into the model workflow.
+The selected protocol is dual-model-ai-exploratory-v1; it does not create human
+source inspection or independent legal gold. Production prompts/retrieval/G4 and
+verdict logic are unchanged. See evaluation/exploratory-v1/README.md.

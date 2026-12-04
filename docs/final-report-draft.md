@@ -1,6 +1,6 @@
 # ClaimVeritas — final project report draft
 
-**Draft updated 4 December 2026. Final benchmark results, owner validation, team review and recording
+**Draft updated 4 December 2026. Exploratory references are frozen; real benchmark results, team review and recording
 remain pending. This document does not declare the project finished.**
 
 ## Objective and scope
@@ -81,26 +81,34 @@ presentation checkpoint**, not a comprehensive all-opt-in run.
 
 ## Evaluation protocol and pending results
 
-Twenty candidates retain six supported/four contradicted/five multi-hop/five
-insufficient selection buckets. The original two-human-plus-adjudicator
-protocol is preserved but unavailable. On 4 December the owner approved an explicit
-alternative: two blind AI candidate reviewers (prefer different families), then
-actual owner inspection/adjudication of every case. Final references will be
-**AI-assisted and human-validated, not independently human-generated gold**.
-Both actual AI review pairs have now been consolidated against proposed-v3:
-34 historical judgments on seventeen unchanged cases and six fresh judgments on
-CV-03/14/16. Original identities/context/timestamps and source/claim lineage remain
-embedded. All twenty verdicts agree: eleven supported (including five multi-hop),
-four contradicted and five insufficient. Eight full structured judgments agree;
-eleven source-span differences and CV-10's logical-form difference remain visible.
-Both AI reviewers qualify all five multi-hop cases and audited mechanical checks
-pass; actual owner qualification/approval is still pending, particularly CV-12's
-necessary versus contextual group and CV-14's same-paragraph audited occurrence.
-No human source inspection, candidate adoption, final reference freeze or benchmark
-result is fabricated. See `g8-v3-consolidation.md` and the consolidated owner sheet.
-Final references must be frozen before paid execution and excluded from prompts.
+Twenty cases retain six supported/four contradicted/five multi-hop/five
+insufficient selection categories. The original independent-human protocol and
+the later AI-assisted human-validation protocol remain archived. The owner
+explicitly selected a separately versioned **source-grounded dual-model AI-annotated
+exploratory** method because human reviewers/validation are unavailable.
 
-Deterministic scoring reports all-case accuracy, confusion matrix, original-input
+The final reference set is frozen before evaluation: protocol
+`dual-model-ai-exploratory-v1`, provenance
+`ai_annotated_exploratory_not_human_validated`, checksum
+`2f702fc238a068539d5d65eab9419b53e93d876be24b2f15c4eec4e8c4789c53`.
+It embeds 34 historical and six fresh judgments with original identities/context/
+time/hash lineage. Both AI tracks agreed on all twenty verdicts; this is reviewer
+agreement, **not system benchmark performance**. The coding assistant performed
+source-grounded structural adjudication, not a third independent review. CV-10 is
+a conjunction; CV-12 retains Article 11 as context and Annex IV/Article 9 as the
+necessary groups. All five multi-provision cases use existing audited paths.
+
+The references are **neither independently human generated nor human validated**.
+Original human-reference criteria remain unmet; this is a transparent methodological
+deviation, not proof that the original gold-standard requirement was satisfied.
+Shared-model/training-data bias, correlated error, coding-assistant/development
+exposure, artificial negatives, overlapping topics, reported but unauthenticated
+review contexts/model identities and twenty-case uncertainty limit conclusions.
+No reference answer is passed into the evaluated application. Model/prompts/G3/G4
+and scoring equations are fixed before the three prepared batches. See
+`evaluation/exploratory-v1/README.md` and `g8-exploratory-execution.md`.
+
+Deterministic scoring reports all-case verdict agreement with AI references, confusion matrix, original-input
 case hit@5 separately from conventional evidence recall@5, insufficient recall,
 quote integrity, tool success, per-category/multi-hop evidence coverage,
 review/abstention, failures, actual usage-derived cost estimates and latency.
@@ -111,10 +119,10 @@ and legal judgment limitations must accompany final scores.
 
 | Final measured result | Value / source to insert after actual execution |
 |---|---|
-| Frozen reference checksum/provenance | PENDING actual owner decisions/adoption/freeze |
-| Evaluated code/model/prompt/retrieval policy hashes | PENDING final authorized benchmark manifests |
+| Frozen reference checksum/provenance | Frozen exploratory AI references; checksum above |
+| Evaluated code/model/prompt/retrieval policy hashes | Three immutable manifests prepared; execution NOT authorized |
 | Cases completed/failed/incomplete | PENDING saved twenty-case index; retain every case |
-| Accuracy / confusion matrix | PENDING deterministic scorer; target accuracy ≥70% |
+| AI-reference agreement / confusion matrix | PENDING deterministic scorer; target accuracy ≥70% |
 | Original-input hit@5 / macro and micro recall@5 | PENDING scorer; target case hit@5 ≥75% |
 | Insufficient-evidence recall | PENDING scorer; target ≥80% |
 | Quotation integrity / tool success | PENDING scorer; targets 100% / ≥90% |
@@ -124,11 +132,10 @@ and legal judgment limitations must accompany final scores.
 | Estimated standard/conservative expenditure | PENDING known usage plus outstanding reservations |
 | Latency p50/p95 / confidence limits | PENDING observed timings and twenty-case uncertainty |
 
-These placeholders are deliberately not zeros or engineering-test scores. Report
-AI-assisted, actually human-validated provenance if that method is completed.
-A purely AI-annotated exploratory alternative would require separate owner method
-approval and would not meet either independent-human-gold or actual human-validation
-criteria; do not silently switch to it.
+These performance placeholders are deliberately not zeros or engineering-test scores.
+Report agreement with the frozen AI references, not human-validated legal accuracy.
+The selected exploratory deviation does not meet the original human-validation
+criteria; disclose that when comparing numerical targets.
 
 ## Safety, budget and ethics
 
@@ -162,11 +169,8 @@ review without completing an answer. A model can interpret an authentic quote
 incorrectly. Qualitative confidence is uncalibrated. Multi-hop path reachability
 is not reasoning success. Offline fixtures do not measure real-model accuracy.
 
-Before final submission: complete actual owner source inspection/approval of all
-twenty consolidated judgments, settle remaining group/logical-form issues and
-approve the exact candidate version;
-freeze AI-assisted human-validated references; authorize staged real
-benchmark; report measured failures/metrics; independently reproduce setup on a
+Before final submission: separately authorize and execute the staged real
+benchmark against the already frozen AI-only exploratory references; report measured failures/metrics; independently reproduce setup on a
 teammate laptop; finalize this report/slides, actual 3–5-minute recording and team
 rehearsal; only then freeze/tag the final release. The existing demonstrable
 checkpoint remains available throughout.

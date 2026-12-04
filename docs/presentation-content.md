@@ -109,35 +109,50 @@ Explain that reviewer overrides append history and preserve the machine suggesti
 Return to the authentic historical page; it has no reviewer editing controls.
 Use the tested runbook, not an unapproved fresh provider call.
 
-## 8. Evaluation: targets versus measurements (60 seconds)
+## 8. Exploratory evaluation: references versus measured results (60 seconds)
 
-**On slide:** 20 preserved candidate claims: 6 supported / 4 contradicted /
-5 multi-hop / 5 insufficient; human gold incomplete; deterministic scorer ready.
+**On slide:** frozen twenty-case source-grounded dual-model AI-annotated references;
+6 supported / 4 contradicted / 5 multi-hop / 5 insufficient selection categories.
+Forty original AI judgments and source lineage preserved. **No independent human
+gold and no human source validation.** Reviewer agreement was 20/20; this is not
+ClaimVeritas performance.
 
-| Proposal target | Status |
+**Say:** “Two reported source-only AI tracks supplied labels and exact passages.
+The coding assistant adjudicated structure against original source, with all old
+disagreements preserved. We froze references before evaluating the unchanged
+production workflow, which receives claim text only. We measure agreement with
+these AI references, not independent legal accuracy.”
+
+| Proposal comparison goal | Actual twenty-case result |
 |---|---|
-| Verdict agreement ≥70% | Not yet measured against adjudicated human gold |
-| Initial retrieval hit@5 ≥75% | Not yet measured on a frozen final benchmark |
-| Insufficient-evidence recall ≥80% | Not yet measured |
-| Quotation integrity 100% | 2/2 for this live run; separate automated adversarial checks pass |
-| Tool success ≥90% | 6/6 validated calls in this live run; no 20-case performance claim |
+| Verdict agreement ≥70% | PENDING paid benchmark; no prediction score yet |
+| Initial retrieval hit@5 ≥75% | PENDING; report conventional macro/micro recall separately |
+| Insufficient recall ≥80% | PENDING |
+| Quotation integrity 100% | PENDING benchmark; authentic engineering quotes already verified |
+| Tool success ≥90% | PENDING benchmark; no extrapolation from one development run |
 
-**Say:** “Two independent humans must annotate and a third adjudicate. All current
-multi-hop candidates have single-provision-answer concerns; traversing a reference
-is not proof of multi-hop reasoning. We retain the original cases and request
-versioned revisions rather than force labels. Small-sample and prior-exposure
-limitations will be reported. Mock scores are not real-model accuracy.”
+After authorized execution, insert actual tables/figures from the read-only scorer
+and `scripts/render_evaluation.py`: metrics, confusion matrix, per-category chart
+and all twenty outcomes. Keep failures/abstentions and N/A denominators visible.
+Do not use synthetic test graphics as measured results.
 
 ## 9. Limitations and next steps (40 seconds)
 
-Partial, frozen edition; twelve audited references; model-dependent interpretation;
-one successful real workflow; unadjudicated small benchmark; local deployment;
-default UI uses mocks; normal hosted mode and the general runner are verified
-offline, with no newly authorized live web/benchmark execution.
+Partial original edition; twelve audited references; model-dependent legal
+interpretation; shared model-family/training-data bias, correlated reviewer errors,
+dataset development exposure, artificial negatives/overlap and twenty-case sample.
+Original independent-human and later owner-validation requirements remain unmet.
+A valid audited path is not sufficient proof of multi-hop reasoning; each case
+requires distinct source premises.
 
-Next: owner-approved case qualification, independent human annotations/adjudication,
-separately authorized web smoke and small benchmark batches; then honest final
-metrics. These do not block a transparent presentation of the verified engineering.
+The actual normal hosted web workflow already succeeded on 3 December (3,931
+tokens, $0.012006 standard estimate); its grant is closed. The authentic saved
+normal-web result and older `/presentation` result remain demonstrable without
+new paid calls. Default new submissions are explicitly offline mocks.
+
+Next: separately authorize the prepared $1.00 first batch or explicit three-batch
+$3.00 envelope, obtain actual measured outcomes, retain unfavorable results, then
+finalize recording/report/submission. No additional annotation cycle is planned.
 
 ## Closing sentence
 

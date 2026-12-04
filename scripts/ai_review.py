@@ -248,7 +248,16 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "command",
-        choices=["prepare", "import", "consolidate", "check", "compare", "freeze", "validate"],
+        choices=[
+            "prepare",
+            "import",
+            "consolidate",
+            "check",
+            "compare",
+            "freeze",
+            "freeze-exploratory",
+            "validate",
+        ],
     )
     p.add_argument(
         "--dataset", type=Path, default=ROOT / "evaluation/proposals/candidates-mh-v2.proposed.json"
@@ -261,6 +270,8 @@ def main():
     p.add_argument("--reviews", type=Path, nargs=2)
     p.add_argument("--owner-form", type=Path)
     p.add_argument("--dataset-approval", type=Path)
+    p.add_argument("--ai-adjudication", type=Path)
+    p.add_argument("--protocol-adoption", type=Path)
     p.add_argument("--case-ids", nargs="+", help="Explicit fragment IDs for import/consolidation")
     p.add_argument("--parent-dataset", type=Path)
     p.add_argument(
@@ -344,6 +355,22 @@ def main():
             owner = blank(dataset, ROLES[2])
             owner["reviewed_ai_form_sha256"] = comparison["reviewed_ai_form_sha256"]
             write(args.output / "owner_adjudicator.json", owner)
+        elif args.command == "freeze-exploratory":
+            if args.ai_adjudication is None or args.protocol_adoption is None:
+                p.error("Provide --ai-adjudication and --protocol-adoption")
+            from app.evaluation.exploratory import freeze as freeze_exploratory
+
+            write(
+                args.output,
+                freeze_exploratory(
+                    dataset,
+                    first,
+                    second,
+                    read(args.ai_adjudication),
+                    read(args.protocol_adoption),
+                    snapshot,
+                ),
+            )
         else:
             if args.owner_form is None or args.dataset_approval is None:
                 p.error("Provide actual --owner-form and separate --dataset-approval")

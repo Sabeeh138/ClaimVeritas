@@ -965,3 +965,29 @@ PostgreSQL saved-trace/G4 checks: 2 passed (5.32 s). Ruff passes. Current owner
 sheet and exact three-batch $1.00/$1.00/$1.00 proposal are documented in
 g8-v3-consolidation.md and g8-final-benchmark-execution.md. No provider calls,
 production prompt tuning, GitHub push or CI change. Final measured G8/G9 remain open.
+
+
+## Frozen exploratory AI reference protocol — 4 December 2026
+
+Owner explicitly selects AI-only exploratory reference provenance and adopts exact
+proposed-v3. Both original human protocols are preserved, not falsely completed.
+Forty actual AI judgments/lineage and all disagreements remain embedded. Source
+adjudication selects conjunction for CV-10; Annex IV/Article 9 are CV-12's two
+necessary groups, while Article 11 and the exact Annex IV introduction are context.
+All five multi-provision cases retain valid existing audited paths; no source,
+allowlist, candidate claim, embedding or production prompt is modified.
+
+Frozen evaluation/frozen-ai-exploratory-v1.json validates under
+dual-model-ai-exploratory-v1, explicitly human_validated=false. Benchmark SHA
+2f702fc238a068539d5d65eab9419b53e93d876be24b2f15c4eec4e8c4789c53.
+Three 4/8/8-case manifests prepared with zero grants/requests: $1.00 each,
+$3.00/520 requests/600,000 units aggregate. Main live flag false. The selected
+method no longer requires human READ; it also does not satisfy the original
+independent-human-gold criterion. Academic acceptance is not claimed.
+
+Focused protocol/annotation/evaluation/runner/quotation/export regression: 192
+passed (29.18 s), including 19 new exploratory/report checks. Standard Ruff passes
+and 179 Python files are formatted. Read-only presentation export recalculates
+metrics and rejects empty/mock/mismatched/inflated records; no measured result
+artifact was fabricated. Final preservation/security results are in the phase
+verification record. Latest commands: docs/g8-exploratory-execution.md.

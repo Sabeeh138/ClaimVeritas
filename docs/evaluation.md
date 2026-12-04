@@ -1,5 +1,14 @@
 # Reproducible final evaluation
 
+**Current selected method, 4 December 2026:** exploratory AI-only references are
+adopted/frozen with explicit non-human-validated provenance. Original human methods
+and their unmet criteria remain historical, not falsely fulfilled. No more READ
+attestations or human annotation cycle is required for this selected exploratory
+benchmark. Three exact unapproved manifests and current commands are in
+`docs/g8-exploratory-execution.md` (from docs: `g8-exploratory-execution.md`).
+Paid execution/results are still pending. Earlier human-freeze or draft-manifest
+instructions below are preserved checkpoint context, superseded for this study.
+
 **Approved methodology revision, 4 December 2026:** the final benchmark may use
 `ai-assisted-human-validated-v1`: two separately contextualized AI candidate reviews
 and actual owner validation of every case. It must be reported as AI-assisted,

@@ -187,6 +187,12 @@ def main():
                 "reference_provenance", "independently_human_generated_v2"
             ),
             independently_human_generated=dataset.get("independently_human_generated", True),
+            human_validated=dataset.get(
+                "human_validated", dataset["annotation_protocol"] != "dual-model-ai-exploratory-v1"
+            ),
+            primary_metric_label="verdict_agreement_with_ai_annotated_reference"
+            if dataset["annotation_protocol"] == "dual-model-ai-exploratory-v1"
+            else "verdict_accuracy_against_validated_references",
             reference_limitations=dataset.get("limitations", []),
             source_sha256=dataset["source_sha256"],
             document_id=dataset["document_id"],

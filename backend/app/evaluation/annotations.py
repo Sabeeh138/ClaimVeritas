@@ -320,7 +320,11 @@ def finalized_cases(dataset, first, second, final, *, status="human_adjudicated_
 def validate_frozen(dataset, snapshot):
     from app.evaluation.ai_assisted import PROTOCOL as AI_PROTOCOL
     from app.evaluation.ai_assisted import validate_frozen as validate_ai
+    from app.evaluation.exploratory import PROTOCOL as EXPLORATORY_PROTOCOL
+    from app.evaluation.exploratory import validate_frozen as validate_exploratory
 
+    if dataset.get("annotation_protocol") == EXPLORATORY_PROTOCOL:
+        return validate_exploratory(dataset, snapshot)
     if dataset.get("annotation_protocol") == AI_PROTOCOL:
         return validate_ai(dataset, snapshot)
     if dataset.get("annotation_protocol") != PROTOCOL or dataset.get("status") != "frozen":

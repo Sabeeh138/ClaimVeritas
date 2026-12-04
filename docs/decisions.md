@@ -370,3 +370,27 @@ independent-human and old single-context frozen formats remain valid/strict.
 Purely AI-annotated exploratory evaluation is explained as a possible separate
 method deviation only; it is neither adopted nor enabled. No paid execution grant.
 See g8-v3-consolidation.md and g8-final-benchmark-execution.md.
+
+
+## D021 — Owner-selected exploratory AI-only reference protocol, 4 December 2026
+
+Owner explicitly adopts proposed-v3 and chooses source-grounded dual-model
+AI-annotated exploratory evaluation because human validation is impractical.
+Preserve independent-human-v2 and ai-assisted-human-validated-v1 unchanged; do
+not fake READ, human review or gold. New dual-model-ai-exploratory-v1 requires
+valid original AI reviews/lineage, strict source/group/audited-path checks, explicit
+AI-only source adjudication and actual owner method/candidate instruction.
+Reference provenance is ai_annotated_exploratory_not_human_validated.
+
+CV-10 is conjunction. CV-12 uses Annex IV item 5 and Article 9(2) as necessary
+groups; Article 11 is context because Annex IV's own introduction already identifies
+that documentation. Retain the exact header as context and all original contrary
+three-group opinions. This source-grounded decision predates model predictions;
+no evidence, leaf ID or production prompt is tuned to anticipated scores.
+
+Freeze before evaluation, label the unchanged scorer's accuracy arithmetic as
+AI-reference agreement, and disclose unmet human-reference criteria. Prepare
+three ungranted bounded manifests ($1.00 each/$3.00 aggregate); $2.00 contingency
+is not authorized. Paid execution still needs separate exact-manifest approval
+and account preflight. No new human identity, third independent model, current
+credit query, metric result, provider request or financial grant is invented.

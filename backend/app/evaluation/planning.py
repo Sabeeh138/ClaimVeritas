@@ -88,6 +88,7 @@ def plan(dataset):
                 in {
                     "human_adjudicated_v2",
                     "ai_assisted_human_validated_not_independent_human_gold",
+                    "ai_annotated_exploratory_not_human_validated",
                 },
                 reference_provenance=c.get("annotation_status"),
                 reading_estimate=envelope(atoms),
@@ -107,7 +108,7 @@ def plan(dataset):
         + c["mvp_reading_estimate"]["completion_cap_tokens"]
         for c in cases
     )
-    return dict(
+    result = dict(
         mode="offline_planning_not_authorization",
         current_execution_policy=dict(
             runner="scripts/benchmark_run.py; normal API and G5 workflow",
@@ -204,3 +205,27 @@ def plan(dataset):
             "fresh_credit_quota_and_exact_single_use_owner_authorization",
         ],
     )
+    if dataset.get("annotation_protocol") == "dual-model-ai-exploratory-v1":
+        from pathlib import Path
+
+        from app.evaluation.annotations import validate_frozen
+        from app.ingestion.snapshot import load_snapshot
+
+        validate_frozen(dataset, load_snapshot(Path(__file__).resolve().parents[3] / "data"))
+        result["reference_provenance"] = dataset["reference_provenance"]
+        result["human_validated"] = False
+        result["current_execution_policy"].update(
+            proposed_smoke_micro_usd=0, proposed_overall_micro_usd=3000000
+        )
+        for key in list(result):
+            if key.startswith("first_batch_"):
+                result.pop(key)
+        result["proposed_first_batch"] = ["CV-01", "CV-07", "CV-14", "CV-16"]
+        result["first_batch_limits"] = dict(
+            requests=104, micro_usd=1000000, token_allocation=200000
+        )
+        result["blockers"] = ["fresh_credit_quota_and_digest_bound_execution_authorization"]
+        for row in result["cases"]:
+            if row["bucket"] == "multi_hop":
+                row["multi_hop_qualification"] = "source_grounded_ai_qualified_not_human_validated"
+    return result
