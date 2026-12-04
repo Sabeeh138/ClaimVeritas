@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **The prior partial benchmark remains preserved and closed (CV-01 completed, CV-07 decomposition validation failed). A generic offline exact-passage decomposition correction and explicit version-2 contained-decomposition failure policy are verified: 787 clean selected-regression tests plus 3 CLI safety tests pass. Frozen source, reference annotations and historical artifacts/rows are unchanged; default application mode remains mock. Fresh full twenty-case cohort manifests are being prepared on the corrected implementation; no new live execution or spending is authorized. G8 measured completion, final results/report, recording and release remain pending; original independent-human-gold criteria remain unmet. See docs/g8-decomposition-recovery.md.**
+> State: **The prior partial benchmark remains preserved and closed (CV-01 completed, CV-07 decomposition validation failed). Generic exact-passage decomposition resolution and an explicit version-2 contained-decomposition failure policy are verified at bebeba4: 787 clean selected-regression tests plus 3 CLI safety tests pass. Source, frozen exploratory references and historical artifacts/rows are unchanged. New full twenty-case cohort b4d042b7-8f4a-4506-a0c7-2aead3a2fbf1 has three independently checked manifests, zero grants/requests and a proposed $3 aggregate ceiling. Default application remains mock; live dispatch is blocked pending fresh owner account confirmation and separate approval of the new digests/policy. G8 measured completion, final reporting, recording and release remain pending. Original independent-human-gold criteria remain unmet. See docs/g8-recovery-execution.md.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1602,8 +1602,11 @@ Original independent-human/human-validation criteria remain openly unmet.
   rows against the pre-change baseline. New fake-only integration records appended;
   no prior artifacts/allocations/rows changed. Three old manifest digests/closed
   scopes and authentic saved demonstrations remain intact. Main mode mock/no key.
-- [ ] Prepare and independently verify the new full twenty-case cohort manifests
-  after committing this verified implementation; do not combine prior predictions.
+- [x] Prepare and independently verify the new full twenty-case cohort manifests
+  after committing the implementation at bebeba4; public/private policy and batch
+  digests, code/source/reference bindings, twenty distinct run/case IDs and aggregate
+  caps match. Zero grants/requests. See evaluation/recovery-v2/batch-manifests.json
+  and docs/g8-recovery-execution.md. Never combine old/new cohort predictions.
 - [ ] Obtain separate digest-bound owner execution approval and fresh account
   evidence. Proposed ceiling remains $3; no live call, grant, push or CI change.
 - [ ] Execute/score the newly authorized cohort, disclose benchmark development

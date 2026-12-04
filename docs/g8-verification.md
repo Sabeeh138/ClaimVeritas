@@ -1013,3 +1013,34 @@ Current source tables and all old rows/files match pre-run hashes. Database now
 backup is checksum/header validated, restoration untested. See
 g8-real-benchmark-partial.md and evaluation/results/exploratory-v1-partial/.
 No GitHub push/CI change. Full evaluation remains blocked by the safety failure.
+
+## Generic decomposition recovery — 5 December 2026 (offline)
+
+Implementation checkpoint `bebeba4` uses exact input passages in the normal OpenAI
+wire schema, derives unique Unicode offsets in Python, and preserves full ordered
+non-whitespace coverage plus the unchanged G5/API/G3/G4/persistence contracts.
+Precise content-free categories separate boundary/text/coverage/overlap/ambiguous
+passage/contract failures. Historical CV-07's exact rejected output remains unknown.
+
+Clean selected regression: 787 passed, zero skips (all unit tests then present plus
+six database/cached-model integration files); three additional CLI safety tests
+passed separately. This is not a claim of a complete all-opt-in repository rerun.
+Ruff, OpenAPI, ESLint, TypeScript, snapshot/reference validation, Docker/database/
+API/frontend smoke pass. All 1,619 baseline protected files, seven frozen tables
+and prior historical rows are unchanged; new clearly fake-mode tests appended rows.
+Current counts: 747 runs/720 atoms/827 spans/109 reviews, migration 0004.
+
+New explicit version-2 cohort b4d042b7-8f4a-4506-a0c7-2aead3a2fbf1 is prepared for
+all twenty unchanged references, with three $1/104-or-208-request/200,000-unit
+manifests. Known, terminal decomposition-only validation failures may permit the
+next case under the explicitly approved policy; never retry/replace a failed case.
+Provider/usage/budget/source/deadline and other failures still stop. No old scope
+was reset or reinterpreted. CLI safety stops return nonzero.
+
+Public/private manifests and all bindings/caps independently match; zero grants
+and zero requests, default mode mock, running backend live=false/key absent.
+Fresh owner account evidence and exact digest approval remain mandatory. No
+provider call, benchmark result, paid usage, push or CI change occurred offline.
+See g8-decomposition-recovery.md, g8-recovery-execution.md and
+evaluation/recovery-v2/batch-manifests.json. New full results must remain separate
+from the old partial cohort and disclose the intervening generic reliability fix.
