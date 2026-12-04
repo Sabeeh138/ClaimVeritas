@@ -1,5 +1,15 @@
 # G9 final delivery handoff — verified engineering, pending evaluation
 
+**Actual outcome, 5 December 2026:** the owner authorized all three exact manifests
+and supplied fresh account confirmation. Execution stopped safely in batch 1:
+CV-01 completed; CV-07 failed decomposition input-offset validation. Eighteen cases
+were not executed. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard
+estimate; $0.013545 conservative settlement). All scopes are closed/nonresumable,
+mock mode is restored and no further paid request is authorized. See
+`g8-real-benchmark-partial.md` and `evaluation/results/exploratory-v1-partial/`.
+Prepared-manifest approval instructions below are historical: do NOT rerun them
+for these stopped allocations. Full G8 evaluation remains incomplete.
+
 **Current selected method, 4 December 2026:** exploratory AI-only references are
 adopted/frozen with explicit non-human-validated provenance. Original human methods
 and their unmet criteria remain historical, not falsely fulfilled. No more READ
@@ -83,8 +93,10 @@ Use an existing local recorder; no streaming/upload or paid request is needed.
 - [x] The newer completed-web-run backup checksum and preservation are documented.
 - [ ] The newer backup's restoration is **not** tested; do not conflate the two.
 - [x] Owner-selected exploratory AI-only references adopted and frozen; human methods preserved.
-- [ ] Separately authorized actual twenty-case benchmark and measured results.
-- [ ] Insert measured scores/error analysis into the final report and slides.
+- [x] Actual authorized attempt preserved with partial tables/charts and mandatory safety stop.
+- [ ] Complete the twenty-case study after an owner-reviewed resolution/new execution decision.
+- [x] Insert actual partial results and failure analysis into report/slides without claiming full metrics.
+- [ ] Replace incomplete diagnostic coverage with a properly completed, versioned measured study.
 - [ ] Independent teammate-machine startup evidence, or disclose unavailable proof.
 - [ ] Actual recording/playback, team/supervisor review and final submission.
 - [ ] Owner-approved release tag/push, if desired; neither is authorized here.

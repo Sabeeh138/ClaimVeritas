@@ -9,8 +9,8 @@ available. A new normal-web hosted smoke also completed all three actual OpenAI
 stages, G4 and PostgreSQL read-back (3,931 tokens, $0.012006 standard estimate);
 its session is closed and new submissions default to mocks again.
 [Actual web validation](docs/live-web-smoke-2026-12-03.md) is an engineering milestone,
-not benchmark accuracy. Exploratory AI-only references are now frozen; the final
-twenty-case real-model evaluation remains pending. See [definition-of-done audit](docs/final-requirements-audit.md) and
+not benchmark accuracy. Exploratory AI-only references are frozen. A real benchmark attempt stopped
+safely after one completion and one decomposition failure; eighteen cases were not run. See [definition-of-done audit](docs/final-requirements-audit.md) and
 [final integration verification](docs/final-mvp-verification.md).
 
 ## Modes and architecture
@@ -117,13 +117,17 @@ resolved structure and froze twenty references before evaluation. These are **no
 independent human gold or human-validated labels**. Older human protocols are
 preserved and their unmet requirements disclosed.
 
-[Exact three-batch execution handoff](docs/g8-exploratory-execution.md): prepared
-4/8/8-case manifests, at most $1.00 each/$3.00 aggregate, no grants or dispatch.
-Remaining $2.00 contingency is not authorized. The existing production workflow
-receives claim text only; model/prompts/G3/G4 and scorer equations stay fixed.
-No real twenty-case metrics exist yet. After separate approval, retain every failure
-and report agreement with frozen AI labels, measured retrieval/citation/tool quality,
-usage/cost/latency and limitations. Read-only HTML/SVG export is prepared.
+[Actual partial benchmark](docs/g8-real-benchmark-partial.md): CV-01 completed
+SUPPORTED with G4/persistence/read-back; CV-07 failed decomposition input-span/
+coverage validation. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard
+estimate). All three approved scopes closed, no retries/replacements, mock restored.
+Eighteen cases remain NOT_EXECUTED, so this is **not a completed benchmark**.
+
+[Actual status tables and clearly marked graphs](evaluation/results/exploratory-v1-partial/README.md)
+retain every failure and missing case. Frozen references/production code are unchanged;
+no annotation or prompt was tuned after seeing results. The next decision is an
+offline generic offset/coverage investigation, then any newly authorized versioned
+execution. Stopped manifests must never be reset or silently reused.
 
 ## Verification
 

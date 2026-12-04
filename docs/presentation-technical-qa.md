@@ -161,3 +161,32 @@ and stop on limits. Admit cases sequentially under a cumulative session cap, rat
 than requiring all twenty worst-case reserves up front. Actual cost varies by atom
 count/reformulation/context. The proposed initial $3.20 envelope is conditional on
 fresh owner credit and separate staged authorization, not a guarantee or expenditure.
+
+
+## Actual benchmark stop — 5 December 2026
+
+**Did the twenty-case benchmark finish?** No. CV-01 passed the real pipeline and
+CV-07 failed decomposition offsets; all execution stopped, eighteen were not run.
+We did not retry, change prompts or select favorable replacements.
+
+**Was OpenAI unavailable?** No. All four requests returned HTTP 200 and known usage.
+CV-07 passed JSON/schema/Pydantic, but the deterministic span/coverage contract failed. Bounds, ordering, verbatim
+equality and full coverage share this diagnostic; the rejected text was not retained.
+
+**Why stop on HTTP 200?** Transport success does not establish application-level
+validity. Deterministic checks reject malformed attribution/offsets and the explicit
+experiment policy stops further spending. The safe failed route is NEEDS_REVIEW,
+not a legal conclusion. All three scopes were closed and mock mode restored.
+
+**What do the graphs mean?** Explicitly partial diagnostics: 1 valid completion,
+1 failure, 18 NOT_EXECUTED. The raw twenty-case 5% agreement is an incomplete
+fixed-denominator count, not an estimate of legal accuracy across twenty completed
+cases. One quote and four graph tools passed their checks.
+
+**How much did it use?** Four calls, 1,853 input/428 output/2,281 total tokens,
+239 reasoning included in output; $0.007986 standard estimate, $0.013545 conservative
+settlement, no unknown/reserve balance. We did not query an invoice/account balance.
+
+**What comes next?** Reviewed OFFLINE generic offset-handling investigation, then
+a new owner decision for any changed/versioned live experiment. No stopped scope
+can be reset; no independent human-gold or full benchmark claim is made.

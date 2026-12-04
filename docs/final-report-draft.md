@@ -1,6 +1,6 @@
 # ClaimVeritas — final project report draft
 
-**Draft updated 4 December 2026. Exploratory references are frozen; real benchmark results, team review and recording
+**Draft updated 5 December 2026. Real benchmark execution stopped after two attempts; full evaluation, team review and recording
 remain pending. This document does not declare the project finished.**
 
 ## Objective and scope
@@ -114,28 +114,51 @@ quote integrity, tool success, per-category/multi-hop evidence coverage,
 review/abstention, failures, actual usage-derived cost estimates and latency.
 Failures stay in denominators; zero quotations is N/A. Targets are ≥70% accuracy,
 ≥75% case hit@5, ≥80% insufficient recall, 100% quote integrity and ≥90% tool success.
-**Actual twenty-case metric results: not yet available.** Small-sample uncertainty
-and legal judgment limitations must accompany final scores.
+**The actual twenty-case benchmark did not complete.** On 5 December the owner
+authorized all three exact manifests and confirmed account readiness. CV-01
+completed as SUPPORTED through all three OpenAI stages, G3/G4 and PostgreSQL
+read-back. CV-07's HTTP-200 decomposition passed schema/Pydantic but failed exact
+input text/offset validation (`decomposition_offsets_invalid`). All execution
+stopped; eighteen cases were not run. No prompt/model/retrieval/reference change
+or retry was made. All scopes are closed and mock mode restored.
 
-| Final measured result | Value / source to insert after actual execution |
+| Observed or diagnostic result | Actual value / limitation |
 |---|---|
-| Frozen reference checksum/provenance | Frozen exploratory AI references; checksum above |
-| Evaluated code/model/prompt/retrieval policy hashes | Three immutable manifests prepared; execution NOT authorized |
-| Cases completed/failed/incomplete | PENDING saved twenty-case index; retain every case |
-| AI-reference agreement / confusion matrix | PENDING deterministic scorer; target accuracy ≥70% |
-| Original-input hit@5 / macro and micro recall@5 | PENDING scorer; target case hit@5 ≥75% |
-| Insufficient-evidence recall | PENDING scorer; target ≥80% |
-| Quotation integrity / tool success | PENDING scorer; targets 100% / ≥90% |
-| Per-category / multi-hop necessary-group coverage | PENDING scorer and error analysis |
-| Review, abstention, provider and budget failures | PENDING actual traces, not excluded cases |
-| Input/output/reasoning tokens / unknown usage | PENDING provider receipts and measurement coverage |
-| Estimated standard/conservative expenditure | PENDING known usage plus outstanding reservations |
-| Latency p50/p95 / confidence limits | PENDING observed timings and twenty-case uncertainty |
+| Coverage | 2 attempted, 1 valid completion, 1 failure, 18 NOT_EXECUTED |
+| AI-reference agreement | Raw fixed denominator 1/20 = 5%; incomplete, not full-model accuracy |
+| Initial retrieval hit@5 | 2/15 = 13.33%; both attempted probes hit |
+| Micro / macro recall@5 | 2/22 = 9.09% / 13.33%; missing cases retained |
+| Insufficient recall / multi-hop coverage | 0/5 each; neither category executed, so targets unmeasured |
+| Quotation integrity | 1/1 = 100%, one observed quotation only |
+| Tool success | 4/4 = 100%, CV-01 graph tools only |
+| Safe review routing / valid completion abstention | 1 failure routed to review; no valid model abstention |
+| Actual provider requests | 4, all HTTP 200; schema/Pydantic accepted; no retries/fallback |
+| Input / output / total tokens | 1,853 / 428 / 2,281 |
+| Reasoning tokens | 239, already included in output |
+| Standard estimate / conservative settlement | $0.007986 / $0.013545; not a queried invoice |
+| Unknown usage / outstanding reserve | 0 / 0 for all four actual calls |
+| Case elapsed time | CV-01 37.048 s; CV-07 15.191 s |
+| API latency total / driver wall time | 26.357 s / 108.798 s including enable/cleanup/client processing |
 
-These performance placeholders are deliberately not zeros or engineering-test scores.
-Report agreement with the frozen AI references, not human-validated legal accuracy.
-The selected exploratory deviation does not meet the original human-validation
-criteria; disclose that when comparing numerical targets.
+Raw confusion matrix has one SUPPORTED→SUPPORTED and nineteen FAILED outcomes;
+eighteen are unexecuted, not observed wrong answers. Per-selection agreement is
+1/6 supported, 0/4 contradicted, 0/5 multi-hop and 0/5 insufficient. Failed/missing
+cases remain in original denominators. These incomplete diagnostics do not establish
+the original ≥70% agreement/≥75% hit/≥80% insufficient targets. The observed tiny
+quote/tool samples meet their numerical checks without proving twenty-case rates.
+
+The scorer's missing usage coverage for eighteen unexecuted cases does not mean
+actual provider accounting was lost. All four dispatched calls have known usage.
+No actual balance or invoice was queried. No legal accuracy is established against
+independent human gold. See `g8-real-benchmark-partial.md` and
+`evaluation/results/exploratory-v1-partial/`: complete status CSV/JSON, unchanged
+scorer output, actual receipts and explicitly PARTIAL HTML/SVG charts.
+
+The failure establishes the offsets-stage rejection, not the exact failed bounds/text/order/coverage condition, since rejected raw
+output was deliberately not persisted. It is not
+an HTTP/authentication/schema failure or retired single-claim profile violation.
+The next engineering decision is a generic OFFLINE decomposition-offset investigation
+with synthetic cases, preserving this result, before any new live allocation.
 
 ## Safety, budget and ethics
 
@@ -169,8 +192,10 @@ review without completing an answer. A model can interpret an authentic quote
 incorrectly. Qualitative confidence is uncalibrated. Multi-hop path reachability
 is not reasoning success. Offline fixtures do not measure real-model accuracy.
 
-Before final submission: separately authorize and execute the staged real
-benchmark against the already frozen AI-only exploratory references; report measured failures/metrics; independently reproduce setup on a
+Before final submission: resolve the safety failure through reviewed offline work,
+then separately decide on a newly versioned evaluation; never resume the stopped
+allocations or replace failed cases silently. Complete the actual twenty-case
+exploratory study and report all measured failures/metrics; independently reproduce setup on a
 teammate laptop; finalize this report/slides, actual 3–5-minute recording and team
 rehearsal; only then freeze/tag the final release. The existing demonstrable
 checkpoint remains available throughout.

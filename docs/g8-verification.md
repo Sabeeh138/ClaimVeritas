@@ -991,3 +991,25 @@ and 179 Python files are formatted. Read-only presentation export recalculates
 metrics and rejects empty/mock/mismatched/inflated records; no measured result
 artifact was fabricated. Final preservation/security results are in the phase
 verification record. Latest commands: docs/g8-exploratory-execution.md.
+
+
+## Actual partial benchmark — 5 December 2026
+
+The owner separately authorized all three exact manifests and confirmed account
+readiness. The normal production runner attempted CV-01 and CV-07. CV-01 completed
+three OpenAI stages, G3/G4, persistence and independent read-back, SUPPORTED. CV-07
+returned HTTP 200/schema/Pydantic accepted/one unambiguous claim but offsets_verified
+false, decomposition_offsets_invalid. No valid assessed verdict was produced.
+
+All execution stopped; eighteen cases were not run, no retry/fallback/replacement.
+Four requests used 2,281 actual tokens (1,853 input/428 output; 239 reasoning included).
+Standard estimate $0.007986; conservative ledger $0.013545; unknown/outstanding 0.
+All three scopes closed; backend restored mock/no key. Raw scorer keeps twenty-case
+denominators but exports clearly PARTIAL diagnostics, not completed model accuracy.
+No source/reference/model/prompt/retrieval/code change was made during execution.
+
+Current source tables and all old rows/files match pre-run hashes. Database now
+707 runs/670 atomic results/797 spans/89 reviews, migration 0004. Fresh private
+backup is checksum/header validated, restoration untested. See
+g8-real-benchmark-partial.md and evaluation/results/exploratory-v1-partial/.
+No GitHub push/CI change. Full evaluation remains blocked by the safety failure.

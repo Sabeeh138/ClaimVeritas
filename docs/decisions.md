@@ -394,3 +394,21 @@ three ungranted bounded manifests ($1.00 each/$3.00 aggregate); $2.00 contingenc
 is not authorized. Paid execution still needs separate exact-manifest approval
 and account preflight. No new human identity, third independent model, current
 credit query, metric result, provider request or financial grant is invented.
+
+
+## D022 — Honor benchmark safety stop, 5 December 2026
+
+Owner authorizes three exact manifests, maximum $3.00 aggregate, with fresh account
+minimums and explicit stop on any safety failure. Four HTTP-200 OpenAI requests
+execute in batch 1. CV-01 completes; CV-07 fails decomposition_offsets_invalid
+after schema/Pydantic acceptance. Source offset validator also checks ordering
+and input coverage; specific failed subcondition is not retained.
+
+Stop all batches, close all scopes including unused batch 2/3, restore mock mode
+and preserve failed/missing cases. Do not retry, create replacement allocations,
+spend contingency, tune prompts/references or fix the evaluated system mid-study.
+Export unchanged twenty-case scorer counts as explicitly PARTIAL diagnostics;
+18 missing cases are not observed wrong model answers. All four actual calls have
+known accounting, while scorer cohort coverage remains incomplete. Original code
+92c499c and frozen references remain the evaluated version. Any next live decision
+follows owner review of the generic span/coverage failure, not a silent reset.

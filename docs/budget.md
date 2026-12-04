@@ -118,3 +118,13 @@ made and remaining $2.00 is not authorized contingency spending. Fresh minimum
 sufficiency/quota/pricing/model evidence and separate execution approval remain
 mandatory. All historical costs/unknown usage and consumed allocations persist.
 No CI push, tier change, automatic recharge or paid service was enabled.
+
+
+5 December, exact owner-authorized exploratory benchmark: four actual OpenAI
+HTTP-200 requests, 1,853 input/428 output/2,281 total tokens; 239 reasoning tokens
+already included in output. Standard estimate $0.007986, conservative settlement
+$0.013545, outstanding/unknown usage zero. CV-01 completed; CV-07 offset validation
+failure stopped all three scopes. No batch-2/3 call, retry, fallback, contingency,
+new allocation, upgrade/recharge or account-balance query. All scopes now closed.
+Original $3.00 authorization is not a reusable balance after closure. Private
+account evidence records genuine owner-confirmed minima; no exact balance is invented.

@@ -1,5 +1,15 @@
 # Reproducible final evaluation
 
+**Actual outcome, 5 December 2026:** the owner authorized all three exact manifests
+and supplied fresh account confirmation. Execution stopped safely in batch 1:
+CV-01 completed; CV-07 failed decomposition input-offset validation. Eighteen cases
+were not executed. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard
+estimate; $0.013545 conservative settlement). All scopes are closed/nonresumable,
+mock mode is restored and no further paid request is authorized. See
+`g8-real-benchmark-partial.md` and `evaluation/results/exploratory-v1-partial/`.
+Prepared-manifest approval instructions below are historical: do NOT rerun them
+for these stopped allocations. Full G8 evaluation remains incomplete.
+
 **Current selected method, 4 December 2026:** exploratory AI-only references are
 adopted/frozen with explicit non-human-validated provenance. Original human methods
 and their unmet criteria remain historical, not falsely fulfilled. No more READ

@@ -123,18 +123,31 @@ disagreements preserved. We froze references before evaluating the unchanged
 production workflow, which receives claim text only. We measure agreement with
 these AI references, not independent legal accuracy.”
 
-| Proposal comparison goal | Actual twenty-case result |
-|---|---|
-| Verdict agreement ≥70% | PENDING paid benchmark; no prediction score yet |
-| Initial retrieval hit@5 ≥75% | PENDING; report conventional macro/micro recall separately |
-| Insufficient recall ≥80% | PENDING |
-| Quotation integrity 100% | PENDING benchmark; authentic engineering quotes already verified |
-| Tool success ≥90% | PENDING benchmark; no extrapolation from one development run |
+**Actual execution, 5 December: PARTIAL SAFETY STOP.** CV-01 completed as
+SUPPORTED; CV-07 failed deterministic decomposition span/coverage validation after
+HTTP 200/schema/Pydantic acceptance. All execution stopped; eighteen cases were
+not run. All three scopes are closed, mock mode restored, no retry or replacement.
 
-After authorized execution, insert actual tables/figures from the read-only scorer
-and `scripts/render_evaluation.py`: metrics, confusion matrix, per-category chart
-and all twenty outcomes. Keep failures/abstentions and N/A denominators visible.
-Do not use synthetic test graphics as measured results.
+| Measure | Actual diagnostic outcome |
+|---|---|
+| Coverage | 2 attempted / 1 valid completion / 1 failed / 18 NOT_EXECUTED |
+| AI-reference agreement | Raw fixed denominator 1/20 (5%); not a completed benchmark estimate |
+| Initial retrieval hit@5 | 2/15 (13.33%); both attempted original-input probes hit |
+| Micro / macro recall@5 | 2/22 (9.09%) / 13.33%; missing cases retained |
+| Insufficient / multi-hop | Neither category executed; targets unmeasured |
+| Quotation / tool checks | 1/1 and 4/4 pass; tiny samples only |
+| Actual tokens | 1,853 input + 428 output = 2,281; 239 reasoning included |
+| Estimated cost | $0.007986 standard / $0.013545 conservative, no unknown reserve |
+
+**Say:** “HTTP 200 is not sufficient for a valid application result. Our deterministic
+span/coverage guard rejected the second case and stopped further spending. We show
+that failure rather than retrying or replacing it. These charts are prominently
+partial: unexecuted cases are not observed wrong answers, and the complete twenty-case
+performance targets have not been established.”
+
+Use actual marked outputs in `evaluation/results/exploratory-v1-partial/`: metrics,
+confusion matrix, per-category chart and all twenty status rows. Raw scorer values
+and all actual receipts are preserved; no synthetic result is substituted.
 
 ## 9. Limitations and next steps (40 seconds)
 
@@ -150,9 +163,10 @@ tokens, $0.012006 standard estimate); its grant is closed. The authentic saved
 normal-web result and older `/presentation` result remain demonstrable without
 new paid calls. Default new submissions are explicitly offline mocks.
 
-Next: separately authorize the prepared $1.00 first batch or explicit three-batch
-$3.00 envelope, obtain actual measured outcomes, retain unfavorable results, then
-finalize recording/report/submission. No additional annotation cycle is planned.
+Next: review the generic decomposition span/coverage failure offline with synthetic
+cases, then decide on any new versioned evaluation. The stopped allocations cannot
+be resumed. Final twenty-case evaluation, recording/report/submission remain
+incomplete; no additional annotation cycle is needed for the frozen references.
 
 ## Closing sentence
 

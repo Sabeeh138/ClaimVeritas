@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Functional normal OpenAI web workflow and general benchmark runner are implemented/verified. Owner selected the separately versioned source-grounded dual-model AI-annotated exploratory methodology on 4 December. Proposed-v3 is adopted and references are frozen (20 cases; full original 40-judgment lineage preserved), explicitly NOT human-validated or independent human gold. Three immutable 4/8/8-case manifests are prepared at $1.00 each/$3.00 aggregate, with no grants or dispatched benchmark requests. Actual measured twenty-case results, recording, independent reproducibility evidence and final release/sign-off remain pending. Earlier human-validation methods are preserved; their unmet requirements are disclosed rather than falsely completed. No new paid request, push or CI change is authorized.**
+> State: **Functional hosted web workflow and general runner remain implemented; exploratory AI-only references are frozen unchanged. On 5 December the owner authorized all three exact manifests and freshly confirmed account sufficiency. Execution stopped safely in batch 1: CV-01 SUPPORTED with G4/save/read-back; CV-07 failed decomposition input-offset validation. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard estimate; $0.013545 conservative settlement). Eighteen cases were not executed; all three scopes are closed and mock mode restored. Partial diagnostic tables/charts are exported, not a completed twenty-case benchmark. G8 completion is blocked by the safety failure; no retry, replacement allocation or further paid call is authorized. Original human-gold criteria remain unmet under the selected exploratory method. Recording, independent reproduction proof/disclosure and final measured release remain pending.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1532,3 +1532,47 @@ Actual batch IDs/digests: evaluation/exploratory-v1/batch-manifests.json. Latest
 execution procedure: docs/g8-exploratory-execution.md. No new provider request,
 GitHub push or CI change. Prior 786-test comprehensive regression remains historical;
 this phase uses focused verification for reference/scoring changes only.
+
+
+## Actual real benchmark safety stop — 5 December 2026
+
+- [x] Revalidate 92c499c, all exact manifest/code/source/reference bindings and
+  fresh official pricing. Owner confirms minimum $3.00/666,667 daily tokens/578
+  requests, model access and 1,000,000 TPM/5,000 RPM/1,350,000 TPD. Preserve
+  reported not-shown split-limit status with no invented numerical split values.
+- [x] Record three exact digest-bound grants; invoke existing production runner
+  sequentially under caps. CV-01 completes all three model stages/G3/G4/persistence;
+  CV-07 returns HTTP 200/schema/Pydantic accepted but fails decomposition_offsets_invalid.
+- [x] Stop immediately after the second attempted case. No retry/fallback, no
+  replacement grant, no batch-2/3 requests, no contingency, no prompt/reference fix.
+  Four actual requests: 1,853 input/428 output/239 reasoning included/2,281 total.
+  Standard estimate $0.007986; conservative settlement $0.013545; unknown/reserve 0.
+- [x] Close all three scoped grants and restore mock backend. Independent GET
+  read-back matches both saved runs; CV-01 has one reverified Article 12 quotation,
+  CV-07 none. Saved real/failed results remain accessible without paid inference.
+- [x] Existing scorer/export runs read-only. Twenty-row status inventory explicitly
+  shows one completed/one failed/eighteen NOT_EXECUTED. Partial fixed-denominator
+  agreement 1/20, hit@5 2/15, micro recall 2/22, macro recall 13.33%; no insufficient
+  or multi-hop case executed. One quote and four graph tools pass integrity/success
+  checks. Charts prominently say PARTIAL/SAFETY STOP, not final benchmark accuracy.
+- [x] Preserve frozen source/references/history and create new private read-only
+  pg_dump backup; archive header/checksum validated, restoration NOT tested.
+  Post-run counts: 707 runs/670 atoms/797 spans/89 reviews, migration 0004; all
+  old row hashes and seven frozen tables unchanged.
+- [x] Update final technical report, presentation/viva/demo material and release
+  status with actual partial outcomes and limitations. Public sanitized exports
+  are in evaluation/results/exploratory-v1-partial/. No full regression repeated
+  because evaluated production code is unchanged. No push/CI change.
+- [ ] Owner review of decomposition text/offset contract failure; smallest next
+  engineering step is OFFLINE generic investigation using synthetic examples, not
+  benchmark-answer tuning. The specific failed bounds/text/order/coverage check is unknown
+  because rejected raw output was intentionally not retained.
+- [ ] Any corrected/new live evaluation needs a separately reviewed new version
+  and owner authorization; stopped allocations are not reset or resumed.
+- [ ] Complete actual twenty-case evaluation before claiming full G8 metrics;
+  finalize recording/playback, reproducibility evidence/disclosure and release.
+
+See docs/g8-real-benchmark-partial.md and
+evaluation/results/exploratory-v1-partial/README.md. This is a preserved failed
+execution with one valid completed case, not completion of the twenty-case benchmark.
+Original independent-human/human-validation criteria remain openly unmet.

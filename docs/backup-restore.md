@@ -49,3 +49,13 @@ The original tested presentation backup remains untouched. This new archive has
 **not** been restored; do not describe the earlier isolated restore test as a test
 of this newer dump. Keep both private. The established safe restoration procedure
 above applies only to a new isolated database, never the existing persistent volume.
+
+
+## Stopped-benchmark backup — 5 December 2026
+
+New private archive `artifacts/g8-exploratory-v1/postgres-after-stopped-benchmark.dump`
+preserves both actual new runs. Read-only pg_dump exited zero; PGDMP header valid;
+2,270,927 bytes; SHA-256
+`620740250dc4893788d451d371cfc367feeef14a858a192dcec841bb826b039f`.
+It remains ignored/private and was NOT restored/tested. All earlier backups and
+their distinct restoration evidence remain unchanged. Never restore over current data.
