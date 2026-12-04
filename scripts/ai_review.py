@@ -1,6 +1,7 @@
 """Offline reviewer packets, source-checked imports and owner adjudication. No API/DB."""
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -14,7 +15,9 @@ from app.evaluation.ai_assisted import (  # noqa: E402
     PROTOCOL,
     ROLES,
     blank,
+    case_header,
     compare,
+    consolidate,
     freeze,
     normalize_submission,
     validate_form,
@@ -213,7 +216,7 @@ def report(dataset, first, second, snapshot):
         for role, form, case in (("A", first, a), ("B", second, b)):
             # Escape backticks so untrusted AI notes cannot terminate the JSON block.
             rendered = json.dumps(
-                dict(identity=form["reviewer_identity"], annotation=case),
+                dict(identity=case_header(form, case["id"])["reviewer_identity"], annotation=case),
                 ensure_ascii=True,
                 indent=2,
             ).replace("`", "\\u0060")
@@ -244,7 +247,8 @@ def report(dataset, first, second, snapshot):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
-        "command", choices=["prepare", "import", "check", "compare", "freeze", "validate"]
+        "command",
+        choices=["prepare", "import", "consolidate", "check", "compare", "freeze", "validate"],
     )
     p.add_argument(
         "--dataset", type=Path, default=ROOT / "evaluation/proposals/candidates-mh-v2.proposed.json"
@@ -257,6 +261,11 @@ def main():
     p.add_argument("--reviews", type=Path, nargs=2)
     p.add_argument("--owner-form", type=Path)
     p.add_argument("--dataset-approval", type=Path)
+    p.add_argument("--case-ids", nargs="+", help="Explicit fragment IDs for import/consolidation")
+    p.add_argument("--parent-dataset", type=Path)
+    p.add_argument(
+        "--raw-submissions", nargs=2, type=Path, help="Original historical and fresh JSON"
+    )
     args = p.parse_args()
     dataset, snapshot = read(args.dataset), load_snapshot(ROOT / "data")
     validate(dataset, {s["id"]: s for s in snapshot["sections"]})
@@ -283,7 +292,12 @@ def main():
             if args.prompt is None:
                 p.error("Provide the actual --prompt used")
             form = normalize_submission(
-                dataset, form, args.role, snapshot, args.prompt.read_text(encoding="utf-8")
+                dataset,
+                form,
+                args.role,
+                snapshot,
+                args.prompt.read_text(encoding="utf-8"),
+                case_ids=args.case_ids,
             )
         else:
             validate_form(dataset, form, args.role, snapshot)
@@ -292,6 +306,30 @@ def main():
             form
             if args.command == "import"
             else dict(valid=True, role=args.role, form_sha256=digest(form)),
+        )
+    elif args.command == "consolidate":
+        if (
+            args.reviews is None
+            or args.parent_dataset is None
+            or args.case_ids is None
+            or args.raw_submissions is None
+            or args.role not in ROLES[:2]
+        ):
+            p.error(
+                "Provide --reviews historical fresh, --parent-dataset, --case-ids, "
+                "--raw-submissions and AI --role"
+            )
+        write(
+            args.output,
+            consolidate(
+                dataset,
+                read(args.parent_dataset),
+                *[read(path) for path in args.reviews],
+                args.role,
+                snapshot,
+                args.case_ids,
+                [hashlib.sha256(path.read_bytes()).hexdigest() for path in args.raw_submissions],
+            ),
         )
     else:
         if args.reviews is None:

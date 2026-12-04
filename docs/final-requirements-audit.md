@@ -22,8 +22,11 @@ paid call, benchmark or repository push is authorized. See `live-web-smoke-2026-
    compound inputs, reformulation, failure accounting and read-back.
 2. **Verified:** 786 tests, zero skips with DB/model opt-ins; Docker/proxy/browser,
    exact source/history preservation and private-backup restoration. Demo remains usable.
-3. Owner decides proposed CV-11–15 revision; two independent reviewers complete
-   forty judgments, third adjudicates twenty cases; validate/freeze a new checksum.
+3. Both actual proposed-v3 AI bundles now contain forty judgments (34 retained,
+   six fresh), with full batch lineage. Owner must actually inspect/settle all
+   twenty references, adopt the exact candidate version and validate/freeze.
+   Original independent-human staffing remains unmet; the explicitly approved
+   AI-assisted human-validated alternative is not yet completed.
 4. **Verified live web smoke:** new normal frontend/OpenAI/G3/G4/PG execution passed;
    its session is closed. Fresh account evidence and separate small benchmark
    allocations are still required after human gold is frozen.

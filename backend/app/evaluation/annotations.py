@@ -90,19 +90,28 @@ def validate_form(dataset, form, role, snapshot):
     return form
 
 
-def validate_rows(dataset, rows, snapshot, expected_keys, *, candidate_qualification=False):
+def validate_rows(
+    dataset, rows, snapshot, expected_keys, *, candidate_qualification=False, case_ids=None
+):
     """Shared mechanical evidence checks; declares no human or AI authorship."""
     sections = {s["id"]: s for s in snapshot["sections"]}
     validate(dataset, sections)
     cases = {c["id"]: c for c in dataset["cases"]}
+    required = set(cases) if case_ids is None else set(case_ids)
+    if (
+        not required
+        or required - set(cases)
+        or (case_ids is not None and len(case_ids) != len(required))
+    ):
+        raise ValueError("Distinct existing fragment case IDs required")
     if not isinstance(rows, list) or any(not isinstance(r, dict) for r in rows):
         raise ValueError("Cases must be annotation objects")
     if (
-        len(rows) != 20
-        or len({r["id"] for r in rows}) != 20
-        or {r["id"] for r in rows} != set(cases)
+        len(rows) != len(required)
+        or len({r["id"] for r in rows}) != len(required)
+        or {r["id"] for r in rows} != required
     ):
-        raise ValueError("Exactly twenty case judgments required")
+        raise ValueError("Exactly the required case judgments are needed")
     audited = {r["id"]: r for r in source_records(snapshot)["section_references"] if r["verified"]}
     for row in rows:
         if set(row) != expected_keys or row["claim"] != cases[row["id"]]["claim"]:

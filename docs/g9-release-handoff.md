@@ -1,0 +1,87 @@
+# G9 final delivery handoff — verified engineering, pending evaluation
+
+4 December 2026. No final release, independent reproduction, recording or evaluation
+result is fabricated by this document. The working authentic saved OpenAI demos
+remain available. Keep hosted inference disabled during ordinary demonstrations.
+
+## Reproduce the accepted local application
+
+Use `README.md`, `.env.example`, `hosted-application.md`, `database-api.md` and
+`architecture.md`; ignore the unrelated owner notebook prefix in the local README.
+The committed ClaimVeritas project body remains the setup source. From the project
+root, with existing local ignored environment and Docker Desktop running:
+
+```powershell
+docker compose config --quiet
+docker compose up -d --no-build --pull never
+docker compose ps
+```
+
+These commands reuse already-built images and the persistent volume. A new machine
+must follow README's build, migration, pinned corpus ingestion and local embedding
+cache instructions; do not claim that `--no-build` bootstraps a clean machine.
+Do not print expanded configuration, delete volumes, restore over current data or
+run hosted smoke/benchmark commands without a new explicit allocation approval.
+
+Open `http://localhost:3000` for the clearly labelled default offline workflow,
+`http://localhost:3000/presentation` for the authentic saved OpenAI result,
+`http://localhost:8000/api/v1/health` for liveness (see readiness routes in
+`database-api.md`).
+Review history remains append-only; do not edit saved machine verdicts or turn a
+demonstration into fabricated evaluation data. Existing static backup assets are
+labelled actual historical evidence. See `presentation-demo-runbook.md` for fallback.
+
+## Report and evaluation insertion checklist
+
+`final-report-draft.md` contains objective, architecture, corpus, implementation,
+verified engineering results, methodology, safety and limitations. Its pending
+results table must be filled **only** from the final frozen references and saved-run
+scorer artifacts, after the real benchmark. Include:
+
+- Final branch/commit, corpus/source hash, reference checksum/provenance, actual
+  per-case model identities, production prompt/retrieval/policy hashes.
+- Counts/denominators and confusion matrix; accuracy, hit@5, macro/micro recall,
+  insufficient recall, G4 integrity, tool success and all original targets.
+- Necessary multi-hop evidence coverage, per-category results, abstention/review,
+  failed/incomplete cases, unknown usage and budget/provider failures.
+- Actual input/output/reasoning tokens, known standard/conservative cost estimates,
+  outstanding reservations and measured latency; distinguish provider invoice.
+- Unfavorable cases and confidence limitations, AI-assisted references, one-owner
+  validation, model-family/development exposure, artificial negatives and overlap.
+
+No numeric twenty-case result exists yet. Retain the failed historical experiments
+and successful engineering runs as development evidence, not final test cases.
+
+## Demo recording checklist
+
+Use an existing local recorder; no streaming/upload or paid request is needed.
+
+1. Close private tabs/notifications and hide credentials/account dashboards.
+2. Show architecture and frozen source scope; state “research MVP, not legal advice”.
+3. Show authentic historical OpenAI result and its actual provenance/G4 offsets.
+4. Label the switch to offline mode, submit a new mock demonstration and show
+   loading, evidence, saved reload and a clearly marked rehearsal reviewer action.
+5. If benchmark is genuinely complete, show exact saved metrics and failures;
+   otherwise explicitly state it is pending. Never substitute a mock metric table.
+6. Save locally, play back the whole recording, confirm legible source/usage and
+   audio, and record actual filename, duration and checksum. Recording remains
+   uncompleted until that playback check happens.
+
+## Final release and backup checklist
+
+- [x] Architecture/source/API/provider/evaluation/budget/troubleshooting docs exist.
+- [x] Original isolated restoration was actually tested; see `backup-restore.md`.
+- [x] The newer completed-web-run backup checksum and preservation are documented.
+- [ ] The newer backup's restoration is **not** tested; do not conflate the two.
+- [ ] Actual owner reference inspection/adoption/freeze and paid benchmark.
+- [ ] Insert measured scores/error analysis into the final report and slides.
+- [ ] Independent teammate-machine startup evidence, or disclose unavailable proof.
+- [ ] Actual recording/playback, team/supervisor review and final submission.
+- [ ] Owner-approved release tag/push, if desired; neither is authorized here.
+
+Keep private database dumps, consumed allocations/journals, raw review submissions,
+consolidated lineage and authentic screenshots in a secure local backup. Never
+include `.env`, model weights, dumps or credentials in Git/submission archives.
+`backup-restore.md` documents restoration into a new isolated database only; no
+destructive cleanup is required. The original $100 proposal ceiling and roughly
+$5 historical credit are not spending authorization or a current balance.

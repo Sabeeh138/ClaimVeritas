@@ -947,3 +947,21 @@ source helpers list 347 sections. Seven frozen tables and all prior historical
 rows/artifacts match the pre-change inventory. See g8-three-case-revision.md and
 evaluation/review-ai-v3-delta/README.md for actual limitations and next steps.
 The successful real web result remains preserved; no application/provider change.
+
+
+## V3 actual import and lineage consolidation — 4 December 2026
+
+Both fresh three-case submissions validate with seventeen mechanically computed
+Unicode offset pairs and no substantive/formatting repairs. Shared AI annotation
+tools now retain original dataset/form/header batches and exact per-case lineage:
+34 historical + six fresh judgments. Both full bundles validate and compare;
+20 verdicts agree, eight full structured judgments agree. All five multi-hop tasks
+are qualified by both AIs and pass mechanical audited paths; actual owner approval
+is still pending. CV-10 aggregation and CV-12 group necessity require inspection.
+No dataset revision/freeze or paid allocation/grant was generated.
+
+Focused tests: 173 passed (8.45 s), including 21 new lineage cases; read-only real
+PostgreSQL saved-trace/G4 checks: 2 passed (5.32 s). Ruff passes. Current owner
+sheet and exact three-batch $1.00/$1.00/$1.00 proposal are documented in
+g8-v3-consolidation.md and g8-final-benchmark-execution.md. No provider calls,
+production prompt tuning, GitHub push or CI change. Final measured G8/G9 remain open.

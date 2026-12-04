@@ -1,4 +1,12 @@
 Current priority: complete the actual MVP; no date-based scheduling applies.
+
+**Current completion status, 4 December 2026:** the general bounded benchmark
+runner and normal hosted web validation are implemented/verified. Forty actual
+AI judgments are consolidated; owner source validation/adoption/freeze and paid
+benchmark execution remain pending. Final recording and release sign-off remain
+human delivery tasks. Earlier unfinished-runner/human-staffing notes below are
+historical. See `g9-release-handoff.md` and `g8-v3-consolidation.md`.
+
 The earlier dated preparation below is historical evidence. Remaining team tasks
 are sequential handoff items, not deadlines. See final-requirements-audit.md.
 

@@ -97,12 +97,14 @@ current standard $2/$10 per million and conservative reservation $5/$10, the sha
 journal distinguishes usage-derived estimates from outstanding reservations.
 
 The separately authorized web smoke capped at **$0.20** has completed and closed.
-Still proposed only: a **$1.00 three-case batch** after real human gold is frozen
-(≤$0.30/case; ≤78 requests, 200,000 aggregate token allocation; one process).
-Review observed costs/quality before another small allocation. A practical initial
-total envelope of **$3.20** ($0.20 smoke + at most $3.00 sequential evaluation)
-fits only if the owner freshly confirms at least that available credit, quota and
-unchanged pricing. It is a proposal, not authorization or a guarantee twenty cases
-finish. Do not assume the original ~$5 remains. No purchase or recharge is needed
-or permitted automatically. Stop and report if the approved balance cannot support
-the next required request; never lower evidence quality to disguise a budget stop.
+Current proposed evaluation only: **$3.00 maximum across three $1.00 batches**
+after actual owner-validated references are frozen. First batch covers four
+categories: CV-01/07/14/16 (≤$0.30/case; ≤104 requests, 200,000 aggregate token
+allocation). Remaining eight/eight-case batches each cap at $1.00/208 requests/
+200,000 units. Exact configuration and commands: `g8-final-benchmark-execution.md`.
+The earlier web smoke is completed/closed and is not a new spending allowance.
+Review observed costs/quality, reconcile cumulative known and outstanding charges,
+and obtain fresh credit/quota/pricing confirmation plus separate manifest approval
+before each batch. No guarantee all twenty finish under these caps. Do not assume
+the original ~$5 remains; no purchase/recharge, evidence reduction or failed-case
+replacement is automatic. These figures remain proposals, not permission to spend.

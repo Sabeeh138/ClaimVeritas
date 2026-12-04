@@ -355,3 +355,18 @@ completed owner approval. Full-form freezing stays blocked until actual fresh
 reviews, lineage-aware consolidation, owner inspection and exact-version adoption.
 No production prompt/runtime changes, paid requests, freeze, push or CI change.
 See g8-three-case-revision.md and evaluation/review-ai-v3-delta/README.md.
+
+
+## D020 — Original-batch review lineage, 4 December 2026
+
+Owner authorizes consolidating 34 historical judgments plus six actual fresh v3
+judgments, not a fictional new twenty-case conversation. Reuse ai-assisted v1
+validators with explicit fragment IDs and a two-batch lineage bundle; each selected
+row binds its original full candidate object, source, judgment and raw hashes.
+Preserve each batch's actual model/context/time; B's historical Gemini and fresh
+Anthropic identities must remain distinct. Final owner validation/adoption and
+freeze remain mandatory; no false READ or human-authorship claim. Ordinary
+independent-human and old single-context frozen formats remain valid/strict.
+Purely AI-annotated exploratory evaluation is explained as a possible separate
+method deviation only; it is neither adopted nor enabled. No paid execution grant.
+See g8-v3-consolidation.md and g8-final-benchmark-execution.md.

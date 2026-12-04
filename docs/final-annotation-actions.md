@@ -1,5 +1,13 @@
 # Final human benchmark decisions
 
+**Latest status, 4 December 2026:** both actual v3 AI review bundles are now
+consolidated (34 historical + six fresh judgments); no more reviewer generation
+is currently needed. Open `artifacts/ai-review-v3-consolidated/owner-review-all-20.html`
+or `docs/g8-v3-final-owner-review.md`, inspect/settle twenty cases, adopt the exact
+v3 candidate and validate/freeze. See `g8-v3-consolidation.md`. Original human-only
+instructions below are historical, not the current staffing requirement. No READ
+approval or reference freeze has been fabricated.
+
 **Current owner-approved alternative, 4 December 2026:** teammates are unavailable.
 Use `evaluation/review-ai-v1/README.md` for two blind AI candidates and actual owner
 inspection/approval of all twenty cases. This replaces the staffing requirement

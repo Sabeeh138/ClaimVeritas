@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. Both actual proposed-v2 AI reviews are imported (20 cases each, 64 verified source spans). Owner accepted A's old CV-03/14/16 recommendations as advice only, without READ attestations. Proposed-v3 revises only those three claims, retains 17 historical review pairs with explicit lineage and has fresh three-case blind packets plus one all-case owner sheet. Six new AI judgments, actual owner source validation/adoption, reference freeze, paid benchmark and G9 final submission/sign-off remain open. No further paid request, push or CI change is authorized.**
+> State: **Final MVP completion sprint continues on codex/g8-ai-assisted-evaluation, based on verified 622dda1. Normal bounded OpenAI application and shared benchmark runner are implemented; comprehensive regression passed (786 tests, zero skips). One separately authorized normal-web smoke completed all three real OpenAI stages, G4 and PostgreSQL read-back (3,931 tokens; $0.012006 standard estimate). Its session is closed and mock mode restored. Both proposed-v3 AI reviews are consolidated: 34 historical judgments plus six actual fresh judgments, with original per-batch identities/context/times and 69 G4-checked source spans. All 20 verdicts agree; eight full structured judgments agree. Both reviewers qualify five multi-hop cases and mechanical path checks pass; owner source validation, CV-10 logical form/CV-12 premise necessity, candidate adoption/reference freeze, paid benchmark and G9 final measured submission/sign-off remain open. The bounded proposal is three batches at most $1.00 each/$3.00 total; no grant exists. No further paid request, push or CI change is authorized.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1439,3 +1439,47 @@ its existing audited occurrence is the earlier Annex VII mention within the same
 complete Article 43(1) paragraph. CV-16 is an artificial negative, not proof about
 out-of-subset law. No new gold, provider request, grant, GitHub push or CI change.
 Unrelated README/tmp and all original reviews remain preserved.
+
+
+## Actual V3 consolidation and final execution preparation — 4 December 2026
+
+- [x] Preserve both actual ReviewJsonAI_V3 submissions unchanged and inventory raw
+  byte hashes; import exactly CV-03/14/16 against v3/source. Fill seventeen null
+  Unicode offset pairs through G4; zero formatting/substantive repairs.
+- [x] Minimal existing-protocol lineage support: retain original parent/current
+  datasets and batch headers, raw/review hashes and twenty explicit row assignments.
+  Exactly 34 historical plus six fresh judgments; no fictional combined identity.
+  Shared validation/comparison/freeze/scorer reused; owner gates remain strict.
+- [x] Actual agreement: 20/20 verdicts, 8/20 full structured judgments; eleven span
+  differences and CV-10 logical-form difference. Groups/paths/qualification agree.
+  All five multi-hop candidates pass mechanical checks and both AI necessity reviews;
+  no human qualification inferred. CV-12 premise necessity remains an owner decision.
+- [x] Generate concise all-case owner sheet, both explanations, all 69 exact source
+  blocks and complete HTML source contexts. Existing owner form binds consolidated
+  review hashes; approvals, source-inspection flags and adoption stay blank.
+- [x] Prepare exact claim-only production-runner batch proposal 4/8/8 cases, at most
+  104/208/208 requests and $1.00 each/$3.00 total. No frozen dataset or allocation
+  created. Fresh owner account evidence and digest-specific spending approval required.
+- [x] Recheck official standard pricing/model compatibility; retain conservative
+  reservation, zero retries, concurrency one, 45/300-second and rolling-rate guards.
+- [x] Final report now has actual current reference-method status and clearly pending
+  metric fields; release/reproducibility/demo recording checklist prepared. Historical
+  demo, successful web result, old reference versions and unrelated work preserved.
+- [x] Focused protocol/annotation/evaluation/runner/G4 tests: 173 passed (8.45 s),
+  including 21 new lineage cases. Read-only saved live result/G4 DB checks: 2 passed
+  (5.32 s). Ruff lint/format passes. No repetitive full backend/frontend/Docker rebuild.
+- [ ] Actual owner source inspection/decisions for all twenty, CV-10 aggregation and
+  CV-12 required-versus-contextual groups; confirm reported prompts/context/model facts.
+- [ ] Explicit exact-version adoption; validate/freeze genuinely human-validated
+  AI-assisted references. Pure AI exploratory references are explained only, not adopted.
+- [ ] Fresh credit/model/pricing/quota evidence and separate batch manifest approval;
+  execute twenty cases without selective reruns, report measured metrics/failures.
+- [ ] Final measured report/slides, actual recording/playback, independent machine
+  proof or disclosed absence, team/supervisor submission and owner release sign-off.
+
+See docs/g8-v3-consolidation.md, docs/g8-v3-final-owner-review.md,
+docs/g8-final-benchmark-execution.md and docs/g9-release-handoff.md. This latest
+status supersedes earlier historical pending-fragment/prepared-smoke statements.
+No paid provider request, frozen reference, owner READ, execution grant, push or
+CI change was made. The original independent-human criterion is not retroactively
+fulfilled by this alternative. Project completion still requires actual evaluation.

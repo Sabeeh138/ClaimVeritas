@@ -1,5 +1,13 @@
 # Final MVP integration verification
 
+**Current update, 4 December 2026:** the web smoke described below as prepared
+was subsequently executed successfully and closed; see `live-web-smoke-2026-12-03.md`.
+Both actual proposed-v3 AI reviews are now consolidated with explicit historical
+lineage. Actual owner adjudication/adoption/freeze and the real twenty-case
+benchmark remain pending; see `g8-v3-consolidation.md` and
+`g8-final-benchmark-execution.md`. Earlier pending-smoke/forty-missing-judgment
+statements below are checkpoint history. No new paid request is authorized.
+
 **Subsequent authorized live validation:** the normal web smoke succeeded on
 3 December with all three OpenAI stages, one exact G4 quotation, SUPPORTED and
 independent PostgreSQL/API/browser read-back. Session `19df691d-8b64-4b87-b664-b4da6e0f1806`
