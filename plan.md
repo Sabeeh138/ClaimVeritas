@@ -8,6 +8,17 @@
 > Hard budget ceiling: **US$100**  
 > State: **Admission-v3 execution closed. 20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. Mock mode restored. Target comparisons and original human-reference limitations remain explicit. Recording, independent reproducibility evidence and owner release review remain. See evaluation/results/admission-v3/README.md.**
 
+**Final authorized presentation enhancement, 5 December 2026:** /showcase is a
+read-only interactive research portal over the authentic admission-v3 archive.
+Evaluated application checkpoint **62e64cf** remains unchanged. The new route
+includes real saved results/traces, architecture and workflow inspectors, measured
+dashboard, quotation illustration, Q&A and explicit limitations. Local Docker,
+frontend checks and browser/offline-archive verification are documented in
+docs/showcase-verification.md. Final startup, submission and release instructions
+are in docs/showcase-handoff.md. This enhancement does not satisfy the remaining
+human-reference or missed performance criteria and does not authorize further
+development, paid inference or publication.
+
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
 use separately versioned ai-assisted-human-validated-v1 for the final path: two
@@ -1671,3 +1682,16 @@ The frozen references were produced by two AI reviewer tracks and AI-assisted ad
 All saved cases produced valid predictions.
 
 Record and play back the demonstration, document independent-machine startup or its absence, then complete owner/supervisor submission review. Release tagging and publishing require owner approval.
+
+
+### Final interactive showcase — 5 December 2026
+
+- [x] Dedicated /showcase route, ten guided panels and authentic read-only exports.
+- [x] Architecture/trace interaction, retrieval ranks, local exact-span illustration, measured dashboard, Q&A and explicit limitations.
+- [x] Frontend lint/types, dedicated archive/render checks, existing presentation/workspace/quote checks and Docker production build passed.
+- [x] Actual browser desktop/mobile, full-screen, keyboard, filtering, saved-result access and backend-independent archive checks.
+- [x] Source artifacts, seven frozen database tables and all prior application/reviewer rows preserved; hosted mode remains disabled.
+- [x] Owner handoff, screenshots and submission/exclusion instructions prepared; no paid calls, push or CI change.
+- [ ] Actual recording/playback, independent-machine evidence or disclosure, supervisor submission review and separately approved release remain manual.
+
+See docs/showcase-verification.md and docs/showcase-handoff.md. Evaluated checkpoint 62e64cf is preserved. This is the final authorized presentation-layer enhancement; no new development cycle is started.
