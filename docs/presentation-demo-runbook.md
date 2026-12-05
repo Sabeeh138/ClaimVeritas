@@ -1,6 +1,8 @@
 # ClaimVeritas demonstration runbook
 
-**Actual outcome, 5 December 2026:** the owner authorized all three exact manifests
+**Recovery cohort.** Nine verdicts, one failed case and ten unexecuted. The scopes are closed. Use the [measured recovery results](../evaluation/results/recovery-v2/README.md) and [local presentation](../evaluation/results/recovery-v2/presentation.html) for delivery. Full G8 evaluation remains incomplete.
+
+**Earlier pilot, 5 December 2026:** the owner authorized all three exact manifests
 and supplied fresh account confirmation. Execution stopped safely in batch 1:
 CV-01 completed; CV-07 failed decomposition input-offset validation. Eighteen cases
 were not executed. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard
@@ -163,14 +165,12 @@ projector rehearsal remains a human task; see the presentation checklist.
 3. Show provenance, verified quotation, offsets and saved reload. The older
    `/presentation` result remains an independent authentic backup.
 4. Label a switch to offline mode before submitting a new mock demonstration.
-5. Show frozen exploratory reference methodology; until execution, say benchmark
-   metrics are pending. After authorized execution, show the actual exported HTML/
-   SVGs and failures, never test fixtures.
+5. Open the recovery slides, then the 20-row results table. Show nine predictions, one failed attempt and ten unexecuted cases. Explain the AI reference provenance and CV-17 selection ceiling.
 6. Use the recording/playback checklist in g9-release-handoff.md; do not mark a
    recording complete without actually saving and watching it. No new paid viva call.
 
 
-## Actual stopped-benchmark demonstration (no new model calls)
+## Historical pilot demonstration (no new model calls)
 
 - Completed CV-01: `http://127.0.0.1:3000/?run=7dee9b8b-3fa7-47c6-b132-a37bbc677739`.
   Show SUPPORTED, genuine OpenAI provenance, exact Article 12 quote [137,311),

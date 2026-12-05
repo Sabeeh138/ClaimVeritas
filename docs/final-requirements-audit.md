@@ -1,6 +1,8 @@
 # Original definition-of-done audit
 
-**Actual outcome, 5 December 2026:** the owner authorized all three exact manifests
+**Recovery cohort.** Nine verdicts, one failed case and ten unexecuted. The scopes are closed. Use the [measured recovery results](../evaluation/results/recovery-v2/README.md) and [local presentation](../evaluation/results/recovery-v2/presentation.html) for delivery. Full G8 evaluation remains incomplete.
+
+**Earlier pilot, 5 December 2026:** the owner authorized all three exact manifests
 and supplied fresh account confirmation. Execution stopped safely in batch 1:
 CV-01 completed; CV-07 failed decomposition input-offset validation. Eighteen cases
 were not executed. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard

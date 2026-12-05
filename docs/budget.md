@@ -128,3 +128,7 @@ failure stopped all three scopes. No batch-2/3 call, retry, fallback, contingenc
 new allocation, upgrade/recharge or account-balance query. All scopes now closed.
 Original $3.00 authorization is not a reusable balance after closure. Private
 account evidence records genuine owner-confirmed minima; no exact balance is invented.
+
+## Closed recovery evaluation, 5 December 2026
+
+Batch 1 used $0.034538 and batch 2 used $0.050314 at standard estimated rates. Batch 3 had zero dispatches. The $0.084852 total covers 28 settled requests. The conservative journal charge was $0.157230. Outstanding and unknown reservations were zero. The session stopped before CV-17 selection dispatch. No post-run balance or invoice was read. [Reconciled receipts](../evaluation/results/recovery-v2/README.md).

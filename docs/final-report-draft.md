@@ -1,7 +1,6 @@
 # ClaimVeritas — final project report draft
 
-**Draft updated 5 December 2026. Real benchmark execution stopped after two attempts; full evaluation, team review and recording
-remain pending. This document does not declare the project finished.**
+**5 December 2026. Recovery evaluation ended after nine predictions and one failed case. Ten cases were unexecuted. The complete twenty-case evaluation remains open.**
 
 ## Objective and scope
 
@@ -79,7 +78,35 @@ Detailed operational evidence is in
 `final-mvp-verification.md`; default 619 passed/139 opt-in skipped was the **earlier
 presentation checkpoint**, not a comprehensive all-opt-in run.
 
-## Evaluation protocol and pending results
+## Recovery benchmark measurements
+
+10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. This recovery cohort used the normal OpenAI workflow after a generic correction to derive claim offsets from unique exact passages. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 7/20 (35.0%) | ≥70% | Below target |
+| Initial retrieval hit@5 | 8/15 (53.3%) | ≥75% | Below target |
+| Insufficient-evidence recall | 0/5 (0.0%) | ≥80% | Below target |
+| Quotation integrity | 17/17 (100.0%) | ≥100% | Met |
+| Tool execution success | 54/54 (100.0%) | ≥90% | Met |
+
+Micro retrieval recall@5 was 9/22 (40.9%), with macro recall 46.7%. Multi-hop necessary-evidence coverage was 0/5 (0.0%). The review rate was 2/20 (10.0%) and abstention was 1/20 (5.0%). Measured worker latency was 18.011 seconds at p50 and 29.049 seconds at p95.
+
+28 requests used 24,126 known input and 3,660 known output tokens. Standard usage-derived expenditure was $0.084852. Conservative settlement was $0.157230, with 0 unknown requests and $0.000000 outstanding.
+
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)
+
+CV-17 completed decomposition, retrieved five sections and followed audited references to four more. The normal workflow then denied admission for evidence selection. Its only dispatched request returned HTTP 200. A read-only reconstruction using the saved attempt, frozen sections and production serializer produced 24,450 UTF-8 bytes. With the required 512-unit framing allowance, selection needed 24,962 units against its 24,064-unit ceiling. The same procedure reproduced the recorded 9,927-unit bound for CV-02. These are conservative allocation units. The rejected selection never reached the provider and has no actual token usage.
+
+Seven of nine emitted verdicts agreed with the AI references (77.8%). The primary agreement measure includes all 20 scheduled cases (35%, Wilson 95% interval 18.1–56.7%). The confusion matrix’s FAILED column includes one attempted failure and ten unexecuted cases. The five insufficient-evidence references have no required retrieval identifier and are excluded from hit@5. Quotation and tool denominators include checks actually observed. One completed NEEDS_REVIEW and the failed run routed to review. Only the completed run contributes an abstaining prediction.
+
+CV-07, which failed in the earlier pilot, completed and agreed with the contradicted reference in this cohort. CV-11 and CV-12 matched the multi-hop reference verdicts but fell short of the required evidence groups and audited paths. CV-14 returned NEEDS_REVIEW for a supported reference. CV-16 returned CONTRADICTED for an insufficient-evidence reference. The reference concerns evidence available in the frozen subset. A reference verdict match and complete multi-hop support are scored separately.
+
+All three authorizations closed. The API returned mock mode. All ten saved results matched their execution exports after closure. The default backend returned HTTP 500 on the separate accounting route with the private session journals unmounted. Comparing each exported receipt with its durable host journal verified all ten ledgers without re-enabling hosted mode. The frozen source, seven corpus tables, historical rows and previous evaluation artifacts passed the checkpoint integrity check.
+
+[Measured figures and case-level outcomes](../evaluation/results/recovery-v2/report.html) · [Printable local slides](../evaluation/results/recovery-v2/presentation.html)
+
+## Evaluation protocol and historical pilot
 
 Twenty cases retain six supported/four contradicted/five multi-hop/five
 insufficient selection categories. The original independent-human protocol and
@@ -114,7 +141,7 @@ quote integrity, tool success, per-category/multi-hop evidence coverage,
 review/abstention, failures, actual usage-derived cost estimates and latency.
 Failures stay in denominators; zero quotations is N/A. Targets are ≥70% accuracy,
 ≥75% case hit@5, ≥80% insufficient recall, 100% quote integrity and ≥90% tool success.
-**The actual twenty-case benchmark did not complete.** On 5 December the owner
+**The earlier pilot stopped after two cases.** On 5 December the owner
 authorized all three exact manifests and confirmed account readiness. CV-01
 completed as SUPPORTED through all three OpenAI stages, G3/G4 and PostgreSQL
 read-back. CV-07's HTTP-200 decomposition passed schema/Pydantic but failed exact
@@ -157,8 +184,7 @@ scorer output, actual receipts and explicitly PARTIAL HTML/SVG charts.
 The failure establishes the offsets-stage rejection, not the exact failed bounds/text/order/coverage condition, since rejected raw
 output was deliberately not persisted. It is not
 an HTTP/authentication/schema failure or retired single-claim profile violation.
-The next engineering decision is a generic OFFLINE decomposition-offset investigation
-with synthetic cases, preserving this result, before any new live allocation.
+The generic offset correction followed this pilot and preceded the recovery cohort.
 
 ## Safety, budget and ethics
 
@@ -173,10 +199,7 @@ interruption handling stop uncontrolled expenditure.
 The original $100 proposal cap is not an authorization to spend; present OpenAI
 balance must be confirmed afresh. Historical estimated usage is recorded in
 `budget.md`, not treated as a provider invoice. The earlier $0.20 web-smoke
-authorization is consumed and closed. Proposed evaluation is at most $3.00 total,
-starting with a separately approved batch capped at $1.00; no fresh available
-balance is assumed. No paid request, hosting purchase, recharge, CI change or push
-is performed by this offline consolidation phase.
+authorization is consumed and closed. All three recovery scopes are closed. The measured recovery cost is recorded above. Any new experiment requires separate authorization.
 
 Only public regulation and team-selected nonconfidential claims are intended for
 evaluation. Local runs/reviews and private backups may still contain user text;
@@ -192,10 +215,4 @@ review without completing an answer. A model can interpret an authentic quote
 incorrectly. Qualitative confidence is uncalibrated. Multi-hop path reachability
 is not reasoning success. Offline fixtures do not measure real-model accuracy.
 
-Before final submission: resolve the safety failure through reviewed offline work,
-then separately decide on a newly versioned evaluation; never resume the stopped
-allocations or replace failed cases silently. Complete the actual twenty-case
-exploratory study and report all measured failures/metrics; independently reproduce setup on a
-teammate laptop; finalize this report/slides, actual 3–5-minute recording and team
-rehearsal; only then freeze/tag the final release. The existing demonstrable
-checkpoint remains available throughout.
+Record and play back the 3–5-minute demonstration, capture independent-machine startup evidence or disclose its absence, then complete team/supervisor review and final submission. Release tagging and publishing require the owner’s decision.

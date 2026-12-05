@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **The prior partial benchmark remains preserved and closed (CV-01 completed, CV-07 decomposition validation failed). Generic exact-passage decomposition resolution and an explicit version-2 contained-decomposition failure policy are verified at bebeba4: 787 clean selected-regression tests plus 3 CLI safety tests pass. Source, frozen exploratory references and historical artifacts/rows are unchanged. New full twenty-case cohort b4d042b7-8f4a-4506-a0c7-2aead3a2fbf1 has three independently checked manifests, zero grants/requests and a proposed $3 aggregate ceiling. Default application remains mock; live dispatch is blocked pending fresh owner account confirmation and separate approval of the new digests/policy. G8 measured completion, final reporting, recording and release remain pending. Original independent-human-gold criteria remain unmet. See docs/g8-recovery-execution.md.**
+> State: **Recovery evaluation scopes closed and mock mode restored. 10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. See evaluation/results/recovery-v2/README.md. Recording, independent reproducibility evidence or disclosure, and owner release review remain.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1611,3 +1611,23 @@ Original independent-human/human-validation criteria remain openly unmet.
   evidence. Proposed ceiling remains $3; no live call, grant, push or CI change.
 - [ ] Execute/score the newly authorized cohort, disclose benchmark development
   exposure, then finish measured reporting, recording and release requirements.
+
+### Recovery benchmark execution
+
+10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. This recovery cohort used the normal OpenAI workflow after a generic correction to derive claim offsets from unique exact passages. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 7/20 (35.0%) | ≥70% | Below target |
+| Initial retrieval hit@5 | 8/15 (53.3%) | ≥75% | Below target |
+| Insufficient-evidence recall | 0/5 (0.0%) | ≥80% | Below target |
+| Quotation integrity | 17/17 (100.0%) | ≥100% | Met |
+| Tool execution success | 54/54 (100.0%) | ≥90% | Met |
+
+28 requests used 24,126 known input and 3,660 known output tokens. Standard usage-derived expenditure was $0.084852. Conservative settlement was $0.157230, with 0 unknown requests and $0.000000 outstanding.
+
+Record and play back the 3–5-minute demonstration, capture independent-machine startup evidence or disclose its absence, then complete team/supervisor review and final submission. Release tagging and publishing require the owner’s decision.
+
+CV-17 completed decomposition, retrieved five sections and followed audited references to four more. The normal workflow then denied admission for evidence selection. Its only dispatched request returned HTTP 200. A read-only reconstruction using the saved attempt, frozen sections and production serializer produced 24,450 UTF-8 bytes. With the required 512-unit framing allowance, selection needed 24,962 units against its 24,064-unit ceiling. The same procedure reproduced the recorded 9,927-unit bound for CV-02. These are conservative allocation units. The rejected selection never reached the provider and has no actual token usage.
+
+The full twenty-case real-model evaluation remains incomplete. Separate human validation was unavailable under the selected exploratory methodology. All three allocations are closed.

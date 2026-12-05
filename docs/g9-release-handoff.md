@@ -1,3 +1,19 @@
+# Final delivery after recovery evaluation
+
+10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)
+
+Record and play back the 3–5-minute demonstration, capture independent-machine startup evidence or disclose its absence, then complete team/supervisor review and final submission. Release tagging and publishing require the owner’s decision.
+
+## Demonstrate the saved recovery results
+
+Open [the six local slides](../evaluation/results/recovery-v2/presentation.html) and [the case table and charts](../evaluation/results/recovery-v2/report.html). With the local frontend running in mock mode, open these saved hosted runs:
+
+- [CV-07 · CONTRADICTED](http://127.0.0.1:3000/?run=2759a995-544f-4f03-b614-fbff15c013f8)
+- [CV-11 · SUPPORTED](http://127.0.0.1:3000/?run=a004010a-5647-4611-80cb-7fbbc5e1a504)
+- [CV-17 · selection admission failure](http://127.0.0.1:3000/?run=aad7dbfa-b8f0-4bea-a51e-42ae32a58f37)
+
+## Historical pilot and setup checklist
+
 # G9 final delivery handoff — verified engineering, pending evaluation
 
 **Actual outcome, 5 December 2026:** the owner authorized all three exact manifests

@@ -1,7 +1,7 @@
 # ClaimVeritas — presentation outline and speaker notes
 
 No date-based scheduling applies. Suggested 8-minute talk plus a
-2–3-minute demonstration/Q&A. These are content/notes, **not a completed slide deck**.
+2–3-minute demonstration/Q&A. Open the [local recovery slides](../evaluation/results/recovery-v2/presentation.html) for the results segment.
 Assign speakers with the team; no individual assignment is invented here.
 
 ## 1. Problem (40 seconds)
@@ -109,67 +109,26 @@ Explain that reviewer overrides append history and preserve the machine suggesti
 Return to the authentic historical page; it has no reviewer editing controls.
 Use the tested runbook, not an unapproved fresh provider call.
 
-## 8. Exploratory evaluation: references versus measured results (60 seconds)
+## Recovery benchmark measurements
 
-**On slide:** frozen twenty-case source-grounded dual-model AI-annotated references;
-6 supported / 4 contradicted / 5 multi-hop / 5 insufficient selection categories.
-Forty original AI judgments and source lineage preserved. **No independent human
-gold and no human source validation.** Reviewer agreement was 20/20; this is not
-ClaimVeritas performance.
+10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. This recovery cohort used the normal OpenAI workflow after a generic correction to derive claim offsets from unique exact passages. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
 
-**Say:** “Two reported source-only AI tracks supplied labels and exact passages.
-The coding assistant adjudicated structure against original source, with all old
-disagreements preserved. We froze references before evaluating the unchanged
-production workflow, which receives claim text only. We measure agreement with
-these AI references, not independent legal accuracy.”
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 7/20 (35.0%) | ≥70% | Below target |
+| Initial retrieval hit@5 | 8/15 (53.3%) | ≥75% | Below target |
+| Insufficient-evidence recall | 0/5 (0.0%) | ≥80% | Below target |
+| Quotation integrity | 17/17 (100.0%) | ≥100% | Met |
+| Tool execution success | 54/54 (100.0%) | ≥90% | Met |
 
-**Actual execution, 5 December: PARTIAL SAFETY STOP.** CV-01 completed as
-SUPPORTED; CV-07 failed deterministic decomposition span/coverage validation after
-HTTP 200/schema/Pydantic acceptance. All execution stopped; eighteen cases were
-not run. All three scopes are closed, mock mode restored, no retry or replacement.
+Micro retrieval recall@5 was 9/22 (40.9%), with macro recall 46.7%. Multi-hop necessary-evidence coverage was 0/5 (0.0%). The review rate was 2/20 (10.0%) and abstention was 1/20 (5.0%). Measured worker latency was 18.011 seconds at p50 and 29.049 seconds at p95.
 
-| Measure | Actual diagnostic outcome |
-|---|---|
-| Coverage | 2 attempted / 1 valid completion / 1 failed / 18 NOT_EXECUTED |
-| AI-reference agreement | Raw fixed denominator 1/20 (5%); not a completed benchmark estimate |
-| Initial retrieval hit@5 | 2/15 (13.33%); both attempted original-input probes hit |
-| Micro / macro recall@5 | 2/22 (9.09%) / 13.33%; missing cases retained |
-| Insufficient / multi-hop | Neither category executed; targets unmeasured |
-| Quotation / tool checks | 1/1 and 4/4 pass; tiny samples only |
-| Actual tokens | 1,853 input + 428 output = 2,281; 239 reasoning included |
-| Estimated cost | $0.007986 standard / $0.013545 conservative, no unknown reserve |
+28 requests used 24,126 known input and 3,660 known output tokens. Standard usage-derived expenditure was $0.084852. Conservative settlement was $0.157230, with 0 unknown requests and $0.000000 outstanding.
 
-**Say:** “HTTP 200 is not sufficient for a valid application result. Our deterministic
-span/coverage guard rejected the second case and stopped further spending. We show
-that failure rather than retrying or replacing it. These charts are prominently
-partial: unexecuted cases are not observed wrong answers, and the complete twenty-case
-performance targets have not been established.”
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)
 
-Use actual marked outputs in `evaluation/results/exploratory-v1-partial/`: metrics,
-confusion matrix, per-category chart and all twenty status rows. Raw scorer values
-and all actual receipts are preserved; no synthetic result is substituted.
+## Closing slide
 
-## 9. Limitations and next steps (40 seconds)
+Show the saved results in mock mode. Explain why exact source quotations and legal entailment are evaluated separately. CV-07, which failed in the earlier pilot, completed and agreed with the contradicted reference in this cohort. CV-11 and CV-12 matched the multi-hop reference verdicts but fell short of the required evidence groups and audited paths. CV-14 returned NEEDS_REVIEW for a supported reference. CV-16 returned CONTRADICTED for an insufficient-evidence reference. The reference concerns evidence available in the frozen subset. A reference verdict match and complete multi-hop support are scored separately.
 
-Partial original edition; twelve audited references; model-dependent legal
-interpretation; shared model-family/training-data bias, correlated reviewer errors,
-dataset development exposure, artificial negatives/overlap and twenty-case sample.
-Original independent-human and later owner-validation requirements remain unmet.
-A valid audited path is not sufficient proof of multi-hop reasoning; each case
-requires distinct source premises.
-
-The actual normal hosted web workflow already succeeded on 3 December (3,931
-tokens, $0.012006 standard estimate); its grant is closed. The authentic saved
-normal-web result and older `/presentation` result remain demonstrable without
-new paid calls. Default new submissions are explicitly offline mocks.
-
-Next: review the generic decomposition span/coverage failure offline with synthetic
-cases, then decide on any new versioned evaluation. The stopped allocations cannot
-be resumed. Final twenty-case evaluation, recording/report/submission remain
-incomplete; no additional annotation cycle is needed for the frozen references.
-
-## Closing sentence
-
-“ClaimVeritas makes the evidence and execution reviewable. It checks quotation
-integrity deterministically while keeping interpretation, uncertainty and human
-judgment explicit.”
+Record and play back the 3–5-minute demonstration, capture independent-machine startup evidence or disclose its absence, then complete team/supervisor review and final submission. Release tagging and publishing require the owner’s decision.

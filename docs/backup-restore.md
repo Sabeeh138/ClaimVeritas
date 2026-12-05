@@ -59,3 +59,7 @@ preserves both actual new runs. Read-only pg_dump exited zero; PGDMP header vali
 `620740250dc4893788d451d371cfc367feeef14a858a192dcec841bb826b039f`.
 It remains ignored/private and was NOT restored/tested. All earlier backups and
 their distinct restoration evidence remain unchanged. Never restore over current data.
+
+## Recovery benchmark archive
+
+The private post-recovery archive is `artifacts/g8-recovery-v2/postgres-after-recovery.dump` (2,336,287 bytes). SHA-256 is `052b116ccdaa391d686a6cdeab2ff0dc29cc4c7f13c71669dfa4ff9cc630627f`. Read-only archive listing verified the run, atomic result, evidence and review table data. Restoration of this archive remains untested. Keep the private journals alongside a separately secured copy.

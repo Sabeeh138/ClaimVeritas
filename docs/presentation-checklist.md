@@ -1,3 +1,11 @@
+# Current recording handoff
+
+10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)
+
+Record and play back the 3–5-minute demonstration, capture independent-machine startup evidence or disclose its absence, then complete team/supervisor review and final submission. Release tagging and publishing require the owner’s decision.
+
+## Earlier checkpoint checklists
+
 Current priority: complete the actual MVP; no date-based scheduling applies.
 
 **Current completion status, 4 December 2026:** the general bounded benchmark

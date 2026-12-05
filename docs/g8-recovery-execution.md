@@ -1,6 +1,8 @@
 # Corrected full benchmark: exact preparation handoff
 
-5 December 2026. **Prepared offline only: no execution permission or owner grant.**
+5 December 2026. **Execution closed.** Batch 1 completed, batch 2 stopped at CV-17, and batch 3 never started. These commands document the original procedure. All three scopes are nonresumable. [Measured results](../evaluation/results/recovery-v2/README.md).
+
+## Historical preparation
 Implementation checkpoint: `bebeba41a0df09cd0eae5fe7f5c44358a8b99c4a`.
 Cohort: `b4d042b7-8f4a-4506-a0c7-2aead3a2fbf1` (`exploratory-recovery-v2`).
 The following documentation/manifest commit changes no bound application code.

@@ -1,3 +1,23 @@
+## Recovery benchmark measurements
+
+10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. This recovery cohort used the normal OpenAI workflow after a generic correction to derive claim offsets from unique exact passages. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 7/20 (35.0%) | ≥70% | Below target |
+| Initial retrieval hit@5 | 8/15 (53.3%) | ≥75% | Below target |
+| Insufficient-evidence recall | 0/5 (0.0%) | ≥80% | Below target |
+| Quotation integrity | 17/17 (100.0%) | ≥100% | Met |
+| Tool execution success | 54/54 (100.0%) | ≥90% | Met |
+
+Micro retrieval recall@5 was 9/22 (40.9%), with macro recall 46.7%. Multi-hop necessary-evidence coverage was 0/5 (0.0%). The review rate was 2/20 (10.0%) and abstention was 1/20 (5.0%). Measured worker latency was 18.011 seconds at p50 and 29.049 seconds at p95.
+
+28 requests used 24,126 known input and 3,660 known output tokens. Standard usage-derived expenditure was $0.084852. Conservative settlement was $0.157230, with 0 unknown requests and $0.000000 outstanding.
+
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)
+
+## Earlier engineering and pilot Q&A
+
 # Technical Q&A — answers grounded in the current implementation
 
 ## Current exploratory evaluation answers — 4 December 2026
