@@ -1,5 +1,46 @@
 # Original definition-of-done audit
 
+## Current completion status after admission-v3
+
+All twenty scheduled cases completed, were saved and passed independent read-back.
+The benchmark produced 75% agreement with AI references, 100% retrieval case
+hit@5, 40% insufficient-evidence recall, 100% quotation integrity and 100% tool
+success. Strict multi-hop necessary-evidence coverage was 0/5. The insufficient
+recall target remains unmet. Original independent-human annotation requirements
+remain unmet under the owner-selected exploratory amendment.
+
+The application, general runner, fixed scorer, reports, figures and local
+presentation are delivered. Scoring from exported case archives reproduced
+the measured metrics and normalized-record digest without inference.
+No automatic new paid experiment or engineering cycle is authorized.
+
+Remaining manual submission work is recording/playback, independent-machine
+startup evidence or explicit disclosure, and owner/supervisor review of the
+methodology, target shortfall and final submission. A release tag or GitHub push
+requires the owner's decision.
+
+## Admission-v3 measured evaluation
+
+20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. This cohort follows the partial pilot, passage-offset correction, partial recovery-v2 run and generic admission/transport corrections. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 15/20 (75.0%) | ≥70% | Met |
+| Initial retrieval hit@5 | 15/15 (100.0%) | ≥75% | Met |
+| Insufficient-evidence recall | 2/5 (40.0%) | ≥80% | Below target |
+| Quotation integrity | 30/30 (100.0%) | ≥100% | Met |
+| Tool execution success | 106/106 (100.0%) | ≥90% | Met |
+
+Micro retrieval recall@5 was 17/22 (77.3%), with macro recall 85.6%. Multi-hop necessary-evidence coverage was 0/5 (0.0%). The review rate was 3/20 (15.0%) and abstention was 5/20 (25.0%). Measured worker latency was 25.371 seconds at p50 and 35.993 seconds at p95.
+
+64 requests used 57,258 known input and 6,631 known output tokens. Standard usage-derived expenditure was $0.180826. Conservative settlement was $0.352600, with 0 unknown requests and $0.000000 outstanding.
+
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization.
+
+[Actual case outcomes and charts](../evaluation/results/admission-v3/README.md)
+
+
+
 **Recovery cohort.** Nine verdicts, one failed case and ten unexecuted. The scopes are closed. Use the [measured recovery results](../evaluation/results/recovery-v2/README.md) and [local presentation](../evaluation/results/recovery-v2/presentation.html) for delivery. Full G8 evaluation remains incomplete.
 
 **Earlier pilot, 5 December 2026:** the owner authorized all three exact manifests
@@ -79,7 +120,7 @@ requirements. See individual G0–G8 reports for original measured evidence.
 | D12 | A reliable local demo, short screen recording and final university presentation/report are prepared for final submission. Demo/assets/content are prepared in the sprint; recording, final slide/report assembly and team rehearsal remain explicit human tasks. | **BLOCKED BY HUMAN ACTION** | Team reproduction/rehearsal; actual recording and final measured report/presentation pending. |
 | G0.1 | Inspect existing repository and proposal, create issues/branches/ownership map and define the MVP backlog. Do not erase existing content. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G0.2 | Agree on source edition. Recommended for reproducibility: the English original Official Journal edition of Regulation (EU) 2024/1689, rather than silently fetching a changed consolidated text. Record ELI/CELEX, edition URL, date accessed, checksum and precise selected sections. If the team prefers the current consolidated edition, explicitly approve and p... | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
-| G0.3 | Select one hosted model provider and model ID, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git. | **VERIFIED COMPLETE** | Actual successful OpenAI decomposition/workflow plus durable spending/usage safeguards; future session account confirmation remains separate. |
+| G0.3 | Select one hosted model provider and model ID, check present access/rate limits/pricing, set a project-side call/token budget and usage logging. Keep a mock client for offline work; never check API keys into git. | **VERIFIED COMPLETE** | Owner confirmed provider access, rate/pricing/credit evidence. Live authenticated execution and durable safeguards verified. |
 | G0.4 | Choose and pin one FastEmbed model; determine embedding dimension and compatibility with pgvector; document first model download size and offline/cache handling. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G0.5 | Create repository skeleton, Python environment lockfile, frontend package lockfile, `.gitignore`, `.env.example`, Compose services, DB migrations, Makefile or documented scripts, CI lint/test basics. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G0.6 | Freeze initial request/result/error schemas and hand mock JSON fixtures to the frontend owner. Clarify input size and max atomic-claim count. Default: 1,500 characters / max five claims, with friendly validation errors; adjust only with team agreement. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
@@ -163,8 +204,8 @@ requirements. See individual G0–G8 reports for original measured evidence.
 | G8.1 | Dataset (Zaid leads): Create 20 labelled claims using the proposal's selection buckets: 6 supported, 4 contradicted, 5 multi-hop, 5 insufficient. Include independent `gold_verdict`, expected section IDs, `requires_cross_reference`, case notes and source edition. Treat multi-hop as a *flag/selection category*, not a fifth verdict. | **BLOCKED BY HUMAN ACTION** | Approved AI-assisted path: actual separate AI reviews, owner source inspection/adjudication of every case, version adoption/freeze and separately authorized real benchmark remain pending.
 | G8.2 | Annotation: Two members independently label verdict and expected sections; third adjudicates disagreements. Keep original labels, disagreements and final adjudication; freeze the evaluation file/hash before final scoring. | **PARTIALLY COMPLETE** | Original staffing not performed; owner-approved AI-assisted alternative implemented/tested, with all actual AI reviews and owner source validation still pending.
 | G8.3 | Leakage control: Use a separate tiny development/smoke set for prompt tweaks. If prompts are changed after inspecting evaluation failures, disclose the change and distinguish exploratory scores from the frozen final run. | **VERIFIED COMPLETE** | Separate development smoke claim; gold-free API projection/wire tests; no tuning on frozen answers. |
-| G8.4 | Evaluation script: Run 20 cases consistently and export per-case JSON/CSV plus summary Markdown; capture corpus/model/prompt versions, runtime settings, invocation count and latency. Do not fabricate scores when hosted API is unavailable. | **PARTIALLY COMPLETE** | General runner and deterministic scorer implemented/tested offline; final twenty-case real execution/report blocked. |
-| G8.5 | Metrics: Report counts and percentages for verdict accuracy, confusion matrix, retrieval@5, insufficient-evidence recall, tool call success, quote integrity, review rate and median/p95 latency. Show examples of failures and unresolved citations. | **PARTIALLY COMPLETE** | General runner and deterministic scorer implemented/tested offline; final twenty-case real execution/report blocked. |
+| G8.4 | Evaluation script: Run 20 cases consistently and export per-case JSON/CSV plus summary Markdown; capture corpus/model/prompt versions, runtime settings, invocation count and latency. Do not fabricate scores when hosted API is unavailable. | **VERIFIED COMPLETE** | Twenty actual hosted cases exported with source/model/code bindings, usage and latency. |
+| G8.5 | Metrics: Report counts and percentages for verdict accuracy, confusion matrix, retrieval@5, insufficient-evidence recall, tool call success, quote integrity, review rate and median/p95 latency. Show examples of failures and unresolved citations. | **VERIFIED COMPLETE** | Measured counts, denominators, target comparisons, error analysis and figures exported. |
 | G8.6 | Engineering tests: Unit tests for parse/index/reference/quote/route logic; DB integration tests; API schema tests; frontend typecheck/lint; a short E2E smoke checklist. Validate invalid input, API timeout, zero evidence, malicious source text/prompt injection and source edition mismatches. | **VERIFIED COMPLETE** | 786-test comprehensive DB/cached-model regression, final static/proxy/Docker/browser/preservation checks; no known open P0 found. |
 | G8.7 | Fix P0 defects: Bad quotation, wrong offset, infinite loop, fabricated reference, lost review, secret leak, unbounded cost or unavailable local demo. Document P1/P2 imperfections rather than hiding them. | **VERIFIED COMPLETE** | 786-test comprehensive DB/cached-model regression, final static/proxy/Docker/browser/preservation checks; no known open P0 found. |
 | G8.8 | Optional diagnostic only if time remains: Compare hybrid retrieval with lexical-only/semantic-only, or traversal-enabled versus disabled, on the frozen set; label analyses exploratory if tuning would bias final reporting. | **NOT IMPLEMENTED** | Explicitly optional diagnostic; not required for MVP completion. |
@@ -176,11 +217,11 @@ requirements. See individual G0–G8 reports for original measured evidence.
 | G9.2 | Provide `docs/architecture.md` with data flow, state transitions, retry limits, source-offset contract and human-review behavior. Updated/tested against normal offline workspace, separately authorized hosted CLI and read-only historical view on 2 December; not a claim of complete G9 submission. | **VERIFIED COMPLETE** | Existing goal report and regression; engineering behavior, not verdict accuracy. |
 | G9.3 | Prepare demonstration script: one supported, one contradicted, one two-hop, one insufficient, one needs-review case; include a visible source and a saved review note. | **VERIFIED COMPLETE** | Existing five-scenario offline runbook and authentic saved OpenAI result/assets; no inference required. |
 | G9.4 | Produce 3–5 minute demo recording and presentation showing *real* application behavior, hybrid retrieval, citation verification, reference traversal, bounded LangGraph retry, evaluation results and honest limitations. | **BLOCKED BY HUMAN ACTION** | Team reproduction/rehearsal; actual recording and final measured report/presentation pending. |
-| G9.5 | Prepare final report: methodology, exact corpus edition/coverage, technical decisions, benchmark annotation method, metric definitions, observed results, failure analysis, ethics, budget spent and future work. | **PARTIALLY COMPLETE** | Report draft and release preparation available; measured evaluation/final release pending. |
+| G9.5 | Prepare final report: methodology, exact corpus edition/coverage, technical decisions, benchmark annotation method, metric definitions, observed results, failure analysis, ethics, budget spent and future work. | **VERIFIED COMPLETE** | Final technical report contains actual measurements, limitations, source scope and reproducibility evidence. |
 | G9.6 | Check repository for leaked credentials/large model caches/unlicensed assets, verify a clean checkout, freeze dependencies, tag final version and rehearse the local fallback demo. | **PARTIALLY COMPLETE** | Report draft and release preparation available; measured evaluation/final release pending. |
 | G9-exit-1 | A teammate follows README from a clean checkout and completes a verify-and-review flow. | **BLOCKED BY HUMAN ACTION** | Team reproduction/rehearsal; actual recording and final measured report/presentation pending. |
 | G9-exit-2 | Recorded demo and report use actual measured data and consistent source edition/version. | **BLOCKED BY HUMAN ACTION** | Team reproduction/rehearsal; actual recording and final measured report/presentation pending. |
-| G9-exit-3 | Final repository contains tests, setup docs, architecture, data manifest, evaluation outputs and sample inputs; no `.env` secrets. | **PARTIALLY COMPLETE** | Report draft and release preparation available; measured evaluation/final release pending. |
+| G9-exit-3 | Final repository contains tests, setup docs, architecture, data manifest, evaluation outputs and sample inputs; no `.env` secrets. | **VERIFIED COMPLETE** | Local repository contains source/tests/setup/architecture/manifest, measured outputs and examples. Staged credential scan passed across 59 files with zero matching findings. |
 | G9-exit-4 | Local recorded demo works even if cloud hosting/API quota fails on presentation day; if the hosted LLM is essential to a live run, show a genuine previously recorded run and explain it. | **VERIFIED COMPLETE** | Existing five-scenario offline runbook and authentic saved OpenAI result/assets; no inference required. |
 
 ## Proposal deliverables not hidden by a checkbox

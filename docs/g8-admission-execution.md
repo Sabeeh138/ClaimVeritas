@@ -1,6 +1,8 @@
 # Admission-v3 execution handoff
 
-5 December 2026. Prepared offline. No hosted owner grant or dispatch exists.
+5 December 2026. **Execution closed. 20/20 saved, 20 valid completions, 0 failed and 0 unexecuted.** All grants closed and mock mode restored. These commands are historical. [Measured results](../evaluation/results/admission-v3/README.md).
+
+## Original preparation
 
 Implementation checkpoint `9a4b3108a358abee33b897f88423fc8f3f053b8e`. Cohort `15ebfd7e-6e4e-4a49-b3a4-c4b77cb88d98`.
 [Admission rationale and verification](g8-admission-recovery.md) includes the
@@ -80,7 +82,7 @@ Create a new ignored `artifacts/g8-admission-v3/account-evidence.json` from
 Keep keys out of this file. Keep `LIVE_LLM_ENABLED=false` in the local .env.
 
 ```powershell
-$claimVeritasPython = '.ackend.venvScriptspython.exe'
+$claimVeritasPython = '.\backend\.venv\Scripts\python.exe'
 & $claimVeritasPython scripts/evaluate.py validate --dataset evaluation/frozen-ai-exploratory-v1.json
 & $claimVeritasPython scripts/openai_session.py record-owner-approval --session a9189bd2-af1c-4f23-b039-7c036905224b --manifest-sha256 214d9188d8174e9e2507867fcb92812188ae8e0ed10c2d3f505ed2e338284bfe --account-evidence artifacts/g8-admission-v3/account-evidence.json --owner-authorized
 & $claimVeritasPython scripts/openai_session.py record-owner-approval --session 5d479153-35f1-4030-bdd8-7ec33389e05a --manifest-sha256 7793c5f3842da403acd35cd96214a5b1910d0f716b2f868e3778558a22fea781 --account-evidence artifacts/g8-admission-v3/account-evidence.json --owner-authorized

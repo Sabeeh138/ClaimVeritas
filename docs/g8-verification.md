@@ -1078,3 +1078,33 @@ per atom, G4, saved-result read-back, safe accounting unavailability and contain
 failure continuation. A maximum five-atom run used all 26 fake requests and passed.
 The earlier pilot and recovery-v2 measurements retain their original separate records.
 A new complete real evaluation remains pending separate authorization.
+
+## Admission-v3 measured evaluation
+
+20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. This cohort follows the partial pilot, passage-offset correction, partial recovery-v2 run and generic admission/transport corrections. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 15/20 (75.0%) | ≥70% | Met |
+| Initial retrieval hit@5 | 15/15 (100.0%) | ≥75% | Met |
+| Insufficient-evidence recall | 2/5 (40.0%) | ≥80% | Below target |
+| Quotation integrity | 30/30 (100.0%) | ≥100% | Met |
+| Tool execution success | 106/106 (100.0%) | ≥90% | Met |
+
+Micro retrieval recall@5 was 17/22 (77.3%), with macro recall 85.6%. Multi-hop necessary-evidence coverage was 0/5 (0.0%). The review rate was 3/20 (15.0%) and abstention was 5/20 (25.0%). Measured worker latency was 25.371 seconds at p50 and 35.993 seconds at p95.
+
+64 requests used 57,258 known input and 6,631 known output tokens. Standard usage-derived expenditure was $0.180826. Conservative settlement was $0.352600, with 0 unknown requests and $0.000000 outstanding.
+
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization.
+
+[Actual case outcomes and charts](../evaluation/results/admission-v3/README.md)
+
+Final delivery verification compared all twenty saved API results, reconciled every
+closed ledger and directly checked thirty original PostgreSQL text slices. All
+sixty-four HTTP responses were 200 and validated. The public case archives reproduced
+the metric values and normalized-record digest through the existing read-only scorer.
+All eight presentation slides rendered and were inspected. The real frontend capture
+shows a saved hosted result while current mode is mock. Staged credential scanning
+passed across 59 candidate files with zero matching findings. Frozen/historical
+inventory verification passed. No production code, source data, reference label,
+prior result, GitHub remote or CI setting changed during this execution.

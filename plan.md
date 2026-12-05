@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Admission-v3 prepared offline after the partial pilot and recovery-v2. All twenty claim-only simulations passed. Full real-model evaluation remains pending fresh account confirmation and separate execution authorization. Previous scopes remain closed and mock mode is active.**
+> State: **Admission-v3 execution closed. 20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. Mock mode restored. Target comparisons and original human-reference limitations remain explicit. Recording, independent reproducibility evidence and owner release review remain. See evaluation/results/admission-v3/README.md.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -103,8 +103,8 @@ The project is not complete until **all** of these are true:
 - [x] **D6:** The web UI supports input, loading/errors, individual claim results, source evidence, provenance paths, and a reviewer decision/note. **Verified G6/G7:** renderer regressions and actual browser submissions, saved URL reload and reviewer override.
 - [x] **D7:** Results and reviews are persisted without changing the original machine verdict; review access is appropriate for a local/student demo. **Verified G6/G7:** append-only reviews, local loopback configuration and exact result/review reload after DB/API/frontend restarts.
 - [x] **D8:** Automated tests and a manual end-to-end smoke run pass without exposing secrets. **Verified G7:** 246 full backend tests, frontend/static/contract checks, eight HTTP probes, five browser scenarios and credential-signature scan; see `docs/g7-verification.md`.
-- [ ] **D9:** A **frozen 20-claim benchmark** and evaluation script produce real counts, confusion matrix, retrieval@5, insufficient-evidence recall, quote integrity, tool success, review rate and latency.
-- [ ] **D10:** Measured results are compared honestly with proposal targets; misses and limitations are documented, not edited out.
+- [x] **D9:** A **frozen 20-claim benchmark** and evaluation script produce real counts, confusion matrix, retrieval@5, insufficient-evidence recall, quote integrity, tool success, review rate and latency.
+- [x] **D10:** Measured results are compared honestly with proposal targets; misses and limitations are documented, not edited out.
 - [x] **D11:** README, setup steps, environment template, architecture diagram, sample claims, known limitations and budget record are complete.
 - [ ] **D12:** A reliable local demo, short screen recording and final university presentation/report are prepared for final submission. Demo/assets/content are prepared in the sprint; recording, final slide/report assembly and team rehearsal remain explicit human tasks.
 
@@ -286,7 +286,9 @@ flowchart TD
 - [x] `docs/decisions.md` contains selected corpus edition, model/provider, embedding ID/dimension and constraints.
 - [x] An API mock response renders in frontend without a live database or model call. **Verified:** production build plus real HTTP synthetic-fixture render smoke; all four verdicts and empty/review/evidence states found.
 
-**G0 sign-off: PARTIAL (provider/account checks only; Docker operational gate PASS on 2026-11-16).** See `docs/g0-verification.md` for evidence and outstanding operational checks. The user explicitly approved G1 on 2026-11-11; Docker has now been verified separately, while provider-account checks remain pending. Actual model/hosting cost remains **$0.00**.
+**G0 foundation/provider engineering sign-off reconciled 2026-12-05.** Docker and provider access are verified. Fresh owner account evidence and all 64 validated OpenAI responses are recorded for the closed admission-v3 scopes. Independent-machine reproduction remains D1/G9 work.
+
+**Historical G0 operational note, 2026-11-16.** See `docs/g0-verification.md` for evidence and outstanding operational checks. The user explicitly approved G1 on 2026-11-11; Docker has now been verified separately, while provider-account checks remain pending. Actual model/hosting cost remains **$0.00**.
 
 ### G1 — Build the trustworthy EU AI Act source snapshot [P0]
 
@@ -1649,3 +1651,23 @@ The full twenty-case real-model evaluation remains incomplete. Separate human va
 - No live API request, reference-label change, old-allocation reset, push or CI change.
 
 New immutable cohort `15ebfd7e-6e4e-4a49-b3a4-c4b77cb88d98` is bound to implementation `9a4b3108a358abee33b897f88423fc8f3f053b8e`. All three policies and the rebuilt container match. Zero owner grants/dispatches. Exact separate approval and commands are in `docs/g8-admission-execution.md`. Frozen source/history verification passed.
+
+### Admission-v3 benchmark actual execution
+
+20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. This cohort follows the partial pilot, passage-offset correction, partial recovery-v2 run and generic admission/transport corrections. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 15/20 (75.0%) | ≥70% | Met |
+| Initial retrieval hit@5 | 15/15 (100.0%) | ≥75% | Met |
+| Insufficient-evidence recall | 2/5 (40.0%) | ≥80% | Below target |
+| Quotation integrity | 30/30 (100.0%) | ≥100% | Met |
+| Tool execution success | 106/106 (100.0%) | ≥90% | Met |
+
+64 requests used 57,258 known input and 6,631 known output tokens. Standard usage-derived expenditure was $0.180826. Conservative settlement was $0.352600, with 0 unknown requests and $0.000000 outstanding.
+
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization.
+
+All saved cases produced valid predictions.
+
+Record and play back the demonstration, document independent-machine startup or its absence, then complete owner/supervisor submission review. Release tagging and publishing require owner approval.

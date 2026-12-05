@@ -132,3 +132,9 @@ account evidence records genuine owner-confirmed minima; no exact balance is inv
 ## Closed recovery evaluation, 5 December 2026
 
 Batch 1 used $0.034538 and batch 2 used $0.050314 at standard estimated rates. Batch 3 had zero dispatches. The $0.084852 total covers 28 settled requests. The conservative journal charge was $0.157230. Outstanding and unknown reservations were zero. The session stopped before CV-17 selection dispatch. No post-run balance or invoice was read. [Reconciled receipts](../evaluation/results/recovery-v2/README.md).
+
+## Admission-v3 actual usage
+
+64 requests used 57,258 known input and 6,631 known output tokens. Standard usage-derived expenditure was $0.180826. Conservative settlement was $0.352600, with 0 unknown requests and $0.000000 outstanding.
+
+The authorized ceiling was $3 aggregate, with $1 per batch. No contingency was authorized. [Receipts](../evaluation/results/admission-v3/README.md).

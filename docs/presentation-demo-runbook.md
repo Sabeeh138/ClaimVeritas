@@ -1,3 +1,25 @@
+# Current measured demonstration
+
+Open [the measured slides](../evaluation/results/admission-v3/presentation.html) and [case outcomes](../evaluation/results/admission-v3/report.html). 20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. Each saved case UUID is in case-status.csv. In mock mode, open http://127.0.0.1:3000/?run=<UUID> to inspect a saved real result without new inference. Explain the AI-only reference methodology and failures.
+
+## Measured four-verdict demonstration
+
+Open these saved actual OpenAI results after normal mock-mode startup:
+
+- SUPPORTED, CV-01 — http://127.0.0.1:3000/?run=1c35b0b6-bcf2-4d99-a113-b470c363dd10
+- CONTRADICTED, CV-07 — http://127.0.0.1:3000/?run=d2dda76c-4791-431d-bded-2b23942ce78f
+- INSUFFICIENT_EVIDENCE, CV-17 — http://127.0.0.1:3000/?run=9259bf8c-adeb-402c-8634-ba8937be02cb
+- NEEDS_REVIEW, CV-13 — http://127.0.0.1:3000/?run=fb16a33e-54b2-4562-93c1-593868d7a7a3
+
+Show the current mock-mode label separately from the saved result's hosted model
+provenance. Opening these URLs issues no provider request. Show a source quotation,
+offsets and edition, then explain one reference disagreement using the score report.
+Rehearse reviewer edits on a fresh, clearly labelled mock run so benchmark records
+retain their measured state. Record and play back the actual video before marking
+the recording task complete.
+
+## Earlier demonstration routes
+
 # ClaimVeritas demonstration runbook
 
 **Recovery cohort.** Nine verdicts, one failed case and ten unexecuted. The scopes are closed. Use the [measured recovery results](../evaluation/results/recovery-v2/README.md) and [local presentation](../evaluation/results/recovery-v2/presentation.html) for delivery. Full G8 evaluation remains incomplete.

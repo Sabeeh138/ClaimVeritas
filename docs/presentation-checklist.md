@@ -1,3 +1,9 @@
+# Current measured recording checklist
+
+20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. Show [the measured slides](../evaluation/results/admission-v3/presentation.html), source integrity, one correct result and an observed error/review case. Label the AI reference provenance. Save and play back the actual recording, then record filename, duration and checksum. Recording remains a human task.
+
+## Earlier checklists
+
 # Current recording handoff
 
 10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)

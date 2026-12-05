@@ -1,7 +1,7 @@
 # ClaimVeritas — presentation outline and speaker notes
 
 No date-based scheduling applies. Suggested 8-minute talk plus a
-2–3-minute demonstration/Q&A. Open the [local recovery slides](../evaluation/results/recovery-v2/presentation.html) for the results segment.
+2–3-minute demonstration/Q&A. Open the [local measured slides](../evaluation/results/admission-v3/presentation.html) for the results segment.
 Assign speakers with the team; no individual assignment is invented here.
 
 ## 1. Problem (40 seconds)
@@ -109,7 +109,27 @@ Explain that reviewer overrides append history and preserve the machine suggesti
 Return to the authentic historical page; it has no reviewer editing controls.
 Use the tested runbook, not an unapproved fresh provider call.
 
-## Recovery benchmark measurements
+## Admission-v3 measured evaluation
+
+20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. This cohort follows the partial pilot, passage-offset correction, partial recovery-v2 run and generic admission/transport corrections. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
+
+| Measure | Observed | Proposal target | Comparison |
+|---|---:|---:|---|
+| Verdict agreement with AI references | 15/20 (75.0%) | ≥70% | Met |
+| Initial retrieval hit@5 | 15/15 (100.0%) | ≥75% | Met |
+| Insufficient-evidence recall | 2/5 (40.0%) | ≥80% | Below target |
+| Quotation integrity | 30/30 (100.0%) | ≥100% | Met |
+| Tool execution success | 106/106 (100.0%) | ≥90% | Met |
+
+Micro retrieval recall@5 was 17/22 (77.3%), with macro recall 85.6%. Multi-hop necessary-evidence coverage was 0/5 (0.0%). The review rate was 3/20 (15.0%) and abstention was 5/20 (25.0%). Measured worker latency was 25.371 seconds at p50 and 35.993 seconds at p95.
+
+64 requests used 57,258 known input and 6,631 known output tokens. Standard usage-derived expenditure was $0.180826. Conservative settlement was $0.352600, with 0 unknown requests and $0.000000 outstanding.
+
+The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization.
+
+[Actual case outcomes and charts](../evaluation/results/admission-v3/README.md)
+
+## Historical recovery-v2 measurements
 
 10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. This recovery cohort used the normal OpenAI workflow after a generic correction to derive claim offsets from unique exact passages. All twenty scheduled cases were bound to the same implementation, frozen references and scoring rules. Earlier partial-run predictions contributed zero observations.
 

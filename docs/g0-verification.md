@@ -1,3 +1,9 @@
+# Current provider reconciliation — 5 December 2026
+
+The provider engineering gate is closed by the approved OpenAI integration, owner-confirmed account limits and actual authenticated hosted executions. Admission-v3 completed 64 HTTP-200 requests with validated usage. Durable budgets, source bindings and scoped grants were verified. All scopes are closed and mock mode restored. Initial zero-spend statements below belong to the historical G0 checkpoint. Independent-machine reproduction remains a separate final delivery requirement.
+
+## Original G0 verification history
+
 # G0 verification record
 
 Current status on **2026-11-16**: **Docker operational gate PASS**. G0 overall is

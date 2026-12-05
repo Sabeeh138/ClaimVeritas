@@ -1,3 +1,45 @@
+# Current delivery handoff
+
+20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. [Actual results](../evaluation/results/admission-v3/README.md) · [Slides](../evaluation/results/admission-v3/presentation.html)
+
+Record and play back the demonstration, document independent-machine startup or its absence, then complete owner/supervisor submission review. Release tagging and publishing require owner approval.
+
+## Current completion status after admission-v3
+
+All twenty scheduled cases completed, were saved and passed independent read-back.
+The benchmark produced 75% agreement with AI references, 100% retrieval case
+hit@5, 40% insufficient-evidence recall, 100% quotation integrity and 100% tool
+success. Strict multi-hop necessary-evidence coverage was 0/5. The insufficient
+recall target remains unmet. Original independent-human annotation requirements
+remain unmet under the owner-selected exploratory amendment.
+
+The application, general runner, fixed scorer, reports, figures and local
+presentation are delivered. Scoring from exported case archives reproduced
+the measured metrics and normalized-record digest without inference.
+No automatic new paid experiment or engineering cycle is authorized.
+
+Remaining manual submission work is recording/playback, independent-machine
+startup evidence or explicit disclosure, and owner/supervisor review of the
+methodology, target shortfall and final submission. A release tag or GitHub push
+requires the owner's decision.
+
+## Current submission checklist
+
+- [x] All twenty cases attempted, scored and archived from one implementation.
+- [x] Targets, five reference disagreements and multi-hop limitations disclosed.
+- [x] Thirty source quotations independently verified against PostgreSQL.
+- [x] All sixty-four provider requests and spending reconciled.
+- [x] Read-only scoring reproduced from exported case archives.
+- [x] Measured report, figures, eight-slide local presentation and real UI capture prepared.
+- [x] Private post-benchmark backup created and archive listing checked.
+- [ ] Restore the new archive in a separate safe environment if claiming that archive tested.
+- [ ] Record/play back the 3–5 minute demonstration and note its file/checksum.
+- [ ] Capture independent-machine reproduction evidence or disclose its absence.
+- [ ] Obtain supervisor/owner acceptance of exploratory methodology and target shortfall.
+- [ ] Complete final submission and any separately approved release publication.
+
+## Historical handoffs
+
 # Final delivery after recovery evaluation
 
 10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)

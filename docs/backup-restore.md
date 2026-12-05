@@ -63,3 +63,7 @@ their distinct restoration evidence remain unchanged. Never restore over current
 ## Recovery benchmark archive
 
 The private post-recovery archive is `artifacts/g8-recovery-v2/postgres-after-recovery.dump` (2,336,287 bytes). SHA-256 is `052b116ccdaa391d686a6cdeab2ff0dc29cc4c7f13c71669dfa4ff9cc630627f`. Read-only archive listing verified the run, atomic result, evidence and review table data. Restoration of this archive remains untested. Keep the private journals alongside a separately secured copy.
+
+## Completed admission-v3 benchmark archive
+
+Private archive artifacts/g8-admission-v3/postgres-after-benchmark.dump is 2442705 bytes, SHA-256 6a8633fda8cb04f416b5fe91cccf6b241d5bc3456ada5f8ebcc1165970624d87. A read-only archive listing verified run, atomic-result, evidence and review table data. This new archive has not been restored. The earlier isolated restoration test applies to its original archive. Keep this dump and the private scoped journals secure. Restore into a separate empty environment.
