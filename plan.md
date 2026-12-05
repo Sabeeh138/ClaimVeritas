@@ -12,8 +12,10 @@
 publication of the verified project and confirmed Actions is covered by free
 allowance or a $0 spending limit. Release preparation is isolated on
 release/claimveritas-v1.0; original owner README/tmp/raw-review work is preserved.
-No model requests, workflow settings changes, history rewrites or direct default-
-branch overwrite are authorized. Final PowerPoint/PDF, notes and demo handoff are
+No model requests, repository CI-setting changes, history rewrites or direct
+default-branch overwrite are authorized. The subsequent owner continuation
+approved the presented smoke-test startup-only correction; workflow triggers,
+permissions, runner and provider-disabled flags remain unchanged. Final PowerPoint/PDF, notes and demo handoff are
 under final-presentation/. See docs/release-verification.md for actual checks,
 publication status and remaining manual academic/submission tasks.
 
@@ -1739,3 +1741,7 @@ See docs/investigation-demo.md for actual evidence, replay retention limits and 
 - No provider calls, new benchmark, database cleanup or history rewriting occurred.
   Owner recording/playback, independent-machine evidence/disclosure, supervisor
   submission and final PR integration remain manual delivery actions.
+
+- Final focused cache-opt-in retest: 65 passed. The scoped CI startup correction
+  starts the existing offline backend for the already-required mode-proxy smoke;
+  it changes no evaluated application behavior or repository CI setting.

@@ -20,9 +20,13 @@ list reports protected=false, but detailed protection/ruleset reads returned
 HTTP 403; no stronger claim about unavailable rules is made. The pull request is
 the review boundary and is left for the owner's final integration decision.
 
-Foundation checks remains active and unchanged. The owner freshly confirmed
-free Actions allowance or a $0 spending limit for this push and pull request.
-No workflow setting is disabled, altered or bypassed.
+Foundation checks remains active. The owner freshly confirmed free Actions
+allowance or a $0 spending limit for this push and pull request. After the scoped
+startup correction was presented, the owner instructed continuation. Its smoke
+step now starts the existing offline FastAPI server alongside Next.js, waits for
+both endpoints, and stops both on exit. Workflow triggers, permissions, runner,
+provider-disabled flags and GitHub repository settings are unchanged. No workflow
+is disabled or protection bypassed.
 
 ## Included deliverables
 
@@ -104,8 +108,10 @@ represented as passed. Detailed private command outputs remain local under tmp/.
 - Final targeted retest of all four affected modules with --run-model: **65
   passed in 88.25 seconds**, including the 31 tokenizer-dependent cases. Ruff
   lint/format passed on all four corrected files. No assertion was removed and
-  no production guard was weakened. The final staged-file scan is recorded
-  before the publication commit.
+  no production guard was weakened. The final staged-file scan passed before the publication commit. The final
+  reachable-history scan found **983 blobs and 55 commit messages**, zero matching
+  credential signatures and no files over 25 MiB (before the smoke-startup-only
+  follow-up commit).
 
 The first new sandboxed default run stalled and was stopped, not counted as a pass.
 The diagnostic rerun found a legacy test using time.time()+60 during collection;
@@ -160,3 +166,13 @@ private .env or tokenizer cache. --run-model remains an explicit cached-data
 opt-in; the real tokenizer loader never falls back to network downloads. See
 ../evaluation/results/admission-v3/reproduce.md for score-only reproduction into
 a fresh ignored output directory. None of these commands authorizes inference.
+
+## Scoped CI smoke startup correction
+
+The existing frontend smoke asserts the /api/v1/mode proxy response. The previous
+CI step started only Next.js, so a clean runner had no FastAPI upstream. The
+owner-reviewed startup patch starts the existing app with workflow-level live
+calls disabled; no production code, new service, database or paid operation is
+introduced. The already-running local stack's identical mode/proxy smoke passed.
+The authoritative full default check for the published commit is the GitHub
+Actions result, not an inferred pass from the earlier failed diagnostic run.
