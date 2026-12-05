@@ -57,7 +57,7 @@ Account-specific access, limits and billing conditions are not established by do
 
 `OPENAI_API_KEY` availability: **true**. Only this boolean was reported; no key
 value or prefix was printed. Correct ignored file:
-`C:\Users\ZASS\Desktop\Agentic AI Project\.env`.
+`C:\Projects\ClaimVeritas\.env`.
 Provider/model are OpenAI / `gpt-6.1-sol`; main `LIVE_LLM_ENABLED=false`.
 No credential/model-access API probe was made.
 

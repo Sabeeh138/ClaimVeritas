@@ -35,7 +35,14 @@ def assumption(**changes):
     return AccountProof(**values)
 
 
-def test_unavailable_observations_remain_null_and_assumption_is_explicit():
+def test_unavailable_observations_remain_null_and_assumption_is_explicit(monkeypatch):
+    from app.core.config import Settings
+
+    # Admission is tested offline; never require a developer's ignored API key.
+    monkeypatch.setattr(
+        "app.core.groq_trial_admission.Settings",
+        lambda **kwargs: Settings(_env_file=None, groq_api_key="fixture-private-key"),
+    )
     manifest = make_manifest(ROOT, assumption(), mode="hosted_https")
     assert live_blockers(ROOT, manifest) == []
     assert quota_blockers(manifest["plan"]) == []

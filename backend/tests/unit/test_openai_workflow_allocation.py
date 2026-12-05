@@ -100,6 +100,7 @@ def test_missing_details_are_unknown_and_invalid_details_fail():
             validated_usage(raw, 1500)
 
 
+@pytest.mark.model
 def test_three_calls_are_paced_and_no_fourth_dispatch(allocated):
     c, fake = client(allocated, response)
     for schema in (Decomposition, Selection, Assessment):
@@ -116,6 +117,7 @@ def test_three_calls_are_paced_and_no_fourth_dispatch(allocated):
         admission.consume(ROOT, allocated[0])
 
 
+@pytest.mark.model
 def test_budget_exhaustion_stops_before_any_request(allocated):
     c, fake = client(allocated, response)
     with pytest.raises(ValueError):
@@ -123,6 +125,7 @@ def test_budget_exhaustion_stops_before_any_request(allocated):
     assert not fake.wires and c.blocked and admission.ledger(allocated[0])["slots_consumed"] == 0
 
 
+@pytest.mark.model
 @pytest.mark.parametrize("status", [400, 401, 429, 500])
 def test_provider_failure_has_no_retry(allocated, status):
     c, fake = client(allocated, lambda body: (status, {"error": {"message": "private echo"}}))

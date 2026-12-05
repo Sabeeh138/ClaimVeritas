@@ -15,7 +15,7 @@ measured application. The original workspace and presentation routes remain.
 Open PowerShell in the project root with Docker Desktop running:
 
 ~~~powershell
-Set-Location 'C:\Users\ZASS\Desktop\Agentic AI Project'
+Set-Location 'C:\Projects\ClaimVeritas'
 docker compose config --quiet
 docker compose up -d --no-build --pull never
 docker compose ps

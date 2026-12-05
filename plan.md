@@ -8,6 +8,15 @@
 > Hard budget ceiling: **US$100**  
 > State: **Admission-v3 execution closed. 20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. Mock mode restored. Target comparisons and original human-reference limitations remain explicit. Recording, independent reproducibility evidence and owner release review remain. See evaluation/results/admission-v3/README.md.**
 
+**Final GitHub delivery authorization, 5 December 2026:** the owner approved
+publication of the verified project and confirmed Actions is covered by free
+allowance or a $0 spending limit. Release preparation is isolated on
+release/claimveritas-v1.0; original owner README/tmp/raw-review work is preserved.
+No model requests, workflow settings changes, history rewrites or direct default-
+branch overwrite are authorized. Final PowerPoint/PDF, notes and demo handoff are
+under final-presentation/. See docs/release-verification.md for actual checks,
+publication status and remaining manual academic/submission tasks.
+
 **Final authorized presentation enhancement, 5 December 2026:** /showcase is a
 read-only interactive research portal over the authentic admission-v3 archive.
 Evaluated application checkpoint **62e64cf** remains unchanged. The new route
@@ -1707,3 +1716,26 @@ See docs/showcase-verification.md and docs/showcase-handoff.md. Evaluated checkp
 - [x] Evaluated logic, frozen source/references, all benchmark/run data and historical database rows preserved. No paid calls, push or CI changes.
 
 See docs/investigation-demo.md for actual evidence, replay retention limits and presentation instructions. Evaluated checkpoint 62e64cf and prior showcase 34da324 remain preserved. Remaining manual submission tasks and unmet research criteria are unchanged.
+
+
+### Final GitHub release preparation — 5 December 2026
+
+- Release branch release/claimveritas-v1.0 is based on presentation checkpoint
+  432829c; evaluated app 62e64cf and showcase bf0fcc0 are ancestors. A separate
+  worktree preserves the original owner README prefix, raw submissions and tmp.
+- Corrected the release README's stale partial-study status; linked final measured
+  results, report, editable PowerPoint/PDF, notes and authentic demo instructions.
+- Docker production frontend build, offline render/contract checks, lint/types,
+  source snapshot/frozen references, read-only scoring and DB/API/frontend health
+  passed. All seven frozen tables and pre-existing historical records match.
+- Clean-checkout default diagnostic run found 33 test-setup failures (735 passed,
+  162 skipped): collection-time clock, implicit private key and 31 unmarked cached-
+  tokenizer cases. Four test-only fixture/marker corrections retain production
+  behavior. Focused opt-in rerun passed all 65 affected-module cases; the failed
+  diagnostic result is preserved, not reported as a successful full suite.
+- Source, result, quote and evaluation limitations remain unchanged. The existing
+  786-test all-opt-in result remains historical, not newly rerun. Full final CI is
+  checked on the publication PR; see docs/release-verification.md.
+- No provider calls, new benchmark, database cleanup or history rewriting occurred.
+  Owner recording/playback, independent-machine evidence/disclosure, supervisor
+  submission and final PR integration remain manual delivery actions.

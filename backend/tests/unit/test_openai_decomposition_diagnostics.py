@@ -121,6 +121,7 @@ def nodes_for(allocation, fault):
     return Nodes(scoped.WorkflowModel(client, {}), SyntheticTools(), Limits()), client, fake
 
 
+@pytest.mark.model
 def test_one_atomic_claim_passes_normal_graph_transition(allocation):
     nodes, client, fake = nodes_for(allocation, "valid")
     result = nodes.execute("decompose", State(input_text=FUTURE_CLAIM))
@@ -147,6 +148,7 @@ def test_two_atomic_claims_are_valid_for_normal_g5():
     assert not result["errors"]
 
 
+@pytest.mark.model
 @pytest.mark.parametrize(
     "fault,category,stage",
     [
@@ -211,6 +213,7 @@ def test_precise_failures_stop_with_no_rejected_content(allocation, fault, categ
     assert len(fake.wires) == 1
 
 
+@pytest.mark.model
 def test_internal_processing_exception_is_not_schema_rejection(allocation, monkeypatch):
     nodes, client, fake = nodes_for(allocation, "valid")
 

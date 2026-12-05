@@ -27,7 +27,7 @@ Use two fresh, separate conversations, preferably different model families.
 Do not give either reviewer this directory, the owner sheet, the proposal file,
 engineering notes, old reviews, project chat, or the other reviewer's packet.
 
-From `C:\Users\ZASS\Desktop\Agentic AI Project`:
+From `C:\Projects\ClaimVeritas`:
 
 ```powershell
 Expand-Archive -LiteralPath 'artifacts\ai-review-v3-delta\ai_reviewer_a-three-case-blind.zip' -DestinationPath 'tmp\ai-v3-a'

@@ -57,8 +57,8 @@ def test_confirmed_caps_do_not_imply_split_or_headroom_confirmation(tmp_path):
 @pytest.mark.parametrize(
     "change,category",
     [
-        ({"headroom_checked_at": time.time() - 400}, "fresh_headroom_proof_required"),
-        ({"headroom_checked_at": time.time() + 60}, "fresh_headroom_proof_required"),
+        ({"headroom_checked_at": -400}, "fresh_headroom_proof_required"),
+        ({"headroom_checked_at": 60}, "fresh_headroom_proof_required"),
         ({"available_tokens_this_minute": 7000}, "minute_headroom_unconfirmed_or_low"),
         ({"free_plan_no_paid_overage_confirmed": False}, "free_plan_no_overage_unconfirmed"),
         ({"quota": quota(split_status="unknown")}, "separate_limits_unconfirmed"),
@@ -68,7 +68,14 @@ def test_confirmed_caps_do_not_imply_split_or_headroom_confirmation(tmp_path):
         ),
     ],
 )
-def test_live_gate_requires_each_account_proof(change, category):
+def test_live_gate_requires_each_account_proof(change, category, monkeypatch):
+    # Timestamp parameters are offsets from a test-local clock, not collection
+    # time: a slow suite must not turn the future-proof fixture into a fresh one.
+    now = time.time()
+    monkeypatch.setattr("app.core.groq_trial_admission.time.time", lambda: now)
+    change = dict(change)
+    if "headroom_checked_at" in change:
+        change["headroom_checked_at"] += now
     manifest = make_manifest(ROOT, proof(**change), mode="hosted_https")
     assert category in live_blockers(ROOT, manifest)
 

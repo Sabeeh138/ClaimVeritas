@@ -62,10 +62,10 @@ to use the labelled backup, not to fabricate or replay a paid execution.
 
 ## Start and verify — PowerShell
 
-From `C:\Users\ZASS\Desktop\Agentic AI Project`:
+From `C:\Projects\ClaimVeritas`:
 
 ```powershell
-Set-Location 'C:\Users\ZASS\Desktop\Agentic AI Project'
+Set-Location 'C:\Projects\ClaimVeritas'
 docker desktop start
 docker info --format '{{.ServerVersion}}'
 docker compose config --quiet

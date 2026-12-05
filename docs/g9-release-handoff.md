@@ -1,5 +1,7 @@
 # Current delivery handoff
 
+Final presentation and GitHub release preparation: see [release verification](release-verification.md), [editable PowerPoint](../final-presentation/ClaimVeritas_Final_Presentation.pptx), [PDF backup](../final-presentation/ClaimVeritas_Final_Presentation.pdf) and [demo runbook](../final-presentation/Interactive_Demo_Runbook.md). The owner has authorized the release branch and pull request; historical publication gates below describe earlier checkpoints. No new model calls are authorized.
+
 20/20 saved, 20 valid completions, 0 failed and 0 unexecuted. [Actual results](../evaluation/results/admission-v3/README.md) · [Slides](../evaluation/results/admission-v3/presentation.html)
 
 Record and play back the demonstration, document independent-machine startup or its absence, then complete owner/supervisor submission review. Release tagging and publishing require owner approval.

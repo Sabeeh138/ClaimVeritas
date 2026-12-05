@@ -44,7 +44,7 @@ judgment has been entered by Codex. Do not send the whole repository as a blind 
 ## Exact local workflow
 
 Run the following in PowerShell from:
-`C:\Users\ZASS\Desktop\Agentic AI Project`.
+`C:\Projects\ClaimVeritas`.
 None of these commands calls a provider or executes the benchmark.
 
 ### 1. Owner: verify the untouched packets

@@ -17,3 +17,8 @@ data/raw/*
 !data/raw/cellar-english-metadata.json
 artifacts/
 *.log
+
+# Local owner submissions, execution preparation and unrelated working files.
+/ReviewJsonAI/
+/ReviewJsonAI_V3/
+/tmp/

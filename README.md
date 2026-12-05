@@ -4,14 +4,36 @@ An Agentic AI research MVP for checking short regulatory claims against a frozen
 English EU AI Act subset. It returns per-claim verdicts, original source quotations,
 retrieval paths and append-only human review. **Not legal advice or compliance certification.**
 
-The working local demo is preserved. The original saved OpenAI milestone remains
-available. A new normal-web hosted smoke also completed all three actual OpenAI
-stages, G4 and PostgreSQL read-back (3,931 tokens, $0.012006 standard estimate);
-its session is closed and new submissions default to mocks again.
-[Actual web validation](docs/live-web-smoke-2026-12-03.md) is an engineering milestone,
-not benchmark accuracy. Exploratory AI-only references are frozen. A real benchmark attempt stopped
-safely after one completion and one decomposition failure; eighteen cases were not run. See [definition-of-done audit](docs/final-requirements-audit.md) and
-[final integration verification](docs/final-mvp-verification.md).
+## Final release and measured results
+
+The complete application, recorded OpenAI showcase and final presentation are
+included on the release/claimveritas-v1.0 branch. The evaluated application
+checkpoint is **62e64cf**; the citation-first showcase is **bf0fcc0**. Subsequent
+presentation work changes no evaluated model, prompt, retrieval or scoring logic.
+
+The final **admission-v3** exploratory benchmark completed **20/20 cases**, with
+zero execution failures: 75% verdict agreement (15/20), 100% retrieval hit@5
+(15/15), 100% quotation integrity (30/30) and 100% tool success (106/106).
+Insufficient-evidence recall was **40% (2/5)** and strict multi-hop evidence
+coverage was **0/5**. These limitations are retained, not relabelled as successes.
+The 64 real OpenAI requests used 63,889 tokens; the historical standard cost
+estimate was $0.180826. References are **AI-annotated exploratory labels without
+human validation**, not independent human gold or proof of legal accuracy.
+
+- [Interactive showcase and investigation instructions](docs/investigation-demo.md)
+- [Final editable PowerPoint](final-presentation/ClaimVeritas_Final_Presentation.pptx)
+  and [PDF backup](final-presentation/ClaimVeritas_Final_Presentation.pdf)
+- [Presenter script](final-presentation/Presenter_Script.md),
+  [team speaking division](final-presentation/Speaking_Division.md) and
+  [demo runbook](final-presentation/Interactive_Demo_Runbook.md)
+- [Final technical report](docs/final-report-draft.md)
+- [Measured results, case table and charts](evaluation/results/admission-v3/README.md)
+  and [read-only scoring reproduction](evaluation/results/admission-v3/reproduce.md)
+- [Release verification and exclusions](docs/release-verification.md)
+
+The authentic normal-web OpenAI engineering smoke and historical Article 11
+execution remain available. Their sessions are closed. New submissions default
+to clearly labelled mocks; presenting saved runs costs no API credits.
 
 ## Modes and architecture
 
@@ -20,7 +42,8 @@ safely after one completion and one decomposition failure; eighteen cases were n
 - **Bounded local OpenAI:** the same normal web/API pipeline, 1–5 atoms, one optional
   evidence-driven reformulation per atom. Disabled until fresh owner authorization,
   ignored local configuration and durable session spending controls are in place.
-- **Authentic saved result:** [localhost presentation viewer](http://127.0.0.1:3000/presentation),
+- **Authentic saved result:** [interactive investigation archive](http://localhost:3000/showcase#demo),
+  plus the [localhost presentation viewer](http://127.0.0.1:3000/presentation),
   a read-only original OpenAI execution; no inference on refresh.
 
 Next.js/React/TypeScript → FastAPI/Pydantic → bounded LangGraph → PostgreSQL FTS +
@@ -62,7 +85,8 @@ or existing data. Do not use a seed/reset command to repair historical data.
 .\backend\.venv\Scripts\python.exe scripts/docker_smoke.py
 ```
 
-Open [the workspace](http://127.0.0.1:3000), [API documentation](http://127.0.0.1:8000/docs),
+Open [the showcase](http://localhost:3000/showcase#demo),
+[the workspace](http://127.0.0.1:3000), [API documentation](http://127.0.0.1:8000/docs),
 [health](http://127.0.0.1:8000/api/v1/health) and
 [readiness](http://127.0.0.1:8000/api/v1/ready). Ports bind only to loopback.
 A new ingestion does **not** recreate historical hosted runs; use a genuine private
@@ -117,17 +141,19 @@ resolved structure and froze twenty references before evaluation. These are **no
 independent human gold or human-validated labels**. Older human protocols are
 preserved and their unmet requirements disclosed.
 
-[Actual partial benchmark](docs/g8-real-benchmark-partial.md): CV-01 completed
-SUPPORTED with G4/persistence/read-back; CV-07 failed decomposition input-span/
-coverage validation. Four HTTP-200 calls used 2,281 tokens ($0.007986 standard
-estimate). All three approved scopes closed, no retries/replacements, mock restored.
-Eighteen cases remain NOT_EXECUTED, so this is **not a completed benchmark**.
+The [final admission-v3 benchmark](evaluation/results/admission-v3/README.md)
+contains all twenty case results, the confusion matrix, per-category measurements,
+request receipts, tokens, costs, latency and failure accounting. Macro/micro
+retrieval recall@5 was 85.6% / 77.3%; median/p95 worker latency was 25.371 / 35.993
+seconds. Four of five primary numerical targets were met against the exploratory
+references; independent human-reference requirements remain unmet.
 
-[Actual status tables and clearly marked graphs](evaluation/results/exploratory-v1-partial/README.md)
-retain every failure and missing case. Frozen references/production code are unchanged;
-no annotation or prompt was tuned after seeing results. The next decision is an
-offline generic offset/coverage investigation, then any newly authorized versioned
-execution. Stopped manifests must never be reset or silently reused.
+The [earlier pilot](docs/g8-real-benchmark-partial.md) produced one verdict and a
+decomposition failure. [Recovery-v2](evaluation/results/recovery-v2/README.md)
+produced nine verdicts and an admission failure. Generic exact-passage offset and
+measured admission corrections preceded the final twenty-case cohort. These are
+separate versions and their observations are never pooled. Development exposure,
+AI-reviewer correlation and the twenty-case sample limit generalization.
 
 ## Verification
 
@@ -161,5 +187,17 @@ hosted behavior. [Database/API contracts](docs/database-api.md),
 
 The final MVP remains a local single-owner research prototype. Corpus coverage,
 legal interpretation, limited evidence windows, sample size, uncalibrated qualitative
-confidence, AI-reference bias and pending measured evaluation limit its conclusions. Team members remain
+confidence, AI-reference bias and benchmark development exposure limit its conclusions. Team members remain
 responsible for validation and academic disclosure of AI-assisted engineering.
+
+## Publication and private files
+
+The release branch preserves all accepted commits and historical evaluation
+attempts. The original GitHub default branch is not overwritten; integration is
+reviewed through a pull request. No new paid inference is authorized by publishing.
+
+Commit only sanitized reproducibility artifacts. Keep .env, real API keys,
+artifacts/ execution grants/journals/backups, model caches, virtual environments,
+node_modules, raw ReviewJsonAI submissions and tmp/ local. Public benchmark
+manifests and authorization-required templates do **not** grant dispatch permission.
+See [release verification](docs/release-verification.md) for the actual audit.
