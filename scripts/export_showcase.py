@@ -23,6 +23,23 @@ def build():
     assert len(cases) == len(runs) == 20 and summary["accuracy"]["count"] == 15
     sources = {}
     retrieval = {}
+    audited = {
+        (r["from_section_id"], r["to_section_id"], r["start"], r["end"], r["mention"])
+        for r in json.loads((ROOT / "data/parsed/references.json").read_text(encoding="utf8"))
+        if r["verified"]
+    }
+    assert len(audited) == 12
+
+    def add_source(section_id):
+        source = sections[section_id]
+        assert hashlib.sha256(source["raw_text"].encode("utf8")).hexdigest() == source["raw_sha256"]
+        sources[section_id] = dict(
+            text=source["raw_text"],
+            sha256=source["raw_sha256"],
+            source_url=source["source_url"],
+            document_version=source["document_version"],
+        )
+
     for case in cases:
         run = runs[case["id"]]
         assert run["assessment_mode"] == "hosted" and run["model_id"] == "openai:gpt-6.1-sol"
@@ -34,7 +51,23 @@ def build():
                 assert source["raw_text"][e["start"] : e["end"]] == e["quote"]
                 assert source["document_version"] == e["document_version"]
                 assert e["source_url"].startswith("https://eur-lex.europa.eu/")
-                sources[source["id"]] = dict(text=source["raw_text"], sha256=source["raw_sha256"])
+                add_source(source["id"])
+            # Public frozen context for every actually recorded retrieval/path node.
+            for attempt in atom["workflow_metadata"]["attempts"]:
+                for hit in [*attempt["initial"], *attempt["references"]["results"]]:
+                    add_source(hit["section_id"])
+                    for edge in hit["path"]:
+                        if edge["kind"] == "reference":
+                            assert edge["verified"] is True
+                            assert (
+                                edge["from_section_id"],
+                                edge["to_section_id"],
+                                edge["start_offset"],
+                                edge["end_offset"],
+                                edge["mention"],
+                            ) in audited
+                        add_source(edge["from_section_id"])
+                        add_source(edge["to_section_id"])
         retrieval[case["id"]] = run["atomic_results"][0]["workflow_metadata"]["attempts"][0][
             "initial"
         ]

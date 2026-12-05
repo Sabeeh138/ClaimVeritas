@@ -1695,3 +1695,15 @@ Record and play back the demonstration, document independent-machine startup or 
 - [ ] Actual recording/playback, independent-machine evidence or disclosure, supervisor submission review and separately approved release remain manual.
 
 See docs/showcase-verification.md and docs/showcase-handoff.md. Evaluated checkpoint 62e64cf is preserved. This is the final authorized presentation-layer enhancement; no new development cycle is started.
+
+
+### Citation-first investigation showcase enhancement — 5 December 2026
+
+- [x] Prominent original claim, machine verdict, hosted provenance and separate quotation-integrity status.
+- [x] Exact evidence cards, recorded relationships/findings, original Unicode highlight, edition, canonical IDs and audited citation paths.
+- [x] Authentic stage replay, ranking/reference graph, five demonstration scenarios, source context and explicitly client-only citation laboratory.
+- [x] Projector focus view, keyboard tabs, mobile and backend-independent archive browser verification. In-app fullscreen denial falls back safely; native success is not claimed.
+- [x] Twenty scenarios, thirty evidence cards/corruptions, 201 replay frames, existing frontend regressions, lint/types, Docker build and operational/integrity checks passed.
+- [x] Evaluated logic, frozen source/references, all benchmark/run data and historical database rows preserved. No paid calls, push or CI changes.
+
+See docs/investigation-demo.md for actual evidence, replay retention limits and presentation instructions. Evaluated checkpoint 62e64cf and prior showcase 34da324 remain preserved. Remaining manual submission tasks and unmet research criteria are unchanged.

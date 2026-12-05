@@ -33,7 +33,7 @@ export function SectionTitle({ kicker, title, text }: { kicker: string; title: s
 }
 
 export type PanelProps = { data: ShowcaseData; navigate: (id: string) => void };
-export type SystemProps = PanelProps & { selected: string; chooseCase: (id: string) => void };
+export type SystemProps = PanelProps & { selected: string; chooseCase: (id: string) => void; present?: () => Promise<void>; isFullscreen?: boolean };
 
 export function Showcase({ data }: { data: ShowcaseData }) {
   const [active, setActive] = useState("overview");
@@ -91,7 +91,7 @@ export function Showcase({ data }: { data: ShowcaseData }) {
   }
 
   const props = { data, navigate };
-  const system = { ...props, selected, chooseCase: setSelected };
+  const system = { ...props, selected, chooseCase: setSelected, present: toggleScreen, isFullscreen: fullScreen };
   return <div className={styles.portal} ref={root}>
     <a href="#showcase-content" className={styles.skip}>Skip to showcase content</a>
     <aside className={styles.rail}>

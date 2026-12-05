@@ -189,6 +189,11 @@
 .guide button { font-size: .72rem; padding: 8px 12px; }
 .portal:fullscreen { overflow: auto; }
 .portal:fullscreen .rail { height: 100vh; }
+.portal:has([data-investigation-focus="true"]) .rail,
+.portal:has([data-investigation-focus="true"]) .topbar,
+.portal:has([data-investigation-focus="true"]) .footer { display: none; }
+.portal:has([data-investigation-focus="true"]) .shell { margin-left: 0; }
+.portal:has([data-investigation-focus="true"]) .canvas { padding: 24px 32px; max-width: 1640px; }
 @media (min-width: 1600px) { .hero { gap: 70px; } .canvas { padding-top: 55px !important; } }
 @media (max-width: 1150px) {
   .rail { width: 204px; padding-left: 12px; padding-right: 12px; }

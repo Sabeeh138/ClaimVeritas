@@ -1,5 +1,10 @@
 # Final owner handoff — ClaimVeritas showcase
 
+**System Demo update:** use the [citation-first investigation guide](investigation-demo.md)
+for the enhanced evidence workspace, authentic scenario sequence, source highlights,
+recorded replay, reference graph and projector focus controls. The startup, run IDs,
+submission exclusions and release safeguards below still apply.
+
 5 December 2026. The evaluated application checkpoint is **62e64cf**. The final
 presentation enhancement is isolated on **codex/project-showcase**. It uses an
 exported, source-checked archive and does not execute inference or alter the

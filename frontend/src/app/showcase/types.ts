@@ -33,7 +33,7 @@ export type ShowcaseData = {
   };
   cases: Case[];
   runs: Record<string, Omit<components["schemas"]["RunResponse"], "trace"> & {trace: TraceEvent[]}>;
-  sources: Record<string, { text: string; sha256: string }>;
+  sources: Record<string, { text: string; sha256: string; source_url: string; document_version: string }>;
   retrieval: Record<string, Hit[]>;
   journey: { name: string; verdicts: number; cases: number }[];
   stage_usage: Record<string, { requests: number; input_tokens: number; output_tokens: number; reasoning_tokens: number; api_latency_ms: number }>;

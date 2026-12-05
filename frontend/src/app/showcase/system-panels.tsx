@@ -1,24 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ResultCards } from "@/components/workspace";
 import { stages } from "./content";
 import { exactSpan, fusedContribution } from "./logic";
-import { CaseSelect, SectionTitle, Verdict, money, shortId, type PanelProps, type SystemProps } from "./showcase";
+import { CaseSelect, SectionTitle, Verdict, shortId, type PanelProps, type SystemProps } from "./showcase";
 import styles from "./showcase.module.css";
 
-export function Demo({ data, selected, chooseCase, navigate }: SystemProps) {
-  const run = data.runs[selected];
-  const item = data.cases.find(c => c.id === selected)!;
-  return <div className={styles.enter}><SectionTitle kicker="AUTHENTIC SYSTEM DEMONSTRATION" title="Real inference. Original evidence." text="Explore the final benchmark’s saved OpenAI results. This bundled archive works without API or internet access and never submits a claim." />
-    <div className={styles.toolbar}><CaseSelect cases={data.cases} value={selected} onChange={chooseCase} /><div className={styles.chips}>{["CV-01", "CV-07", "CV-17", "CV-13"].map(id => <button key={id} onClick={() => chooseCase(id)} aria-pressed={selected === id}>{id} · {data.cases.find(c => c.id === id)!.prediction?.replaceAll("_", " ")}</button>)}</div></div>
-    <div className={styles.runStrip}><span><strong>HOSTED ARCHIVE</strong> · {run.model_id} · low reasoning</span><span>{item.requests} calls · {(item.known_input + item.known_output).toLocaleString("en-US")} tokens · {money(item.known_standard_usd)}</span><code>Run {run.run_id}</code></div>
-    <div className={styles.archive}><ResultCards run={run} refresh={async () => {}} readOnly /></div>
-    <div className={styles.actions}><button onClick={() => navigate("workflow")}>Replay this execution →</button><button onClick={() => navigate("retrieval")}>Inspect initial rankings</button><Link href={"/?run=" + run.run_id}>Open saved run in workspace ↗</Link><Link href="/presentation">Original Article 11 demonstration ↗</Link></div>
-    <div className={styles.callout}>The workspace link independently rechecks the database record and offers existing reviewer controls. This archive is read-only. New submissions use the workspace’s explicitly displayed operating mode; offline mocks remain the default.</div>
-  </div>;
-}
+export { Investigation as Demo } from "./investigation";
 
 export function Workflow({ data, selected, chooseCase }: SystemProps) {
   const trace = data.runs[selected].trace;
