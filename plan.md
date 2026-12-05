@@ -1647,3 +1647,5 @@ The full twenty-case real-model evaluation remains incomplete. Separate human va
 - Targeted regressions and static/contract checks passed. Full real twenty-case
   evaluation remains incomplete. See `docs/g8-admission-recovery.md`.
 - No live API request, reference-label change, old-allocation reset, push or CI change.
+
+New immutable cohort `15ebfd7e-6e4e-4a49-b3a4-c4b77cb88d98` is bound to implementation `9a4b3108a358abee33b897f88423fc8f3f053b8e`. All three policies and the rebuilt container match. Zero owner grants/dispatches. Exact separate approval and commands are in `docs/g8-admission-execution.md`. Frozen source/history verification passed.
