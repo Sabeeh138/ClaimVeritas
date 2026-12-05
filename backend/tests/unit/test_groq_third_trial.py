@@ -106,6 +106,8 @@ def test_third_allocation_is_durable_exclusive_and_does_not_dispatch(tmp_path, m
 
 
 def test_main_live_flag_or_unconsumed_history_blocks_preparation(tmp_path, monkeypatch):
+    # Test the temporary .env flag, without a CI-level false override masking it.
+    monkeypatch.delenv("LIVE_LLM_ENABLED", raising=False)
     history(tmp_path, monkeypatch)
     second_guard = tmp_path / HISTORY[3]
     saved = second_guard.read_text()

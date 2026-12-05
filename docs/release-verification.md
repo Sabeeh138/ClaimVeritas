@@ -176,3 +176,29 @@ calls disabled; no production code, new service, database or paid operation is
 introduced. The already-running local stack's identical mode/proxy smoke passed.
 The authoritative full default check for the published commit is the GitHub
 Actions result, not an inferred pass from the earlier failed diagnostic run.
+
+## Published CI follow-up and dependency audit
+
+The first push/PR checks each reported **736 passed, 1 failed, 193 skipped**.
+The single failure was a legacy .env-precedence test: CI deliberately exports
+LIVE_LLM_ENABLED=false, which correctly overrode the test's temporary .env=true.
+The test now removes only that inherited variable for the test's duration so its
+intended .env guard is exercised. The production settings and workflow-level
+LIVE_LLM_ENABLED=false remain unchanged. All 12 tests in that module passed under
+a CI-like false environment, with Ruff lint/format passing. No live request occurred.
+
+Read-only npm audit reported **one critical and one high transitive dependency
+finding** in the existing frozen lockfile (cross-spawn and minimatch). The release
+does not silently upgrade dependencies or claim an advisory-free stack. Review
+and authorize a separate dependency update before wider deployment; the evaluated
+application/dependency snapshot remains preserved here. Advisory references:
+
+- [cross-spawn command injection](https://github.com/advisories/GHSA-ghv9-86vm-4v8m)
+- [cross-spawn argument injection](https://github.com/advisories/GHSA-m6qr-m48x-3xhh)
+- [cross-spawn command handling](https://github.com/advisories/GHSA-w3gc-668g-rf8f)
+- [minimatch compile-time issue](https://github.com/advisories/GHSA-cf2h-pxjq-68xw)
+- [minimatch escaping issue](https://github.com/advisories/GHSA-c859-jr93-m5j4)
+
+The npm report's severity/affected-range labels are registry findings, not an
+exploitability assessment of this local prototype. No automatic npm audit fix,
+lockfile change or package installation was performed.

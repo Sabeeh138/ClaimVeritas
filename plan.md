@@ -1745,3 +1745,10 @@ See docs/investigation-demo.md for actual evidence, replay retention limits and 
 - Final focused cache-opt-in retest: 65 passed. The scoped CI startup correction
   starts the existing offline backend for the already-required mode-proxy smoke;
   it changes no evaluated application behavior or repository CI setting.
+
+- Initial published CI: 736 passed, one .env-precedence fixture failure, 193 skipped.
+  The test now isolates the intended .env flag from CI's enforced false setting;
+  12 module cases passed with CI-like environment, without changing production.
+- Read-only npm audit reported existing cross-spawn/minimatch advisories (one
+  critical, one high package finding). They are documented in release verification;
+  no unapproved dependency upgrade or evaluated-lockfile change was made.
