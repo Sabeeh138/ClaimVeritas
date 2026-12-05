@@ -33,5 +33,5 @@ for index, slide in enumerate(slides):
     draw.text((x + 5, y + 241), f"{index+1:02d}" + (" · Optional viva" if index >= 14 else ""), font=font, fill="#a3b8c7")
 sheet.save(root / "Contact_Sheet.jpg", quality=93)
 manifest = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((root / "assets").glob("*")) if p.name != "manifest.json"}
-(root / "assets/manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+(root / "assets/manifest.json").write_bytes(json.dumps(manifest, indent=2).encode("utf-8"))
 print("Created 23-page visual PDF backup and contact sheet.")
