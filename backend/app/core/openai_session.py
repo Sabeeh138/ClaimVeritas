@@ -83,8 +83,28 @@ class BenchmarkSessionPolicy(SessionPolicy):
         return self
 
 
+class CapacitySessionPolicy(BenchmarkSessionPolicy):
+    version: Literal[3] = 3
+    case_failure_policy: Literal["continue_accounted_case_failures_v1"]
+    input_allocation_ceiling: Literal[57952] = 57952
+
+
+class CaseAdmissionDenied(BudgetDenied):
+    """An exhausted case allowance with no new provider reservation."""
+
+
+def input_cap(policy, operation):
+    return (
+        policy.input_allocation_ceiling
+        if isinstance(policy, CapacitySessionPolicy)
+        else INPUT_CAPS[operation]
+    )
+
+
 def parse_policy(value):
-    cls = BenchmarkSessionPolicy if value.get("version") == 2 else SessionPolicy
+    cls = {2: BenchmarkSessionPolicy, 3: CapacitySessionPolicy}.get(
+        value.get("version"), SessionPolicy
+    )
     return cls.model_validate(value)
 
 
@@ -104,10 +124,26 @@ CONTAINED_DECOMPOSITION_FAILURES = frozenset(
 )
 
 
+CASE_FAILURES = CONTAINED_DECOMPOSITION_FAILURES | {
+    "case_admission_denied",
+    "ambiguous_decomposition",
+    "invalid_selection",
+    "invalid_reformulation",
+    "invalid_assessment_citations",
+    "inconsistent_assessment",
+    "tool_budget",
+    "step_budget",
+    "model_output_budget",
+    "model_input_budget",
+    "model_token_budget",
+    "model_call_budget",
+}
+
+
 def contained_decomposition(policy, operation, diagnostic, usage):
     return (
         isinstance(policy, BenchmarkSessionPolicy)
-        and operation == "Decomposition"
+        and (operation == "Decomposition" or isinstance(policy, CapacitySessionPolicy))
         and diagnostic.failure_category in CONTAINED_DECOMPOSITION_FAILURES
         and diagnostic.provider_completion_status == "completed"
         and usage is not None
@@ -178,6 +214,8 @@ def make_policy(root, **limits):
 
     files = sorted((root / "backend/app").rglob("*.py"))
     cls = BenchmarkSessionPolicy if "benchmark_cohort_id" in limits else SessionPolicy
+    if limits.get("case_failure_policy") == "continue_accounted_case_failures_v1":
+        cls = CapacitySessionPolicy
     return cls(
         session_id=str(uuid4()),
         bindings={
@@ -287,7 +325,7 @@ class SessionStore:
                 row.get("manifest_sha256") != self.manifest_digest
                 or row.get("operation") not in INPUT_CAPS
                 or type(row.get("input_bound")) is not int
-                or not 0 < row["input_bound"] <= INPUT_CAPS[row["operation"]]
+                or not 0 < row["input_bound"] <= input_cap(self.policy, row["operation"])
                 or row.get("reserved_micro_usd") != row["input_bound"] * 5 + 10240
             ):
                 raise BudgetDenied("Invalid request reservation")
@@ -353,8 +391,8 @@ class SessionStore:
         worker = read_record(self.run_directory(run_id) / "worker-claimed.json")
         if worker.get("manifest_sha256") != self.manifest_digest:
             raise BudgetDenied("Durable worker admission required")
-        if operation not in INPUT_CAPS or not 0 < bound <= INPUT_CAPS[operation]:
-            raise BudgetDenied("Required context exceeds stage ceiling")
+        if operation not in INPUT_CAPS or type(bound) is not int or bound <= 0:
+            raise BudgetDenied("Invalid request allocation")
         session, run = self.accounting(), self.accounting(run_id)
         if session["unknown_usage_requests"]:
             raise BudgetDenied("Prior request usage is unknown")
@@ -373,7 +411,13 @@ class SessionStore:
                 or state["committed_micro_usd"] + charge > dollars
                 or state["tokens_used_or_reserved"] + tokens > token_cap
             ):
+                if state is run and isinstance(self.policy, CapacitySessionPolicy):
+                    raise CaseAdmissionDenied("Case financial/request/token allowance exhausted")
                 raise BudgetDenied("Financial/request/token allowance exhausted")
+        if bound > input_cap(self.policy, operation):
+            if isinstance(self.policy, CapacitySessionPolicy):
+                raise CaseAdmissionDenied("Required context exceeds case capacity")
+            raise BudgetDenied("Required context exceeds stage ceiling")
         # Hold the full reservation through response completion plus 65 seconds.
         recent = [
             r

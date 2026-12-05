@@ -1,4 +1,4 @@
-"""Fixed-origin bounded Responses transport; never selected by the application.
+"""Fixed-origin bounded Responses transport under explicit application admission.
 
 Tests inject in-memory connections. Constructing/importing this class performs no
 network access. Any live caller still needs an independently approved spend guard.
@@ -12,9 +12,19 @@ from pydantic import SecretStr
 
 
 class OpenAIHTTPTransport:
-    def __init__(self, key: SecretStr, *, connection_factory=None, max_timeout_seconds=15):
+    def __init__(
+        self,
+        key: SecretStr,
+        *,
+        connection_factory=None,
+        max_timeout_seconds=15,
+        max_request_bytes=24064,
+    ):
         if max_timeout_seconds not in (15, 45):
             raise ValueError("Unapproved HTTP deadline")
+        if type(max_request_bytes) is not int or not 1 <= max_request_bytes <= 57440:
+            raise ValueError("Invalid request byte ceiling")
+        self.max_request_bytes = max_request_bytes
         self.max_timeout_seconds = max_timeout_seconds
         self._key = key
         self._connection_factory = connection_factory or http.client.HTTPSConnection
@@ -40,7 +50,7 @@ class OpenAIHTTPTransport:
             return allowance
 
         wire = json.dumps(body, ensure_ascii=False, separators=(",", ":")).encode()
-        if len(wire) > 24064:
+        if len(wire) > self.max_request_bytes:
             raise ValueError("Responses request size limit")
         connection = self._connection_factory("api.openai.com", timeout=remaining())
         try:

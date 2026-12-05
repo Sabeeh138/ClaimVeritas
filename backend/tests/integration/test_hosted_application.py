@@ -22,7 +22,7 @@ pytestmark = [
 
 
 def finish(client, run_id):
-    deadline = time.monotonic() + 100
+    deadline = time.monotonic() + 330
     while time.monotonic() < deadline:
         response = client.get("/api/v1/runs/" + str(run_id))
         assert response.status_code == 200, response.text
@@ -40,6 +40,7 @@ def finish(client, run_id):
         ("supported", 2),
         ("supported", 5),
         ("reformulation", 1),
+        ("all_reformulation", 5),
         ("insufficient", 1),
         ("rate_limit", 1),
         ("missing_usage", 1),
@@ -51,8 +52,31 @@ def finish(client, run_id):
 def test_normal_application_path(scenario, atoms, monkeypatch):
     monkeypatch.setenv("LOCAL_REVIEW_ENABLED", "true")
     options = dict(max_run_micro_usd=1000) if scenario == "budget" else {}
+    options.update(
+        benchmark_cohort_id=str(uuid4()),
+        case_failure_policy="continue_accounted_case_failures_v1",
+        dataset_sha256="a" * 64,
+        batch_manifest_sha256="b" * 64,
+    )
     store = session(**options)
-    fake = FakeOpenAIHTTPS(Responder(scenario), timeout_limit=45)
+    responder = Responder("supported" if scenario == "all_reformulation" else scenario)
+    assessments = {}
+
+    def respond(body):
+        status, envelope = responder(body)
+        if scenario == "all_reformulation" and body["text"]["format"]["name"] == "Assessment":
+            payload = json.loads(body["input"].rpartition("\n")[2])
+            key = payload["claim"]
+            assessments[key] = assessments.get(key, 0) + 1
+            value = json.loads(envelope["output"][0]["content"][0]["text"])
+            if assessments[key] == 1:
+                value["conclusion"] = "insufficient"
+                for judgment in value["judgments"]:
+                    judgment["relation"] = "context"
+            envelope["output"][0]["content"][0]["text"] = json.dumps(value)
+        return status, envelope
+
+    fake = FakeOpenAIHTTPS(respond, timeout_limit=45)
     statement = "\n".join(f"Part {i + 1}: {CLAIM}" for i in range(atoms))
     run_id = uuid4()
     with repository() as repo:
@@ -68,12 +92,29 @@ def test_normal_application_path(scenario, atoms, monkeypatch):
             run = finish(client, run_id)
             receipt = client.get(f"/api/v1/runs/{run_id}/accounting")
             assert receipt.status_code == 200, receipt.text
+            # Unmounted private journals have an explicit unavailable response.
+            from pathlib import Path
+            from tempfile import TemporaryDirectory
+
+            import app.api.application as application_module
+
+            original = service.injected_hosted
+            with TemporaryDirectory() as empty:
+                with monkeypatch.context() as patch:
+                    patch.setattr(application_module, "ROOT", Path(empty))
+                    service.injected_hosted = None
+                    unavailable = client.get(f"/api/v1/runs/{run_id}/accounting")
+                    assert unavailable.status_code == 503
+                    assert unavailable.json()["error"]["message"] == (
+                        "Accounting unavailable in this deployment."
+                    )
+                    service.injected_hosted = original
             assert receipt.json()["ledger"]["slots_consumed"] == len(fake.wires)
             assert len(run["atomic_results"]) == atoms
             assert run["assessment_mode"] == "mock" and run["model_id"].startswith(
                 "offline-openai-"
             )
-            if scenario in {"supported", "reformulation", "insufficient"}:
+            if scenario in {"supported", "reformulation", "all_reformulation", "insufficient"}:
                 assert run["status"] == "completed", run
                 assert all(
                     a["machine_verdict"]
@@ -82,7 +123,7 @@ def test_normal_application_path(scenario, atoms, monkeypatch):
                 ), run
                 for atomic in run["atomic_results"]:
                     assert atomic["retry_count"] == int(
-                        scenario in {"reformulation", "insufficient"}
+                        scenario in {"reformulation", "all_reformulation", "insufficient"}
                     )
                     refs = atomic["workflow_metadata"]["attempts"][0]["references"]
                     assert (
@@ -98,7 +139,13 @@ def test_normal_application_path(scenario, atoms, monkeypatch):
                                 e["start"] : e["end"]
                             ]
                         )
-                expected = 1 + 2 * atoms if scenario == "supported" else 6
+                expected = (
+                    1 + 2 * atoms
+                    if scenario == "supported"
+                    else 26
+                    if scenario == "all_reformulation"
+                    else 6
+                )
                 assert len(fake.wires) == expected
             else:
                 assert all(a["machine_verdict"] == "NEEDS_REVIEW" for a in run["atomic_results"]), (

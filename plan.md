@@ -6,7 +6,7 @@
 > Priority: **Complete the original evaluated, reproducible MVP. No date-based scheduling applies.** Preserve the working demonstration.  
 > Team: **Muhammad Abbas, Muhammad Sabeeh, Zaid bin Naveed**  
 > Hard budget ceiling: **US$100**  
-> State: **Recovery evaluation scopes closed and mock mode restored. 10/20 saved, 9 valid completions, 1 failed and 10 unexecuted. See evaluation/results/recovery-v2/README.md. Recording, independent reproducibility evidence or disclosure, and owner release review remain.**
+> State: **Admission-v3 prepared offline after the partial pilot and recovery-v2. All twenty claim-only simulations passed. Full real-model evaluation remains pending fresh account confirmation and separate execution authorization. Previous scopes remain closed and mock mode is active.**
 
 **Owner-approved evaluation-method amendment, 4 December 2026:** the original
 three-human staffing is unavailable. Preserve independent-human-v2 historically;
@@ -1631,3 +1631,19 @@ Record and play back the 3–5-minute demonstration, capture independent-machine
 CV-17 completed decomposition, retrieved five sections and followed audited references to four more. The normal workflow then denied admission for evidence selection. Its only dispatched request returned HTTP 200. A read-only reconstruction using the saved attempt, frozen sections and production serializer produced 24,450 UTF-8 bytes. With the required 512-unit framing allowance, selection needed 24,962 units against its 24,064-unit ceiling. The same procedure reproduced the recorded 9,927-unit bound for CV-02. These are conservative allocation units. The rejected selection never reached the provider and has no actual token usage.
 
 The full twenty-case real-model evaluation remains incomplete. Separate human validation was unavailable under the selected exploratory methodology. All three allocations are closed.
+
+### 5 December 2026 — General benchmark admission recovery
+
+- Version 3 measures final request serialization across every stage and permits
+  up to 57,952 input allocation units within existing case/session money, token
+  and request ceilings. The matching HTTPS byte ceiling is 57,440.
+- Preserved complete offered context and G3/G4 behavior. New explicit continuation
+  policy `continue_accounted_case_failures_v1` requires terminal, released,
+  independently read-back cases and fully reconciled usage. Global safety failures stop.
+- Fixed accounting reads with unmounted journals to return sanitized HTTP 503.
+- Twenty claim-only simulations passed all stages and one reformulation each,
+  totaling 120 fake requests. Larger 45,000-character source fixtures fit both
+  selection and assessment. The 26-call five-atom maximum path passed offline.
+- Targeted regressions and static/contract checks passed. Full real twenty-case
+  evaluation remains incomplete. See `docs/g8-admission-recovery.md`.
+- No live API request, reference-label change, old-allocation reset, push or CI change.

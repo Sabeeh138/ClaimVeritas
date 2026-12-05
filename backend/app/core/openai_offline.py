@@ -169,6 +169,7 @@ class FakeOpenAIHTTPS:
         self.respond = respond
         self.wires = []
         self.timeout_limit = timeout_limit
+        self.max_request_bytes = 24064
 
     def __call__(self, body, *, timeout, retries):
         assert timeout == self.timeout_limit and retries == 0
@@ -206,6 +207,7 @@ class FakeOpenAIHTTPS:
             SecretStr("offline-placeholder"),
             connection_factory=Connection,
             max_timeout_seconds=self.timeout_limit,
+            max_request_bytes=self.max_request_bytes,
         )
         result = sender(body, timeout=timeout, retries=retries)
         self.rate_limits = sender.rate_limits

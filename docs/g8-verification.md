@@ -1063,3 +1063,18 @@ Micro retrieval recall@5 was 9/22 (40.9%), with macro recall 46.7%. Multi-hop ne
 28 requests used 24,126 known input and 3,660 known output tokens. Standard usage-derived expenditure was $0.084852. Conservative settlement was $0.157230, with 0 unknown requests and $0.000000 outstanding.
 
 The frozen references were produced by two AI reviewer tracks and AI-assisted adjudication. They have no independent human validation. Shared model-family bias, development exposure and a sample of twenty limit generalization. [Case results, confusion matrix and figures](../evaluation/results/recovery-v2/README.md)
+
+## Admission-v3 offline verification — 5 December 2026
+
+Generic stage admission and HTTPS serialization now share the same budget-derived
+capacity in new version-3 policies. The continuation allowlist applies only after
+exact saved-result and receipt reconciliation. Global budget/provider/usage/source
+failures continue to stop execution. Full details and capacity measurements are
+in [the admission recovery report](g8-admission-recovery.md).
+
+Twenty claim-only simulations passed 120 synthetic requests. The affected checks
+passed with database/cached-model opt-ins, including multiple atoms, one reformulation
+per atom, G4, saved-result read-back, safe accounting unavailability and contained
+failure continuation. A maximum five-atom run used all 26 fake requests and passed.
+The earlier pilot and recovery-v2 measurements retain their original separate records.
+A new complete real evaluation remains pending separate authorization.

@@ -1,6 +1,8 @@
 """The general runner exercises normal API, graph, cached G3, G4 and saved PG results."""
 
 import json
+from contextlib import ExitStack
+from unittest.mock import patch
 from uuid import uuid4
 
 import pytest
@@ -32,6 +34,9 @@ pytestmark = [
         "rate_limit",
         "two_cases",
         "contained_then_success",
+        "admission_then_success",
+        "selection_then_success",
+        "assessment_then_success",
         "ambiguous_then_success",
         "missing_usage_stop",
         "incomplete_stop",
@@ -44,7 +49,7 @@ def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
     options = (
         dict(
             benchmark_cohort_id=str(uuid4()),
-            case_failure_policy="continue_contained_decomposition_only_v1",
+            case_failure_policy="continue_accounted_case_failures_v1",
         )
         if recovery
         else {}
@@ -69,7 +74,20 @@ def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
     def respond(body):
         nonlocal first
         status, envelope = responder(body)
-        if recovery and first:
+        if (
+            scenario in {"selection_then_success", "assessment_then_success"}
+            and first
+            and body["text"]["format"]["name"]
+            == ("Selection" if scenario == "selection_then_success" else "Assessment")
+        ):
+            first = False
+            envelope["output"][0]["content"][0]["text"] = '{"spans":"malformed"}'
+        elif (
+            recovery
+            and first
+            and scenario
+            not in {"selection_then_success", "assessment_then_success", "admission_then_success"}
+        ):
             first = False
             if scenario == "missing_usage_stop":
                 envelope.pop("usage")
@@ -85,7 +103,21 @@ def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
         return status, envelope
 
     fake = FakeOpenAIHTTPS(respond, timeout_limit=45)
-    with repository() as repo:
+    if scenario == "admission_then_success":
+        from app.core.openai_session import CaseAdmissionDenied
+
+        original_reserve = SessionStore.reserve
+
+        def deny_first_selection(self, run_id, operation, *args, **kwargs):
+            nonlocal first
+            if operation == "Selection" and first:
+                first = False
+                raise CaseAdmissionDenied("Synthetic context exceeds capacity")
+            return original_reserve(self, run_id, operation, *args, **kwargs)
+
+    with ExitStack() as stack, repository() as repo:
+        if scenario == "admission_then_success":
+            stack.enter_context(patch.object(SessionStore, "reserve", deny_first_selection))
         hosted = HostedService(
             repo.connection.engine, store=store, fake=fake, executor=execute_inline
         )
@@ -124,14 +156,26 @@ def test_general_batch_uses_normal_service_and_read_only_scorer(scenario):
                 "failed" if scenario == "rate_limit" or recovery else "completed"
             ), saved["scoring_record"]
             assert saved["scoring_record"]["dispatch_count"] == (
-                1 if recovery else min(3, len(fake.wires))
+                3
+                if scenario == "assessment_then_success"
+                else 2
+                if scenario == "selection_then_success"
+                else 1
+                if recovery
+                else min(3, len(fake.wires))
             )
             if scenario == "two_cases":
                 assert len(fake.wires) == 6
                 assert store.accounting()["slots_consumed"] == 6
                 assert store.accounting()["outstanding_micro_usd"] == 0
             if scenario.endswith("then_success"):
-                assert len(fake.wires) == 4  # failed case once, then three normal stages
+                assert len(fake.wires) == (
+                    6
+                    if scenario == "assessment_then_success"
+                    else 5
+                    if scenario == "selection_then_success"
+                    else 4
+                )  # failed case once, then three normal stages
                 second = json.loads(open(index[1]["path"], encoding="utf-8").read())
                 assert second["scoring_record"]["status"] == "completed"
                 assert not (store.directory / "stopped.json").exists()

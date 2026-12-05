@@ -147,3 +147,20 @@ OpenAI decomposition wire now requests exact passages; Python derives unique
 Unicode offsets before returning the unchanged G5/API contracts. See
 `g8-decomposition-recovery.md` for exact matching and policy requirements. Neither
 this documentation nor a prepared manifest enables live inference.
+
+## Version-3 benchmark capacity
+
+Prepared capacity policies use `continue_accounted_case_failures_v1`. Each
+operation shares a 57,952-unit maximum input allowance, further limited by the
+remaining case/session budget. HTTPS accepts at most 57,440 UTF-8 body bytes.
+A full 1,024-output-token reserve fits the original $0.30 case ceiling. Earlier
+policy versions retain their existing fields and limits.
+
+Terminal cases with completed, fully accounted HTTP 200 model-output failures or
+safe local admission denials can permit the next case under this explicit policy.
+The scorer retains each such case as failed. Provider, unknown-usage, global
+budget/rate, source/citation-integrity and unclassified failures stop the session.
+See [capacity and failure definitions](g8-admission-recovery.md).
+
+When private session journals are unmounted, saved results remain readable and
+the accounting endpoint returns HTTP 503 with a sanitized unavailable message.

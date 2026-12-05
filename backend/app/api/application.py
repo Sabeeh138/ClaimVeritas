@@ -240,7 +240,10 @@ class ApplicationService:
         if not marker or not marker.startswith("openai-session:"):
             raise HTTPException(404)
         root = self.injected_hosted.store.root if self.injected_hosted else ROOT
-        store = SessionStore(root, UUID(marker.split(":", 1)[1]))
+        session_id = UUID(marker.split(":", 1)[1])
+        if not (root / "artifacts/openai-sessions" / str(session_id) / "manifest.json").is_file():
+            raise HTTPException(503, detail="ACCOUNTING_UNAVAILABLE")
+        store = SessionStore(root, session_id)
         audit = stored_audit(store, run_id)
         execution_finished = (store.run_directory(run_id) / "finished.json").exists()
         released = False

@@ -17,6 +17,7 @@ SAFE_ERRORS = set(get_args(FailureCategory)) | {
     "invalid_retrieval",
     "invalid_traversal",
     "invalid_selection",
+    "invalid_reformulation",
     "unverifiable_quote",
     "invalid_citation",
     "invalid_assessment_citations",

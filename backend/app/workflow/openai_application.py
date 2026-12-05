@@ -17,7 +17,14 @@ from app.core.model_diagnostics import ModelDiagnostics, ModelOutputFailure, rej
 from app.core.openai_http import OpenAIHTTPTransport
 from app.core.openai_offline import FakeOpenAIHTTPS, OpenAICall, validated_output, validated_usage
 from app.core.openai_preparation import request_body
-from app.core.openai_session import INPUT_CAPS, SessionStore, contained_decomposition
+from app.core.openai_session import (
+    INPUT_CAPS,
+    CapacitySessionPolicy,
+    CaseAdmissionDenied,
+    SessionStore,
+    contained_decomposition,
+    input_cap,
+)
 from app.ingestion.snapshot import load_snapshot
 from app.workflow.decomposition import PassageDecomposition, resolve_passages
 from app.workflow.evidence_prompt import compact_prompt
@@ -95,6 +102,8 @@ class ApplicationClient:
             ):
                 raise BudgetDenied("Local hosted access is disabled")
         self.fake, self.calls, self.measurements = fake, [], []
+        if fake is not None and isinstance(self.store.policy, CapacitySessionPolicy):
+            fake.max_request_bytes = self.store.policy.input_allocation_ceiling - 512
         vocab = self.store.root / ".cache/groq/o200k_base.tiktoken"
         self.counter = GroqTokenCounter(vocab) if vocab.is_file() else None
         _write_exclusive(
@@ -167,6 +176,11 @@ class ApplicationClient:
                 sender = OpenAIHTTPTransport(
                     Settings(_env_file=self.store.root / ".env").openai_api_key,
                     max_timeout_seconds=45,
+                    max_request_bytes=(
+                        input_cap(self.store.policy, response_schema.__name__) - 512
+                        if isinstance(self.store.policy, CapacitySessionPolicy)
+                        else 24064
+                    ),
                 )
             diagnostic.stage = "transport"
             status, response = bounded_exchange(sender, body)
@@ -193,6 +207,20 @@ class ApplicationClient:
         except Exception as error:
             if isinstance(error, ModelOutputFailure):
                 diagnostic = error.diagnostics
+            elif isinstance(error, CaseAdmissionDenied):
+                diagnostic.failure_category = "case_admission_denied"
+                directory = self.store.run_directory(self.run_id)
+                index = len(list(directory.glob("admission-denied-*.json"))) + 1
+                _write_exclusive(
+                    directory / f"admission-denied-{index:04d}.json",
+                    dict(
+                        operation=response_schema.__name__,
+                        input_byte_framing_bound=bound,
+                        wire_bytes=len(wire),
+                        dispatch_occurred=False,
+                        manifest_sha256=self.store.manifest_digest,
+                    ),
+                )
             elif isinstance(error, BudgetDenied):
                 diagnostic.failure_category = "request_authorization_or_budget_failure"
             elif isinstance(error, TimeoutError):
@@ -201,7 +229,7 @@ class ApplicationClient:
                 diagnostic.failure_category = "provider_usage_invalid"
             else:
                 diagnostic.failure_category = "provider_transport_failure"
-            if not contained_decomposition(
+            if not isinstance(error, CaseAdmissionDenied) and not contained_decomposition(
                 self.store.policy,
                 response_schema.__name__,
                 diagnostic,

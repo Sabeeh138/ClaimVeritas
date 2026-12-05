@@ -31,6 +31,7 @@ FailureCategory = Literal[
     "trial_multiple_atomic_claims",
     "trial_ambiguous_decomposition",
     "request_authorization_or_budget_failure",
+    "case_admission_denied",
     "internal_processing_error",
 ]
 

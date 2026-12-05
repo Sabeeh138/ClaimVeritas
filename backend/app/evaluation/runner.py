@@ -19,7 +19,9 @@ from app.core.groq_workflow_guard import read_record
 from app.core.model_diagnostics import ModelDiagnostics
 from app.core.openai_offline import OpenAICall
 from app.core.openai_session import (
+    CASE_FAILURES,
     BenchmarkSessionPolicy,
+    CapacitySessionPolicy,
     contained_decomposition,
     make_policy,
     prepare,
@@ -119,8 +121,11 @@ def prepare_batch(
 
 
 def contained_case_failure(store, result, receipt):
-    """Continue only a terminal decomposition-only failure with an exact ledger match."""
-    if not isinstance(store.policy, BenchmarkSessionPolicy) or result.get("status") != "failed":
+    """Continue only explicitly allowed terminal failures with reconciled durable usage."""
+    terminal = (
+        {"completed", "failed"} if isinstance(store.policy, CapacitySessionPolicy) else {"failed"}
+    )
+    if not isinstance(store.policy, BenchmarkSessionPolicy) or result.get("status") not in terminal:
         return False
     run_id = result.get("run_id")
     local = store.accounting(run_id)
@@ -131,10 +136,33 @@ def contained_case_failure(store, result, receipt):
         or local["unknown_usage_requests"]
         or local["outstanding_micro_usd"]
         or any(ledger.get(k) != v for k, v in local.items())
-        or local["slots_consumed"] != 1
+        or (local["slots_consumed"] != 1 and not isinstance(store.policy, CapacitySessionPolicy))
     ):
         return False
     entries = [e for e in store.entries() if e["run_id"] == run_id]
+    if isinstance(store.policy, CapacitySessionPolicy):
+        calls = [OpenAICall.model_validate(e["outcome"]) for e in entries]
+        codes = set(result.get("errors", []))
+        for atom in result.get("atomic_results", []):
+            codes.update(atom.get("workflow_metadata", {}).get("errors", []))
+        codes.discard("uncertain_or_conflicting")
+        return (
+            bool(codes)
+            and codes <= CASE_FAILURES
+            and ledger.get("calls") == [c.model_dump(mode="json") for c in calls]
+            and all(
+                c.http_status == 200
+                and c.usage is not None
+                and (
+                    c.status == "validated"
+                    or contained_decomposition(
+                        store.policy, c.operation, c.diagnostics or ModelDiagnostics(), c.usage
+                    )
+                )
+                for c in calls
+            )
+            and not (store.directory / "stopped.json").exists()
+        )
     call = OpenAICall.model_validate(entries[0]["outcome"])
     if ledger.get("calls") != [call.model_dump(mode="json")]:
         return False
@@ -269,7 +297,11 @@ def execute_batch(
         )
         if isinstance(store.policy, BenchmarkSessionPolicy):
             saved["failure_disposition"] = (
-                "contained_decomposition_no_retry"
+                (
+                    "contained_case_no_retry"
+                    if isinstance(store.policy, CapacitySessionPolicy)
+                    else "contained_decomposition_no_retry"
+                )
                 if may_continue
                 else "none"
                 if row["status"] == "completed"

@@ -70,6 +70,7 @@ def create_app(service_factory=demo_service) -> FastAPI:
             409: ("INVALID_INPUT", "Request ID already belongs to a different submission."),
         }.get(exc.status_code, ("INTERNAL_ERROR", "The request could not be completed."))
         remedies = {
+            "ACCOUNTING_UNAVAILABLE": "Accounting unavailable in this deployment.",
             "CORPUS_UNAVAILABLE": (
                 "Pinned source unavailable. Check data/ and run scripts/ingest.py --check."
             ),

@@ -23,7 +23,8 @@ def main():
     parser.add_argument("--session")
     parser.add_argument("--benchmark-cohort-id")
     parser.add_argument(
-        "--case-failure-policy", choices=["continue_contained_decomposition_only_v1"]
+        "--case-failure-policy",
+        choices=["continue_contained_decomposition_only_v1", "continue_accounted_case_failures_v1"],
     )
     parser.add_argument("--max-micro-usd", type=int, default=1000000)
     parser.add_argument("--max-run-micro-usd", type=int, default=300000)
