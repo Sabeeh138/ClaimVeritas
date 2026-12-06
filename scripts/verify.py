@@ -18,8 +18,11 @@ checks = [
     ),
     (ROOT / "backend", [sys.executable, "-m", "pytest"]),
     (ROOT, [sys.executable, "scripts/export_contract.py", "--check"]),
+    (ROOT, [sys.executable, "scripts/ingest.py", "--check"]),
     (ROOT / "frontend", [npm, "run", "lint"]),
     (ROOT / "frontend", [npm, "run", "typecheck"]),
+    (ROOT, ["node", "scripts/test-preview-quote.mjs"]),
+    (ROOT, ["node", "scripts/test-workspace.mjs"]),
 ]
 for cwd, command in checks:
     print(f"Running: {' '.join(command)}", flush=True)

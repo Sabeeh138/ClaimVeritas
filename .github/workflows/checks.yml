@@ -26,6 +26,7 @@ jobs:
       - run: backend/.venv/bin/python scripts/verify.py
       - run: npm --prefix frontend run types:generate
       - run: git diff --exit-code -- frontend/src/lib/api.generated.ts
+      - run: backend/.venv/bin/python scripts/ingest.py --check
       - run: docker compose config --quiet
       - run: .venv/bin/python -m alembic -c alembic.ini upgrade head --sql
         working-directory: backend
@@ -33,11 +34,13 @@ jobs:
       - name: Production fixture smoke
         shell: bash
         run: |
+          (cd backend && .venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > /tmp/claimveritas-backend.log 2>&1 &
+          backend_pid=$!
           npm --prefix frontend start > /tmp/claimveritas-frontend.log 2>&1 &
           frontend_pid=$!
-          trap 'kill "$frontend_pid"' EXIT
+          trap 'kill "$frontend_pid" "$backend_pid"' EXIT
           for attempt in {1..30}; do
-            if curl --fail --silent http://127.0.0.1:3000 > /dev/null; then break; fi
+            if curl --fail --silent http://127.0.0.1:3000 > /dev/null && curl --fail --silent http://127.0.0.1:8000/api/v1/mode > /dev/null; then break; fi
             sleep 1
           done
           npm --prefix frontend run smoke

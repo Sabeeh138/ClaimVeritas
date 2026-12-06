@@ -12,7 +12,13 @@ node_modules/
 .next/
 *.tsbuildinfo
 .cache/
-data/raw/
-!data/raw/.gitkeep
+data/raw/*
+!data/raw/oj-l-202401689-en.xhtml
+!data/raw/cellar-english-metadata.json
 artifacts/
 *.log
+
+# Local owner submissions, execution preparation and unrelated working files.
+/ReviewJsonAI/
+/ReviewJsonAI_V3/
+/tmp/

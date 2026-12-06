@@ -15,7 +15,7 @@ def fixture_run():
     return json.loads((ROOT / "contracts/fixtures/mock_run.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("text", ["", " \n\t", "a" * 1501, 123, None])
+@pytest.mark.parametrize("text", ["", " \n\t", "a" * 1501, "bad\0input", 123, None])
 def test_invalid_claims(text):
     with pytest.raises(ValidationError):
         VerifyRequest(text=text)

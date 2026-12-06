@@ -16,7 +16,9 @@ services:
       timeout: 3s
       retries: 12
   migrate:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-claimveritas}:${POSTGRES_PASSWORD:-local-demo-only}@db:5432/${POSTGRES_DB:-claimveritas}
     command: ["alembic", "upgrade", "head"]
@@ -24,12 +26,20 @@ services:
       db:
         condition: service_healthy
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-claimveritas}:${POSTGRES_PASSWORD:-local-demo-only}@db:5432/${POSTGRES_DB:-claimveritas}
       LIVE_LLM_ENABLED: "false"
+      LOCAL_REVIEW_ENABLED: "true"
       LLM_MAX_CALLS: "0"
       LLM_MAX_TOTAL_TOKENS: "0"
+      HF_HUB_OFFLINE: "1"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+    volumes:
+      - ./data:/app/data:ro
+      - ./.cache/fastembed:/app/.cache/fastembed:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -41,6 +51,8 @@ services:
       timeout: 3s
       retries: 12
   frontend:
+    environment:
+      BACKEND_URL: http://backend:8000
     build:
       context: .
       dockerfile: frontend/Dockerfile

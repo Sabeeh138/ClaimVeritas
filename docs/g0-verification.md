@@ -1,4 +1,15 @@
+# Current provider reconciliation — 5 December 2026
+
+The provider engineering gate is closed by the approved OpenAI integration, owner-confirmed account limits and actual authenticated hosted executions. Admission-v3 completed 64 HTTP-200 requests with validated usage. Durable budgets, source bindings and scoped grants were verified. All scopes are closed and mock mode restored. Initial zero-spend statements below belong to the historical G0 checkpoint. Independent-machine reproduction remains a separate final delivery requirement.
+
+## Original G0 verification history
+
 # G0 verification record
+
+Current status on **2026-11-16**: **Docker operational gate PASS**. G0 overall is
+still PARTIAL because provider account/rate-limit/retention checks and durable usage
+accounting have not been verified or authorized for live use. Earlier dates/results
+below are historical; the current Docker evidence is appended at the end.
 
 Date: **2026-11-08**, Asia/Karachi. Decision: **PARTIAL**, not DONE.
 
@@ -53,7 +64,7 @@ the passing run used normal local permissions with test-side restrictions intact
 - Offline uv inside the sandbox could not persist interpreter-cache metadata.
   The frozen offline check succeeded with ordinary cache access.
 
-## Open gates and handoff
+## Historical open gates and handoff from the initial checkpoint
 
 1. **Docker unavailable:** no `docker` on PATH or standard Docker installation.
    No system software installed. Run README Compose config/start/migration/health
@@ -82,3 +93,52 @@ API contracts are required reproducibility artifacts. Consolidated checks rerun:
 missing-identity note above is historical; it is resolved for the requested commit.
 Stop for G0 review. G1 requires explicit approval and outstanding foundation
 sign-off checks; G1–G9 are not marked started or done.
+
+## Docker operational verification on 2026-11-16
+
+Re-read Dockerfiles, Compose, environment template and README. No existing project
+containers/volumes were present at the start. Created ignored local `.env` from the
+existing placeholder template without overwriting another file. Resolved secrets
+were not printed. `.env` and build/startup logs remain ignored by Git.
+
+| Check | Actual result |
+|---|---|
+| Docker client / Linux Engine | 29.9.3 / 29.9.3, reachable |
+| Compose | v5.7.0 |
+| `docker compose config --quiet` | Passed; published DB/API/frontend ports all bind 127.0.0.1 |
+| `docker compose --progress plain build` | Backend, migration and frontend images built; frozen uv/npm dependency installs succeeded |
+| Frontend container production build | Next.js 16.4.5 compiled/prerendered successfully; npm install reported zero audit findings |
+| `docker compose up --build --detach --wait --wait-timeout 180` | Passed; DB/API healthy, frontend running, migrate exited 0 |
+| PostgreSQL | 17.10 (Debian 17.10-1.pgdg12+1) |
+| pgvector extension | 0.8.2 available in the development database |
+| Alembic `current` / `heads` | `0001_vector_extension (head)` |
+| Explicit `alembic upgrade head` rerun | Succeeded; revision/schema unchanged |
+| Public tables | Exactly `alembic_version`, one migration revision; no G2 corpus tables |
+| Vector indexes | 0; no corpus vectors or embedding columns created |
+| Host TCP and backend-container DB connectivity | Both passed `SELECT 1` |
+| FastAPI HTTP | `/api/v1/health` returned 200 with `{"status":"ok","stage":"G0"}` |
+| Frontend HTTP/render | Port 3000 accessible; all four fixture verdicts, synthetic quote, empty evidence and review note present |
+| DB restart/persistence | Restarted DB without removing volumes; same `claimveritas_postgres_data` volume, extension and revision survived; smoke passed again |
+| Final build/start and smoke after source-safety corrections | Passed; no Dockerfile or Compose fix was required |
+| Runtime versions | Python 3.11.18, frontend Node v24.22.3 |
+| Model safety | Live calls disabled with zero call/token budget; known embedding/Hugging Face cache directories absent |
+
+Reusable **read-only** check: `backend/.venv/Scripts/python.exe scripts/docker_smoke.py`.
+It validates the already-running G0 database schema, actual backend DB access,
+disabled model settings, HTTP health and the existing frontend render smoke. It
+does not start/stop services, run migrations, create corpus tables, or alter volumes.
+Use `backend/.venv/bin/python` on Linux/macOS. Normal Windows loopback/Docker access
+is required; the restricted execution sandbox can block those operations.
+
+Final automated regression: **54 tests passed**, Ruff lint/format, frontend lint/
+typecheck, OpenAPI consistency and updated pinned-artifact validation. G1 readiness
+corrections and the five added reference checks are detailed in `docs/g1-verification.md`.
+The first cache-inspection attempt as the non-root application user could not stat
+root's cache directory; a read-only inspection as container root confirmed absence.
+This was an inspection-permission issue, not a service/build failure.
+
+No database volumes were removed, no destructive cleanup was run, and no G2
+schema/index/import was implemented. Services are left running locally for review.
+DB/API Docker health and frontend HTTP were checked separately: API liveness alone
+does not prove DB/corpus readiness. No embedding weights or OpenAI calls occurred;
+actual project API/hosting spend remains **$0.00**.

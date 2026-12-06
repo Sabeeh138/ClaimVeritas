@@ -6,4 +6,6 @@
 **/.next
 **/__pycache__
 artifacts
+tmp/
+.cache
 data/raw

@@ -18,21 +18,23 @@ class BudgetDenied(RuntimeError):
 
 
 class CallBudget:
-    def __init__(self, settings: Settings) -> None:
+    def __init__(self, settings: Settings, *, offline: bool = False) -> None:
         self.settings = settings
+        self.offline = offline
         self.calls = 0
         self.reserved_tokens = 0
         self._lock = Lock()
+        self.request_lock = Lock()
 
     def reserve(self, token_bound: int) -> None:
         settings = self.settings
         with self._lock:
-            if not settings.live_llm_enabled:
+            if not self.offline and not settings.live_llm_enabled:
                 raise BudgetDenied("Live model calls are disabled.")
             if not (
                 settings.llm_provider
                 and settings.llm_model
-                and settings.llm_api_key.get_secret_value()
+                and (self.offline or settings.provider_key().get_secret_value())
             ):
                 raise BudgetDenied("Provider, model and credentials must be configured.")
             if not 0 < token_bound <= settings.llm_max_tokens_per_call:
