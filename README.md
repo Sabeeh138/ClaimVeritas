@@ -1,6 +1,6 @@
 # ClaimVeritas
 
-ClaimVeritas is a final-year research project that checks short English regulatory claims against a frozen subset of the EU Artificial Intelligence Act. It shows a verdict for each claim, exact source quotations when available, and how the system found the evidence. The results are for research and decision support. They are not legal advice or compliance certification.
+ClaimVeritas is a research project that checks short English regulatory claims against a frozen subset of the EU Artificial Intelligence Act. It shows a verdict for each claim, exact source quotations when available, and how the system found the evidence. The results are for research and decision support. They are not legal advice or compliance certification.
 
 [Live showcase](https://claimveritas.vercel.app/) · [System demo](https://claimveritas.vercel.app/#demo) · [Verification workspace](https://claimveritas.vercel.app/workspace) · [Evaluation](https://claimveritas.vercel.app/#evaluation)
 
@@ -8,7 +8,7 @@ ClaimVeritas is a final-year research project that checks short English regulato
 
 | Document | What it covers |
 |---|---|
-| [FYP research report (PDF)](docs/ClaimVeritas-FYP-Report.pdf) | Abstract, related research, system design, experimental method, results, limitations, and references |
+| [ClaimVeritas Report (PDF)](docs/ClaimVeritas-Report.pdf) | Abstract, related research, system design, experimental method, results, limitations, and references |
 | [Website master guide (PDF)](docs/ClaimVeritas-Master-Guide.pdf) | Step-by-step instructions for navigating the site, replaying cases, reading evidence, and presenting the project |
 | [Final evaluation artifacts](https://github.com/Sabeeh138/ClaimVeritas/tree/release/claimveritas-v1.0/evaluation/results/admission-v3) | Scored cases, analysis, benchmark receipts, and charts |
 | [Read-only scoring instructions](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/evaluation/results/admission-v3/reproduce.md) | Recompute published scores from saved artifacts without new provider calls |
