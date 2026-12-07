@@ -1,83 +1,84 @@
 # ClaimVeritas
 
-An Agentic AI research MVP for checking short regulatory claims against a frozen
-English EU AI Act subset. It returns per-claim verdicts, original source quotations,
-retrieval paths and append-only human review. **Not legal advice or compliance certification.**
+ClaimVeritas is a final-year research project that checks short English regulatory claims against a frozen subset of the EU Artificial Intelligence Act. It shows a verdict for each claim, exact source quotations when available, and how the system found the evidence. The results are for research and decision support. They are not legal advice or compliance certification.
 
-## Final release and measured results
+[Live showcase](https://claimveritas.vercel.app/) · [System demo](https://claimveritas.vercel.app/#demo) · [Verification workspace](https://claimveritas.vercel.app/workspace) · [Evaluation](https://claimveritas.vercel.app/#evaluation)
 
-The complete application, recorded OpenAI showcase and final presentation are
-included on the release/claimveritas-v1.0 branch. The evaluated application
-checkpoint is **62e64cf**; the citation-first showcase is **bf0fcc0**. Subsequent
-presentation work changes no evaluated model, prompt, retrieval or scoring logic.
+## Documentation
 
-The final **admission-v3** exploratory benchmark completed **20/20 cases**, with
-zero execution failures: 75% verdict agreement (15/20), 100% retrieval hit@5
-(15/15), 100% quotation integrity (30/30) and 100% tool success (106/106).
-Insufficient-evidence recall was **40% (2/5)** and strict multi-hop evidence
-coverage was **0/5**. These limitations are retained, not relabelled as successes.
-The 64 real OpenAI requests used 63,889 tokens; the historical standard cost
-estimate was $0.180826. References are **AI-annotated exploratory labels without
-human validation**, not independent human gold or proof of legal accuracy.
+| Document | What it covers |
+|---|---|
+| [FYP research report (PDF)](docs/ClaimVeritas-FYP-Report.pdf) | Abstract, related research, system design, experimental method, results, limitations, and references |
+| [Website master guide (PDF)](docs/ClaimVeritas-Master-Guide.pdf) | Step-by-step instructions for navigating the site, replaying cases, reading evidence, and presenting the project |
+| [Final evaluation artifacts](https://github.com/Sabeeh138/ClaimVeritas/tree/release/claimveritas-v1.0/evaluation/results/admission-v3) | Scored cases, analysis, benchmark receipts, and charts |
+| [Read-only scoring instructions](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/evaluation/results/admission-v3/reproduce.md) | Recompute published scores from saved artifacts without new provider calls |
+| [Presentation slides (PDF)](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/final-presentation/ClaimVeritas_Final_Presentation.pdf) | Final presentation deck |
+| [Release and verification notes](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/docs/release-verification.md) | Verified checkpoints, exclusions, and release constraints |
 
-- [Interactive showcase and investigation instructions](docs/investigation-demo.md)
-- [Final editable PowerPoint](final-presentation/ClaimVeritas_Final_Presentation.pptx)
-  and [PDF backup](final-presentation/ClaimVeritas_Final_Presentation.pdf)
-- [Presenter script](final-presentation/Presenter_Script.md),
-  [team speaking division](final-presentation/Speaking_Division.md) and
-  [demo runbook](final-presentation/Interactive_Demo_Runbook.md)
-- [Final technical report](docs/final-report-draft.md)
-- [Measured results, case table and charts](evaluation/results/admission-v3/README.md)
-  and [read-only scoring reproduction](evaluation/results/admission-v3/reproduce.md)
-- [Release verification and exclusions](docs/release-verification.md)
+## Try it
 
-The authentic normal-web OpenAI engineering smoke and historical Article 11
-execution remain available. Their sessions are closed. New submissions default
-to clearly labelled mocks; presenting saved runs costs no API credits.
+1. Open the [System demo](https://claimveritas.vercel.app/#demo) and choose **CV-01** to see a supported case from a historical OpenAI run.
+2. Open **Evidence & findings** and compare the exact quote with its original context.
+3. Select **Investigation replay** to see how the stored run reached its decision.
+4. Open [Evaluation](https://claimveritas.vercel.app/#evaluation) to inspect all 20 outcomes or filter the case list.
 
-## Modes and architecture
+The public homepage is a read-only showcase of saved results. The workspace can read a run when it exists in the connected database. The GitHub release restricts new browser submissions to localhost, so public workspace submissions return HTTP 403. The hosted backend runs in offline mode with provider calls disabled.
 
-- **Default offline/mock:** actual G3 retrieval, audited references, G4 exact quotes,
-  LangGraph and PostgreSQL; visibly scripted assessments, no API credits.
-- **Bounded local OpenAI:** the same normal web/API pipeline, 1–5 atoms, one optional
-  evidence-driven reformulation per atom. Disabled until fresh owner authorization,
-  ignored local configuration and durable session spending controls are in place.
-- **Authentic saved result:** [interactive investigation archive](http://localhost:3000/showcase#demo),
-  plus the [localhost presentation viewer](http://127.0.0.1:3000/presentation),
-  a read-only original OpenAI execution; no inference on refresh.
+## Architecture
 
-Next.js/React/TypeScript → FastAPI/Pydantic → bounded LangGraph → PostgreSQL FTS +
-local CPU FastEmbed/pgvector + RRF → twelve audited references (≤2 hops) → deterministic
-G4 quotation verification → structured assessment → deterministic verdict → persistence/review.
-No hosted embeddings, public paid endpoint, automatic provider fallback or HTTP retries.
+```text
+Next.js workspace → FastAPI → LangGraph
+  → PostgreSQL full-text search + local FastEmbed / pgvector
+  → reciprocal rank fusion → audited reference traversal
+  → exact quote verification → structured assessment
+  → deterministic verdict → stored result + append-only review
+```
 
-## Prerequisites
+The frozen English corpus comes from the [original Official Journal edition](https://eur-lex.europa.eu/eli/reg/2024/1689/oj). It contains **347 sections** from **15 articles and five annexes**, with **375 embedding chunks**. Local CPU embeddings use `BAAI/bge-small-en-v1.5` (384 dimensions). Search combines lexical and dense rankings. The graph can follow 12 audited reference occurrences, up to two hops. The quote verifier checks the original text and exact offsets. Human review records append to the history alongside the machine verdict.
 
-Python 3.11; uv 0.13.7; Node.js 24/npm; Git; Docker Desktop with Linux containers/WSL 2.
-Dependencies are pinned in `backend/uv.lock` and `frontend/package-lock.json`.
-First setup requires dependency/container access and the public pinned embedding cache.
-Subsequent offline runs need the existing cache, not a new download.
+| Mode | What runs |
+|---|---|
+| Saved showcase | Bundled original results and traces. No inference or API credits on playback. |
+| Offline mock | Real retrieval and quotation checks with scripted assessments. |
+| Bounded local OpenAI | Live structured model calls under a fresh owner-approved session with spending limits. |
 
-## Reproducible setup — PowerShell, repository root
+The evaluated application is [`62e64cf`](https://github.com/Sabeeh138/ClaimVeritas/commit/62e64cf). The citation-first showcase is [`bf0fcc0`](https://github.com/Sabeeh138/ClaimVeritas/commit/bf0fcc0). The public deployment uses Vercel and Railway. The homepage routing, favicon and workspace styling were deployed separately from the measured application release.
+
+## Final benchmark · admission-v3
+
+| Measure | Result |
+|---|---:|
+| Completed cases / execution failures | 20/20 · 0 failures |
+| Verdict agreement | 75% (15/20), 95% Wilson interval 53.1–88.8% |
+| Retrieval case hit@5 | 100% (15/15 eligible) |
+| Retrieval recall@5 | 77.3% micro (17/22 IDs) · 85.6% macro |
+| Exact quotation integrity | 100% (30/30 returned spans) |
+| Logged tool success | 100% (106/106) |
+| Insufficient-evidence recall | 40% (2/5) |
+| Strict multi-hop evidence coverage | 0/5 |
+| Worker latency | 25.371 s median · 35.993 s p95 |
+| Provider usage | 64 calls · 63,889 tokens · $0.180826 historical estimated cost |
+
+The 20 references were AI-annotated and frozen before execution. They were not independently validated by human experts. Hit@5 means at least one required section appeared in the first five results. A quotation can be exact even when it misses the decisive provision. Five verdicts differed from their references. Several multi-hop cases used parent article or annex IDs or lacked the required audited path. See the [error analysis](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/evaluation/results/admission-v3/analysis.md).
+
+
+## Run locally
+
+Use Git, Docker Desktop configured for Linux containers, Python 3.11, uv 0.13.7, Node.js 24 and npm. First setup needs access to dependencies, container images, and the pinned embedding files.
 
 ```powershell
-# Copy only if .env does not already exist; never overwrite an existing key/configuration.
+git clone --branch release/claimveritas-v1.0 https://github.com/Sabeeh138/ClaimVeritas.git
+Set-Location ClaimVeritas
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 uv sync --project backend --frozen --extra dev
 npm --prefix frontend ci
-# Inspect/edit .env locally. Keep LIVE_LLM_ENABLED=false and APP_INFERENCE_MODE=mock.
-docker desktop start
 docker compose config --quiet
 docker compose up -d --build
 ```
 
-On a **new empty database**, after restoring the pinned `.cache/fastembed` files,
-import the frozen corpus once. Ingestion is idempotent and refuses divergent source
-or existing data. Do not use a seed/reset command to repair historical data.
+Keep `LIVE_LLM_ENABLED=false` and `APP_INFERENCE_MODE=mock` for offline assessment. For a new empty database, prepare the pinned model cache, check the source snapshot, and ingest once. The ingestion tool rejects divergent source or database state.
 
 ```powershell
-# First-machine model setup only: downloads public pinned CPU model files, not an API call.
-# Skip this when the verified cache already exists.
 .\backend\.venv\Scripts\python.exe scripts/corpus_db.py prepare-model
 .\backend\.venv\Scripts\python.exe scripts/ingest.py --check
 .\backend\.venv\Scripts\python.exe scripts/corpus_db.py ingest
@@ -85,119 +86,68 @@ or existing data. Do not use a seed/reset command to repair historical data.
 .\backend\.venv\Scripts\python.exe scripts/docker_smoke.py
 ```
 
-Open [the showcase](http://localhost:3000/showcase#demo),
-[the workspace](http://127.0.0.1:3000), [API documentation](http://127.0.0.1:8000/docs),
-[health](http://127.0.0.1:8000/api/v1/health) and
-[readiness](http://127.0.0.1:8000/api/v1/ready). Ports bind only to loopback.
-A new ingestion does **not** recreate historical hosted runs; use a genuine private
-backup or the explicitly labelled saved assets when that result is unavailable.
-Never run `docker compose down -v` or prune persistent volumes.
+On Linux/macOS, use `backend/.venv/bin/python` in place of the Windows path. Run the commands from the checkout root.
 
-Host development alternative (database still in Docker):
+- [Local workspace](http://localhost:3000/)
+- [Local showcase](http://localhost:3000/showcase)
+- [Local backend API docs](http://127.0.0.1:8000/docs)
+- [Local readiness endpoint](http://127.0.0.1:8000/api/v1/ready)
 
-```powershell
-# Terminal 1, from backend/:
-.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-# Terminal 2, from repository root:
-npm --prefix frontend run dev
-```
+The local release uses `/` for the workspace. The public Vercel site uses `/` for the showcase and `/workspace` for the form. A fresh database contains the ingested corpus. Historic runs require an authorized backup or the bundled read-only showcase.
 
-On Linux/macOS replace Windows Python executable paths with `backend/.venv/bin/python`.
-No API key is needed for mock mode. Review writes are local-only: Compose enables
-`LOCAL_REVIEW_ENABLED`; host development may opt in explicitly.
+To stop local services while preserving the database volume, use `docker compose stop`. For the optional live model workflow, follow the [owner-approved OpenAI operating guide](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/docs/hosted-application.md). Keep provider keys on the backend.
 
-## Source, retrieval and quotation integrity
 
-Original English Official Journal Regulation (EU) 2024/1689, 12 July 2024.
-347 sections in fifteen articles and five annexes; stable original text/IDs;
-347 section vectors / 375 chunks, BAAI/bge-small-en-v1.5, 384 dimensions on CPU.
-Only twelve exact audited reference occurrences traverse; 112 unreviewed and
-57 diagnostics cannot become trusted edges. FTS uses PostgreSQL ranking, not BM25;
-RRF ranks are not probabilities. [Corpus/provenance](docs/corpus.md).
+## Verify and troubleshoot
 
-G4 returns original text with Python code-point [start,end) offsets and rechecks
-quotes on persistence/read. A verified quotation proves source integrity, not
-legal entailment. Narratives and source quotations remain visually distinct.
-
-```powershell
-.\backend\.venv\Scripts\python.exe scripts/retrieve.py 'technical documentation' --mode hybrid
-.\backend\.venv\Scripts\python.exe scripts/verify_quote.py --help
-```
-
-## Hosted operation and evaluation
-
-[Hosted mode and safeguards](docs/hosted-application.md) documents explicit session
-preparation, fresh owner account proof, digest-bound approval and optional Docker
-override. An API key or `LIVE_LLM_ENABLED=true` alone cannot authorize requests.
-Do not enable hosted mode or run paid commands before separate owner approval.
-
-Hosted POST returns HTTP 202 and a run UUID; the frontend polls saved state instead
-of holding a multi-minute proxy request. GET polling never dispatches. A browser
-failure means **load the saved UUID**, not create a replacement paid run.
-
-The owner selected [source-grounded dual-model AI-annotated exploratory references](evaluation/exploratory-v1/README.md).
-All forty original judgments and batch lineage are retained; AI source adjudication
-resolved structure and froze twenty references before evaluation. These are **not
-independent human gold or human-validated labels**. Older human protocols are
-preserved and their unmet requirements disclosed.
-
-The [final admission-v3 benchmark](evaluation/results/admission-v3/README.md)
-contains all twenty case results, the confusion matrix, per-category measurements,
-request receipts, tokens, costs, latency and failure accounting. Macro/micro
-retrieval recall@5 was 85.6% / 77.3%; median/p95 worker latency was 25.371 / 35.993
-seconds. Four of five primary numerical targets were met against the exploratory
-references; independent human-reference requirements remain unmet.
-
-The [earlier pilot](docs/g8-real-benchmark-partial.md) produced one verdict and a
-decomposition failure. [Recovery-v2](evaluation/results/recovery-v2/README.md)
-produced nine verdicts and an admission failure. Generic exact-passage offset and
-measured admission corrections preceded the final twenty-case cohort. These are
-separate versions and their observations are never pooled. Development exposure,
-AI-reviewer correlation and the twenty-case sample limit generalization.
-
-## Verification
+From the repository root, run the standard checks and the frontend contract checks:
 
 ```powershell
 .\backend\.venv\Scripts\python.exe scripts/verify.py
-# Comprehensive local DB + already-cached-model opt-ins, from backend/:
-.venv\Scripts\python.exe -m pytest --run-db --run-model -ra
-# Frontend/presentation contract render checks, from repository root:
 node scripts/test-workspace.mjs
 node scripts/test-presentation.mjs
 ```
 
-Default pytest skips explicit DB/model opt-ins. Do not describe a default-only run
-as comprehensive. Tests block external provider sockets and use fake HTTPS for
-hosted behavior. [Database/API contracts](docs/database-api.md),
-[architecture/workflow](docs/architecture.md), [provider history](docs/providers.md).
+For tests that require a running database and the local embedding cache, run `.venv\Scripts\python.exe -m pytest --run-db --run-model -ra` from `backend/`. The default test run skips those opt-ins.
 
-## Demonstration, backup and troubleshooting
+| Problem | What to check |
+|---|---|
+| Local database is unavailable | Run `docker compose ps` and check service startup and migrations. |
+| Source or model cache is missing | Restore the pinned assets and rerun the corpus check. See the [corpus guide](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/docs/corpus.md). |
+| Public form returns 403 | Use the local verification form for new offline claims, or choose a saved case in the public showcase. |
+| Saved run is missing | Confirm its UUID and database. See [backup and restore](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/docs/backup-restore.md) or open the equivalent bundled case. |
+| Hosted admission is blocked | Review the owner approval, runtime configuration and remaining session allowance. See the [live-mode policy](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/docs/hosted-application.md). |
 
-[Demo runbook](docs/presentation-demo-runbook.md), [actual evidence/assets](docs/presentation-evidence.md),
-[technical Q&A](docs/presentation-technical-qa.md), [backup/restore](docs/backup-restore.md),
-[final report draft](docs/final-report-draft.md).
 
-- DB unavailable: start Docker; inspect `docker compose ps`; apply ordinary migrations.
-- Missing cache/source: restore pinned files; run the snapshot/storage checks; do not replace editions.
-- Hosted admission blocked: retain flags disabled; inspect the prepared session, owner proof,
-  caps and model configuration. Never reset historical request journals.
-- Running/failed result: load the saved UUID; failed/interrupted execution is nonresumable.
-- Missing historical viewer data: use labelled actual assets/private backup; do not fabricate a new run.
-- Provider failure, unknown usage or budget stop: no HTTP retry/fallback; preserve audit and seek owner review.
+## Repository map
 
-The final MVP remains a local single-owner research prototype. Corpus coverage,
-legal interpretation, limited evidence windows, sample size, uncalibrated qualitative
-confidence, AI-reference bias and benchmark development exposure limit its conclusions. Team members remain
-responsible for validation and academic disclosure of AI-assisted engineering.
+| Path | Responsibility |
+|---|---|
+| `frontend/` | Next.js workspace, presentation, and showcase |
+| `backend/` | FastAPI service, orchestration, retrieval, citation checks, migrations |
+| `contracts/` | API contracts and controlled fixtures |
+| `data/` | Source provenance, frozen corpus and model pins |
+| `evaluation/` | Benchmark inputs, saved outputs and scoring |
+| `scripts/` | Corpus ingestion, diagnostics and verification |
+| `docs/` | Research, deployment, and user documentation |
 
-## Publication and private files
+## Known limitations
 
-The release branch preserves all accepted commits and historical evaluation
-attempts. The original GitHub default branch is not overwritten; integration is
-reviewed through a pull request. No new paid inference is authorized by publishing.
+- The prototype covers a frozen subset of the original English EU AI Act edition. It does not check the full current law or certify compliance.
+- The evaluation sample is small and AI-annotated. It does not estimate performance against independent human judgments.
+- Retrieval can miss required sections or emit a coarser source ID. Exact text matching establishes quotation provenance, not legal entailment.
+- Public browser submissions are blocked by the localhost origin restriction, and the historical database views depend on stored runs.
+- The release’s live mode is designed for a local single-owner session, with no automatic provider fallback.
 
-Commit only sanitized reproducibility artifacts. Keep .env, real API keys,
-artifacts/ execution grants/journals/backups, model caches, virtual environments,
-node_modules, raw ReviewJsonAI submissions and tmp/ local. Public benchmark
-manifests and authorization-required templates do **not** grant dispatch permission.
-See [release verification](docs/release-verification.md) for the actual audit.
+## Team
+
+Final Year Project · FAST National University of Computer & Emerging Sciences
+
+**Project supervisor:** Dr Farrukh Shahid
+
+| Member | Student ID | Role |
+|---|---|---|
+| Muhammad Abbas | 23K-0068 | Team Lead |
+| Muhammad Sabeeh | 23K-0002 | Team Member |
+| Zaid Bin Naveed | 23K-0028 | Team Member |
+
