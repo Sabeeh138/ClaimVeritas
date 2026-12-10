@@ -25,13 +25,22 @@ class Settings(BaseSettings):
     )
     live_llm_enabled: bool = False
     local_review_enabled: bool = False
-    app_inference_mode: Literal["mock", "openai"] = "mock"
+    local_progress_directory: str = ""
+    hosted_workspace_origin: str = Field(
+        default="", pattern=r"^(?:https://[A-Za-z0-9][A-Za-z0-9.-]*[A-Za-z0-9])?$"
+    )
+    app_inference_mode: Literal["mock", "openai", "groq"] = "mock"
     openai_session_id: str = ""
     llm_provider: str = "openai"
     llm_model: str = "gpt-6.1-sol"
     llm_api_key: SecretStr = SecretStr("")
     openai_api_key: SecretStr = SecretStr("")
     groq_api_key: SecretStr = SecretStr("")
+    gemini_api_key: SecretStr = SecretStr("")
+    gemini_free_tier_confirmed: bool = False
+    openrouter_api_key: SecretStr = SecretStr("")
+    local_owner_key: SecretStr = SecretStr("")
+    groq_free_tier_confirmed: bool = False
     groq_api_base: Literal["https://api.groq.com/openai/v1"] = "https://api.groq.com/openai/v1"
     llm_max_input_tokens: int = Field(default=4096, ge=1, le=30000)
     llm_max_output_tokens: int = Field(default=1024, ge=1, le=8192)

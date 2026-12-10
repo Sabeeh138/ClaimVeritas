@@ -23,13 +23,19 @@ def check(*, staged=False):
     settings = Settings(_env_file=ROOT / ".env")
     keys = [
         k.get_secret_value().encode()
-        for k in (settings.openai_api_key, settings.groq_api_key)
+        for k in (
+            settings.openai_api_key,
+            settings.groq_api_key,
+            settings.gemini_api_key,
+            settings.openrouter_api_key,
+        )
         if k.get_secret_value()
     ]
     patterns = {
         "provider_key_signature": (
             rb"(?:gsk_[A-Za-z0-9]{40,}|sk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{40,})"
         ),
+        "google_key_signature": rb"(?:AIza[A-Za-z0-9_-]{35}|\bAQ\.[A-Za-z0-9_-]{40,})",
         "private_key_header": rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
         "aws_access_key_signature": rb"AKIA[A-Z0-9]{16}",
     }

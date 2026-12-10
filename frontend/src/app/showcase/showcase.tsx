@@ -35,17 +35,41 @@ export function SectionTitle({ kicker, title, text }: { kicker: string; title: s
 export type PanelProps = { data: ShowcaseData; navigate: (id: string) => void };
 export type SystemProps = PanelProps & { selected: string; chooseCase: (id: string) => void; present?: () => Promise<void>; isFullscreen?: boolean };
 
-export function Showcase({ data }: { data: ShowcaseData }) {
+const archiveSections = new Set(["demo", "workflow", "retrieval", "citations"]);
+
+export function Showcase({ data, archiveOnDemand = false }: { data: ShowcaseData; archiveOnDemand?: boolean }) {
   const [active, setActive] = useState("overview");
+  const [archive, setArchive] = useState<ShowcaseData | null>(null);
+  const [archiveError, setArchiveError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState("CV-01");
   const [fullScreen, setFullScreen] = useState(false);
   const [screenMessage, setScreenMessage] = useState("");
   const root = useRef<HTMLDivElement>(null);
   const activeIndex = sections.findIndex(section => section[0] === active);
+  const needsArchive = archiveOnDemand && archiveSections.has(active);
+  const waiting = needsArchive && !archive;
+
+  useEffect(() => {
+    if (!needsArchive || archive) return;
+    const controller = new AbortController();
+    fetch("/showcase/archive", { signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error("Archive unavailable");
+        const value = await response.json() as ShowcaseData;
+        if (value.evaluated_commit !== data.evaluated_commit || !value.runs["CV-01"] || !value.sources) {
+          throw new Error("Archive version mismatch");
+        }
+        if (!controller.signal.aborted) setArchive(value);
+      })
+      .catch(() => { if (!controller.signal.aborted) setArchiveError(true); });
+    return () => controller.abort();
+  }, [archive, attempt, data.evaluated_commit, needsArchive]);
 
   const navigate = useCallback((id: string) => {
     if (!sections.some(s => s[0] === id)) return;
     setActive(id);
+    setArchiveError(false);
     window.history.replaceState(null, "", "#" + id);
     root.current?.scrollTo({ top: 0, behavior: "instant" });
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -90,25 +114,29 @@ export function Showcase({ data }: { data: ShowcaseData }) {
     } catch { setScreenMessage("Full-screen is unavailable here. The showcase remains usable in the browser."); }
   }
 
-  const props = { data, navigate };
+  const props = { data: archive ?? data, navigate };
   const system = { ...props, selected, chooseCase: setSelected, present: toggleScreen, isFullscreen: fullScreen };
   return <div className={styles.portal} ref={root}>
-    <a href="#showcase-content" className={styles.skip}>Skip to showcase content</a>
+    <a href="#main-content" className="skip-link">Skip to showcase content</a>
     <aside className={styles.rail}>
-      <Link href="/showcase" className={styles.brand} aria-label="ClaimVeritas showcase home"><span className={styles.brandMark}>C<span>V</span></span><span>Claim<span>Veritas</span><small>RESEARCH SHOWCASE</small></span></Link>
+      <Link href="/showcase" className={styles.brand} onClick={() => navigate("overview")}>Research showcase</Link>
       <nav aria-label="Showcase sections">{sections.map(([id, name]) => <button key={id} onClick={() => navigate(id)} aria-current={active === id ? "page" : undefined}><span className={styles.navDot} />{name}</button>)}</nav>
-      <div className={styles.railBottom}><span className={styles.onlineDot} /> Offline-ready archive<p>Evaluated checkpoint <code>{data.evaluated_commit}</code></p><Link href="/">Verification workspace ↗</Link></div>
+      <div className={styles.railBottom}><span className={styles.onlineDot} /> Offline-ready archive<p>Evaluated checkpoint <code>{data.evaluated_commit}</code></p><Link href="/presentation">Historical execution ↗</Link></div>
     </aside>
     <div className={styles.shell}>
       <div className={styles.topbar}><p>Research / <strong>{sections[activeIndex][1]}</strong></p><div><span className={styles.archiveMode}>Saved real results</span><button onClick={toggleScreen}>{fullScreen ? "Exit full screen" : "Full screen ↗"}</button></div></div>
       {screenMessage && <p role="status" className={styles.callout}>{screenMessage}</p>}
-      <main className={styles.canvas} id="showcase-content" tabIndex={-1}>
+      <main className={styles.canvas} id="main-content" tabIndex={-1}>
+        {waiting && (archiveError
+          ? <p role="alert" className={styles.callout}>The recorded archive is temporarily unavailable.{" "}
+              <button onClick={() => { setArchiveError(false); setAttempt(value => value + 1); }}>Retry loading archive</button></p>
+          : <p role="status" className={styles.callout}>Loading the recorded research archive…</p>)}
         {active === "overview" && <Overview {...props} />}
-        {active === "demo" && <Demo {...system} />}
+        {active === "demo" && !waiting && <Demo {...system} />}
         {active === "architecture" && <Architecture />}
-        {active === "workflow" && <Workflow key={selected} {...system} />}
-        {active === "retrieval" && <Retrieval {...system} />}
-        {active === "citations" && <Citations {...props} />}
+        {active === "workflow" && !waiting && <Workflow key={selected} {...system} />}
+        {active === "retrieval" && !waiting && <Retrieval {...system} />}
+        {active === "citations" && !waiting && <Citations {...props} />}
         {active === "evaluation" && <Evaluation {...system} />}
         {active === "journey" && <Journey {...props} />}
         {active === "questions" && <Questions navigate={navigate} />}

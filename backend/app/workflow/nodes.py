@@ -291,6 +291,12 @@ class Nodes:
         state.claims = response.claims
         state.queries = [response.claims[0].text]
         state.phase = "retrieve"
+        if hasattr(self.model, "investigation_query"):
+            query = self.model.investigation_query()
+            if query is None:
+                state.phase = "assess_evidence"
+            else:
+                state.queries = [query]
 
     def retrieve(self, state):
         result = self.call(state, "hybrid_search", self.tools.retrieve, state.queries[-1])

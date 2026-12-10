@@ -15,12 +15,15 @@
     "smoke": "node ../scripts/frontend-smoke.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "overrides": {
-    "minimatch@^10": "11.0.1"
+    "cross-spawn@^7": "7.1.1",
+    "minimatch@^10": "11.0.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.5",

@@ -8,6 +8,7 @@ from uuid import uuid4
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from app.api.product_answer import ProductAnswer
 from app.api.provenance import present_retrieval
 from app.api.schemas import ReviewDecision, ReviewRequest, RunResponse, Verdict
 from app.ingestion.snapshot import load_snapshot
@@ -176,6 +177,17 @@ class DemoService:
                         {"id": row["id"]},
                     ).mappings()
                 ]
+                if metadata.get("answer") is not None:
+                    expected = (
+                        "supports" if row["machine_verdict"] == "SUPPORTED" else "contradicts"
+                    )
+                    answer = ProductAnswer.model_validate(metadata["answer"])
+                    answer = answer.preserve_logging_requirement(
+                        (f"e{index}", item["canonical_section_id"], item["quote"])
+                        for index, item in enumerate(evidence, start=1)
+                        if item["verified"] and item["role"] == expected
+                    )
+                    metadata = {**metadata, "answer": answer.model_dump(mode="json")}
                 results.append(
                     dict(
                         result_id=row["id"],
@@ -184,8 +196,9 @@ class DemoService:
                         machine_verdict=row["machine_verdict"],
                         needs_review=row["needs_review"],
                         reasoning=row["reasoning"],
+                        answer=metadata.get("answer"),
                         retry_count=row["retry_count"],
-                        workflow_metadata=row["workflow_metadata"],
+                        workflow_metadata=metadata,
                         evidence=evidence,
                         review_decision=reviews[-1] if reviews else None,
                         review_history=reviews,

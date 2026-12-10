@@ -5,12 +5,13 @@ import logging
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from functools import partial
-from threading import BoundedSemaphore
+from threading import BoundedSemaphore, Thread
 from uuid import uuid4
 
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from app.api.progress import admission, observer
 from app.api.provenance import present_retrieval
 from app.api.schemas import VerifyRequest
 from app.api.service import ROOT, DemoService
@@ -90,8 +91,26 @@ class WorkflowService(DemoService):
             return self.get(run_id)
         if not self.capacity.acquire(blocking=False):
             raise HTTPException(503)
+        handed_off = False
         try:
+            if admission.get() is not None:
+                if not self._reserve(run_id, body):
+                    return self.get(run_id)
+                try:
+                    Thread(target=self._background_mock, args=(run_id, body), daemon=True).start()
+                except RuntimeError:
+                    self._fail(run_id, "worker_failure")
+                    raise HTTPException(503) from None
+                handed_off = True
+                return DemoService.get(self, run_id)
             return self._execute(run_id, body)
+        finally:
+            if not handed_off:
+                self.capacity.release()
+
+    def _background_mock(self, run_id, body):
+        try:
+            self._run_reserved(run_id, body)
         finally:
             self.capacity.release()
 
@@ -124,6 +143,9 @@ class WorkflowService(DemoService):
                     model=self.model_id,
                 ),
             ).scalar_one_or_none()
+            progress = admission.get()
+            if created is not None and progress is not None:
+                progress.reserve(run_id)
         if created is None:
             # A concurrent process may have reserved this id.
             with self.engine.connect() as conn:
@@ -151,7 +173,7 @@ class WorkflowService(DemoService):
             body.mock_scenario,
         )
         try:
-            output = self.executor(body.text, factory, limits=self.limits)
+            output = self._observe_worker(run_id, body.text, factory)
             self._finish(run_id, body.text, output)
         except Exception:
             logger.warning("workflow_finalization_failed run_id=%s", run_id)
@@ -165,6 +187,12 @@ class WorkflowService(DemoService):
             saved.usage.get("model_calls", 0),
         )
         return saved
+
+    def _observe_worker(self, run_id, claim, factory):
+        options = {"limits": self.limits}
+        if self.executor is run_isolated:
+            options["observe"] = observer(run_id)
+        return self.executor(claim, factory, **options)
 
     def _finish(self, run_id, original, output):
         if (
@@ -229,6 +257,7 @@ class WorkflowService(DemoService):
                 )
                 if provider_audit is not None:
                     metadata["provider_audit"] = provider_audit
+                metadata.update(self.result_metadata(output, result))
                 conn.execute(
                     text("""
                     INSERT INTO atomic_results(id,run_id,ordinal,atomic_claim,machine_verdict,
@@ -283,6 +312,9 @@ class WorkflowService(DemoService):
                     errors=json.dumps(output["errors"]),
                 ),
             )
+
+    def result_metadata(self, output, result):
+        return {}
 
     def _fail(self, run_id, code):
         with self.engine.begin() as conn:

@@ -138,7 +138,7 @@ class Limits(StrictModel):
     max_steps: Annotated[int, Field(ge=1, le=100)] = 80
     max_tool_calls: Annotated[int, Field(ge=0, le=500)] = 500
     max_model_calls: Annotated[int, Field(ge=0, le=26)] = 26
-    max_tokens_per_call: Annotated[int, Field(ge=1, le=100000)] = 64000
+    max_tokens_per_call: Annotated[int, Field(ge=1, le=400000)] = 64000
     max_total_tokens: Annotated[int, Field(ge=1, le=2000000)] = 1500000
     max_output_tokens: Annotated[int, Field(ge=1, le=8192)] = 8192
     timeout_seconds: Annotated[float, Field(gt=0, le=300, allow_inf_nan=False)] = 90.0

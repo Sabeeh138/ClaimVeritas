@@ -1,6 +1,6 @@
 # ClaimVeritas
 
-ClaimVeritas is a research project that checks short English regulatory claims against a frozen subset of the EU Artificial Intelligence Act. It shows a verdict for each claim, exact source quotations when available, and how the system found the evidence. The results are for research and decision support. They are not legal advice or compliance certification.
+ClaimVeritas investigates regulatory questions and claims against a frozen subset of the EU Artificial Intelligence Act. The local workspace uses Groq to interpret a question and produce a cited answer from verified passages. The public showcase preserves the historical OpenAI research record. Results support research and decisions and do not constitute legal advice or compliance certification.
 
 [Live showcase](https://claimveritas.vercel.app/) · [System demo](https://claimveritas.vercel.app/#demo) · [Verification workspace](https://claimveritas.vercel.app/workspace) · [Evaluation](https://claimveritas.vercel.app/#evaluation)
 
@@ -39,8 +39,9 @@ The frozen English corpus comes from the [original Official Journal edition](htt
 | Mode | What runs |
 |---|---|
 | Saved showcase | Bundled original results and traces. No inference or API credits on playback. |
-| Offline mock | Real retrieval and quotation checks with scripted assessments. |
-| Bounded local OpenAI | Live structured model calls under a fresh owner-approved session with spending limits. |
+| Local Groq workspace | Owner-authorized, Free-plan investigations with cited answers and live progress. |
+| Internal offline testing | Real retrieval and quotation checks with scripted assessments. |
+| Evaluated OpenAI implementation | Preserved research workflow and historical records. |
 
 The evaluated application is [`62e64cf`](https://github.com/Sabeeh138/ClaimVeritas/commit/62e64cf). The citation-first showcase is [`bf0fcc0`](https://github.com/Sabeeh138/ClaimVeritas/commit/bf0fcc0). The public deployment uses Vercel and Railway. The homepage routing, favicon and workspace styling were deployed separately from the measured application release.
 
@@ -88,15 +89,32 @@ Keep `LIVE_LLM_ENABLED=false` and `APP_INFERENCE_MODE=mock` for offline assessme
 
 On Linux/macOS, use `backend/.venv/bin/python` in place of the Windows path. Run the commands from the checkout root.
 
-- [Local workspace](http://localhost:3000/)
-- [Local showcase](http://localhost:3000/showcase)
+- [Local platform and recorded demo](http://localhost:3000/)
+- [Local verification workspace](http://localhost:3000/workspace)
+- [Interactive research showcase](http://localhost:3000/showcase)
+- [Historical OpenAI execution](http://localhost:3000/presentation)
 - [Local backend API docs](http://127.0.0.1:8000/docs)
 - [Local readiness endpoint](http://127.0.0.1:8000/api/v1/ready)
 
-The local release uses `/` for the workspace. The public Vercel site uses `/` for the showcase and `/workspace` for the form. A fresh database contains the ingested corpus. Historic runs require an authorized backup or the bundled read-only showcase.
+These routes use one Next.js frontend. Submit and review claims in `/workspace`. The landing demo and showcase use recorded benchmark data. Legacy `/?run=<UUID>` links redirect to `/workspace` with the run ID. The presentation loads the original record where available and uses the documented read-only export when the database lacks the historical run. The deployed release may still serve the earlier route layout.
+
+The landing backdrop is an original SVG. The [VeilGuard](https://motionsites.ai/design/veilguard-cta) and [DeepThink](https://motionsites.ai/design/deepthink) designs informed the composition and interaction. The referenced WebP was accessible, but its redistribution permission could not be established from the [MotionSites terms](https://motionsites.ai/terms). The original CV mark pairs an open citation bracket with a diagonal V. Instrument Sans and IBM Plex Mono are self-hosted through Fontsource under the SIL Open Font License.
 
 To stop local services while preserving the database volume, use `docker compose stop`. For the optional live model workflow, follow the [owner-approved OpenAI operating guide](https://github.com/Sabeeh138/ClaimVeritas/blob/release/claimveritas-v1.0/docs/hosted-application.md). Keep provider keys on the backend.
 
+### Run the live Groq workspace
+
+Set `GROQ_API_KEY` and an independent random `LOCAL_OWNER_KEY` in the ignored root `.env`. Confirm the Groq organization is on the Free plan before setting `GROQ_FREE_TIER_CONFIRMED=true`. Keep Docker Desktop running and use the already ingested corpus.
+
+```powershell
+.\backend\.venv\Scripts\python.exe scripts/prepare_groq_tokenizer.py
+docker compose -f compose.yaml -f compose.groq.yaml up -d --build --wait
+Invoke-RestMethod 'http://localhost:3000/api/v1/ready'
+```
+
+Open [the workspace](http://localhost:3000/workspace) and submit one original question or claim. The loopback workspace unlocks automatically. It streams worker progress and displays the saved evidence-grounded answer when available. A complete investigation uses up to three GPT-OSS 120B requests, with conservative 65-second pacing. See [the live product guide](docs/live-product.md) for authorization, quotas, data boundaries and research provenance.
+
+The base Compose configuration keeps the offline verification API available for internal regression testing. Its browser workspace displays the live service as unavailable.
 
 ## Verify and troubleshoot
 

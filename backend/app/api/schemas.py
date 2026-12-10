@@ -11,6 +11,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
+from app.api.product_answer import ProductAnswer
 from app.core.config import MAX_ATOMIC_CLAIMS, MAX_INPUT_CHARACTERS, MAX_REFERENCE_HOPS
 from app.core.model import MockScenario
 
@@ -26,18 +27,39 @@ class Verdict(StrEnum):
     NEEDS_REVIEW = "NEEDS_REVIEW"
 
 
-class VerifyRequest(Contract):
+class InvestigationRequest(Contract):
     text: Annotated[str, Field(strict=True, min_length=1, max_length=MAX_INPUT_CHARACTERS)]
-    mock_scenario: MockScenario = "insufficient"
     request_id: UUID | None = None
-    inference_mode: Literal["mock", "openai"] = "mock"
 
     @field_validator("text")
     @classmethod
     def require_content(cls, value: str) -> str:
         if not value.strip() or "\0" in value:
-            raise ValueError("Enter a claim containing non-whitespace characters.")
+            raise ValueError("Enter a question or claim containing non-whitespace characters.")
         return value
+
+
+class VerifyRequest(InvestigationRequest):
+    mock_scenario: MockScenario = "insufficient"
+    inference_mode: Literal["mock", "openai", "groq"] = "mock"
+
+
+class OwnerUnlock(Contract):
+    access_key: str = Field(min_length=32, max_length=150)
+
+
+class ProviderBudget(Contract):
+    provider: Literal["groq", "gemini", "openrouter"]
+    tokens_accounted: int = Field(ge=0)
+    token_limit: int = Field(gt=0)
+    requests_accounted: int = Field(ge=0)
+    request_limit: int = Field(gt=0)
+
+
+class InvestigationAvailability(Contract):
+    available: bool
+    authorized: bool
+    budgets: list[ProviderBudget] | None = None
 
 
 class ReviewRequest(Contract):
@@ -101,6 +123,7 @@ class AtomicResult(Contract):
     machine_verdict: Verdict
     needs_review: bool
     reasoning: str = Field(min_length=1, max_length=2000)
+    answer: ProductAnswer | None = Field(default=None, exclude_if=lambda value: value is None)
     retry_count: int = Field(ge=0, le=1)
     evidence: list[EvidenceSpan] = Field(max_length=15)
     review_decision: ReviewDecision | None = None
@@ -109,6 +132,13 @@ class AtomicResult(Contract):
 
     @model_validator(mode="after")
     def check_review(self) -> "AtomicResult":
+        if self.answer is not None:
+            relations = {
+                f"e{index}": item.role
+                for index, item in enumerate(self.evidence, start=1)
+                if item.verified
+            }
+            self.answer.validate_grounding(relations, self.machine_verdict.value)
         if self.machine_verdict == Verdict.NEEDS_REVIEW and not self.needs_review:
             raise ValueError("NEEDS_REVIEW requires its review flag.")
         if self.review_decision and (

@@ -3,12 +3,11 @@ import snapshot from "./snapshot.json";
 import { Showcase } from "./showcase";
 import type { ShowcaseData } from "./types";
 
-export const metadata: Metadata = {
-  title: "ClaimVeritas | Research showcase",
-  description: "Explore authentic executions, source integrity and the measured benchmark.",
-};
+export const metadata: Metadata = { title: "Research showcase", description: "Explore all 20 measured cases, their source evidence and recorded investigation traces." };
 
-export default function ShowcasePage() {
-  // The deterministic exporter and contract tests validate this public snapshot.
-  return <Showcase data={snapshot as unknown as ShowcaseData} />;
+export default function SavedDemoAlias() {
+  const data = snapshot as unknown as ShowcaseData;
+  return <Showcase data={{
+    ...data, runs: { "CV-01": data.runs["CV-01"] }, sources: {}, retrieval: {},
+  }} archiveOnDemand />;
 }

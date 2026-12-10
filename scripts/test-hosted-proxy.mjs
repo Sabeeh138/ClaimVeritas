@@ -9,11 +9,13 @@ const { NextRequest } = require("next/server");
 const nextServerURL = pathToFileURL(require.resolve("next/server")).href;
 const workspace = new URL("../frontend/src/components/workspace.tsx",import.meta.url);
 const proxy = new URL("../frontend/src/app/api/v1/[...path]/route.ts",import.meta.url);
+const localOwner = new URL("../frontend/src/lib/local-owner.ts",import.meta.url);
 registerHooks({load(url,context,next) {
-  if (![workspace.href,proxy.href].includes(url)) return next(url,context);
+  if (![workspace.href,proxy.href,localOwner.href].includes(url)) return next(url,context);
   return {source:ts.transpileModule(readFileSync(new URL(url),"utf8"),{compilerOptions:{jsx:ts.JsxEmit.ReactJSX,module:ts.ModuleKind.ESNext}}).outputText,format:"module",shortCircuit:true};
 },resolve(specifier,context,next) {
   if (specifier==="next/server") return {url:nextServerURL,shortCircuit:true};
+  if (specifier==="@/lib/local-owner") return {url:localOwner.href,shortCircuit:true};
   return next(specifier,context);
 }});
 const routes = await import(proxy.href);
@@ -26,6 +28,8 @@ globalThis.fetch = async (url, options={}) => {
   if (typeof url!=="string" || !url.startsWith("/api/v1/")) return nativeFetch(url,options);
   const path=url.slice("/api/v1/".length).split("/");
   const request=new NextRequest("http://localhost:3000"+url,options);
+  // The evaluated development-only submission route is no longer proxied by the product.
+  if (path[0] === "verify") return nativeFetch("http://127.0.0.1:8001"+url,options);
   return routes[options.method??"GET"](request,{params:Promise.resolve({path})});
 };
 const mode = await api("mode");
@@ -50,6 +54,6 @@ const count=receipt.ledger.slots_consumed;
 await api("verify",{text,request_id,inference_mode:"openai"});
 assert.equal((await api(`runs/${request_id}/accounting`)).ledger.slots_consumed,count);
 const rejected=await routes.POST(new NextRequest("http://localhost:3000/api/v1/verify",{method:"POST",headers:{Origin:"https://untrusted.example"},body:"{}"}),{params:Promise.resolve({path:["verify"]})});
-assert.equal(rejected.status,403);
+assert.equal(rejected.status,404);
 writeFileSync(new URL("../artifacts/final-mvp-proxy-result.json",import.meta.url),JSON.stringify({mode:"offline_fake",run_id:request_id,calls:count,readback:true,review_saved:true,measurements:receipt.provider_audit.measurements},null,2));
-console.log("Actual frontend client → Next proxy → FastAPI → G5/G3/G4 → fake Responses → PostgreSQL/read-back/review passed; 3 fake requests, 0 hosted calls.");
+console.log("Internal FastAPI submission and Next.js proxied readback and review passed; 3 fake requests, 0 hosted calls.");

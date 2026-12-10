@@ -9,7 +9,7 @@ from app.workflow.nodes import Nodes, abort, report
 from app.workflow.schemas import Limits, State
 
 EDGES = {
-    "decompose": ("retrieve",),
+    "decompose": ("retrieve", "assess_evidence"),
     "retrieve": ("follow_references", "mark_review"),
     "follow_references": ("select_and_verify_spans", "mark_review"),
     "select_and_verify_spans": ("assess_evidence", "mark_review"),

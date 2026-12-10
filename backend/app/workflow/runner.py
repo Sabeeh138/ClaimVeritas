@@ -30,7 +30,7 @@ def _worker(pipe, factory, text, limits):
         pipe.close()
 
 
-def run_isolated(text, factory, *, limits=None):
+def run_isolated(text, factory, *, limits=None, observe=None):
     """Factory must be a trusted spawn-picklable context manager, never a model tool name."""
     limits = limits or Limits()
     last = State(input_text=text)
@@ -61,6 +61,8 @@ def run_isolated(text, factory, *, limits=None):
                 source = payload
             elif kind == "progress":
                 last = State.model_validate(payload)
+                if observe is not None:
+                    observe(last.trace)
             elif kind == "error":
                 failure = payload
                 break

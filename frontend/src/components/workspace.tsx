@@ -4,11 +4,10 @@ import type { components } from "@/lib/api.generated";
 type Run = components["schemas"]["RunResponse"];
 type HistoricalRun = components["schemas"]["ScopedResponse"];
 type Result = components["schemas"]["AtomicResult"];
-type InferenceMode = {
-  inference_mode: "mock" | "openai";
-  transport: "scripted" | "live" | "fake_https";
-  admission_ready: boolean;
-};
+type Availability = components["schemas"]["InvestigationAvailability"];
+type ProviderBudget = components["schemas"]["ProviderBudget"];
+const providerLabels = {groq: "Groq", gemini: "Gemini", openrouter: "OpenRouter"};
+const budgetNumber = new Intl.NumberFormat("en-US");
 const verdicts = [
   "SUPPORTED",
   "CONTRADICTED",
@@ -16,33 +15,19 @@ const verdicts = [
   "NEEDS_REVIEW",
 ] as const;
 const examples = [
-  {
-    text: "Technical documentation must be prepared before market placement.",
-    scenario: "supported",
-  },
-  {
-    text: "Technical documentation may always be prepared after market placement.",
-    scenario: "contradicted",
-  },
-  {
-    text: "technical documentation prepared before placing a system on the market",
-    scenario: "linked",
-  },
-  {
-    text: "The requirements have uncertain applicability to my system.",
-    scenario: "review",
-  },
-  {
-    text: "The corpus establishes a worldwide tax rate.",
-    scenario: "insufficient",
-  },
-] as const;
-type Scenario = NonNullable<
-  components["schemas"]["VerifyRequest"]["mock_scenario"]
->;
+  "Do high-risk AI systems need to record events throughout their lifetime?",
+  "When should I prepare technical documentation for a high-risk AI system?",
+  "What human oversight would apply if my hiring tool is classified as high-risk?",
+];
+const fallbackLabels = new Map([
+  ["gemini:gemini-3.5-flash-lite", "Gemini"],
+  ["openrouter:nvidia/nemotron-3.5-super-vl:free", "OpenRouter (free Nemotron)"],
+]);
+const hostedModels = ["openai:gpt-6.1-sol", "groq:openai/gpt-oss-120b", ...Array.from(fallbackLabels.keys())];
 
 function rememberRun(id: string) {
   const url = new URL(window.location.href);
+  url.searchParams.delete("case");
   url.searchParams.set("run", id);
   window.history.replaceState(null, "", url);
 }
@@ -64,14 +49,14 @@ function parseDisplayRun(value: unknown, historical: boolean): Run | HistoricalR
           "offline-g6-fixture",
           "offline-scripted-mock",
           "offline-openai-application-gpt-6.1-sol",
-          "openai:gpt-6.1-sol",
+          ...hostedModels,
         ]
     ).includes(run.model_id) ||
     (historical
       ? run.assessment_mode !== "hosted" ||
         run.run_id !== "a93313c1-0a16-48d2-ab8a-f2850d89b7a6" ||
         run.status !== "completed"
-      : run.model_id === "openai:gpt-6.1-sol"
+      : hostedModels.includes(run.model_id)
         ? run.assessment_mode !== "hosted"
         : run.assessment_mode !== undefined && run.assessment_mode !== "mock") ||
     !["running", "completed", "failed"].includes(run.status) ||
@@ -147,15 +132,24 @@ function parseDisplayRun(value: unknown, historical: boolean): Run | HistoricalR
       )
         throw new Error("Incorrect evidence attribution.");
     }
+    if (result.answer && (!result.answer.interpretation ||
+      typeof result.answer.unresolved !== "string" || typeof result.answer.clarification !== "string" ||
+      [result.answer.direct, result.answer.conditions].some(statement => statement &&
+        (typeof statement.text !== "string" || !Array.isArray(statement.evidence_ids) ||
+          !statement.evidence_ids.length || statement.evidence_ids.some(id => !/^e[12]$/.test(id) ||
+            !result.evidence[Number(id.slice(1)) - 1]))))) throw new Error("Invalid answer citations.");
   }
   return run;
 }
-export async function api(path: string, body?: unknown, timeoutMs = 125000): Promise<unknown> {
+export async function api(path: string, body?: unknown, timeoutMs = 125000, signal?: AbortSignal): Promise<unknown> {
   const response = await fetch("/api/v1/" + path, {
     method: body === undefined ? "GET" : "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(path === "verify" ? { "X-ClaimVeritas-Progress": "1" } : {}),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(timeoutMs),
+    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs),
     cache: "no-store",
   });
   if (!response.ok) {
@@ -173,19 +167,42 @@ export async function api(path: string, body?: unknown, timeoutMs = 125000): Pro
     } catch {
       /* A non-JSON failure retains the safe fallback. */
     }
+    const retryAfter = response.headers.get("retry-after");
+    if (response.status === 429 && retryAfter && /^\d{1,6}$/.test(retryAfter)) {
+      const retryAt = new Date(Math.ceil((Date.now() + Number(retryAfter) * 1000) / 60000) * 60000);
+      message += ` You can try again at ${retryAt.toLocaleString([], {
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+      })}.`;
+    }
     throw new Error(message);
   }
-  return response.json();
+  return response.status === 204 ? null : response.json();
 }
 
 export async function waitForRun(
   initial: Run,
   observe: (run: Run) => void,
-  options = { milliseconds: 345000, interval: 1500 },
+  options: {
+    milliseconds: number;
+    interval: number;
+    progress?: (message: string) => void;
+    signal?: AbortSignal;
+  } = { milliseconds: 345000, interval: 3000 },
 ) {
   let current = initial;
   const deadline = Date.now() + options.milliseconds;
+  if (current.status === "running" && options.progress && typeof EventSource !== "undefined") {
+    const terminal = await observeEvents(initial.run_id, options.progress, options.signal);
+    options.signal?.throwIfAborted();
+    if (terminal) {
+      current = parseRun(await api("runs/" + current.run_id, undefined, 15000, options.signal));
+      observe(current);
+    } else {
+      options.progress("Live updates unavailable. Checking saved run status.");
+    }
+  }
   while (current.status === "running") {
+    options.signal?.throwIfAborted();
     if (Date.now() >= deadline)
       throw new Error("Polling deadline reached. Load the saved run; do not resubmit.");
     await new Promise((resolve) => setTimeout(resolve, options.interval));
@@ -193,11 +210,59 @@ export async function waitForRun(
     if (remaining <= 0)
       throw new Error("Polling deadline reached. Load the saved run; do not resubmit.");
     current = parseRun(await api(
-      "runs/" + encodeURIComponent(current.run_id), undefined, Math.min(15000, remaining),
+      "runs/" + encodeURIComponent(current.run_id), undefined, Math.min(15000, remaining), options.signal,
     ));
     observe(current);
   }
   return current;
+}
+
+const stageLabels: Record<string, string> = {
+  decompose: "Interpreting your question or claim",
+  retrieve: "Searching the legal corpus",
+  follow_references: "Following audited references",
+  select_and_verify_spans: "Selecting and verifying quotations",
+  assess_evidence: "Assessing the evidence and preparing your answer",
+  reformulate: "Refining the search",
+  mark_review: "Flagging for human review",
+  finalize: "Saving the result",
+};
+
+function observeEvents(runId: string, progress: (message: string) => void, signal?: AbortSignal) {
+  return new Promise<boolean>(resolve => {
+    if (signal?.aborted) { resolve(false); return; }
+    const events = new EventSource("/api/v1/runs/" + encodeURIComponent(runId) + "/events");
+    let cursor = -1;
+    let failures = 0;
+    const timeout = setTimeout(() => close(false), 315000);
+    const abort = () => close(false);
+    function close(terminal: boolean) {
+      events.close();
+      clearTimeout(timeout);
+      signal?.removeEventListener("abort", abort);
+      resolve(terminal);
+    }
+    const handle = (message: MessageEvent) => {
+      let event;
+      try { event = JSON.parse(message.data); } catch { return; }
+      if (!event || event.run_id !== runId || !Number.isSafeInteger(event.id) || event.id <= cursor) return;
+      cursor = event.id;
+      if (event.type === "run.terminal" && ["completed", "failed"].includes(event.status)) {
+        close(true);
+      } else if (event.type === "stage" && event.status === "started" && Object.hasOwn(stageLabels, event.stage)) {
+        progress(stageLabels[event.stage] + "…");
+      }
+    };
+    events.addEventListener("stage", handle);
+    events.addEventListener("run.terminal", handle);
+    events.onopen = () => { failures = 0; };
+    events.onerror = () => {
+      failures += 1;
+      if (failures >= 3 || events.readyState === EventSource.CLOSED) close(false);
+      else progress("Reconnecting to the investigation…");
+    };
+    signal?.addEventListener("abort", abort, { once: true });
+  });
 }
 function Review({
   result,
@@ -274,6 +339,43 @@ function assessmentConfidence(result: Result): string {
     return String(assessment.confidence);
   return "not recorded";
 }
+
+function downloadInvestigation(run: Run) {
+  const document = {
+    run_id: run.run_id,
+    original_input: run.input_text,
+    corpus_edition: run.document_version,
+    corpus_sha256: run.corpus_sha256,
+    execution_mode: run.assessment_mode,
+    model_id: run.model_id,
+    mock_scenario: run.mock_scenario,
+    completed_at: run.completed_at,
+    results: run.atomic_results.map(result => ({
+      claim: result.atomic_claim,
+      machine_verdict: result.machine_verdict,
+      answer: result.answer ?? undefined,
+      explanation: result.answer ? undefined : result.reasoning,
+      needs_review: result.needs_review,
+      review_history: result.review_history,
+      evidence: result.evidence.filter(evidence => evidence.verified),
+    })),
+    limitations: "Limited to the pinned official English EU AI Act subset. This is not legal advice or compliance certification.",
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(document, null, 2)], {type: "application/json"}));
+  const link = window.document.createElement("a");
+  link.href = url;
+  link.download = `claimveritas-${run.run_id}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function AnswerStatement({ statement, result }: { statement: components["schemas"]["GroundedStatement"]; result: Result }) {
+  return <>{statement.text}{" "}{statement.evidence_ids.map(id => {
+    const index = Number(id.slice(1));
+    return <a className="inline-citation" key={id} href={`#evidence-${result.result_id}-${index}`}
+      aria-label={`Evidence ${index}, ${result.evidence[index - 1].canonical_section_id.split(":").at(-1)}`}>[{index}]</a>;
+  })}</>;
+}
 export function ResultCards({
   run,
   refresh,
@@ -292,17 +394,25 @@ export function ResultCards({
           </span>
           <h2>{result.atomic_claim}</h2>
           <p className="metadata">Assessment confidence · {assessmentConfidence(result)} · Review requested · {result.needs_review ? "yes" : "no"}</p>
-          {(readOnly || run.assessment_mode === "hosted") &&
-            <p className="metadata">Model assessment explanation · not a source quotation</p>}
-          <p>{result.reasoning}</p>
+          {result.answer ? <div className="grounded-answer">
+            <h3>Answer</h3>
+            {result.answer.direct && <p><AnswerStatement statement={result.answer.direct} result={result} /></p>}
+            {result.answer.conditions && <p><strong>Conditions.</strong>{" "}<AnswerStatement statement={result.answer.conditions} result={result} /></p>}
+            {result.answer.unresolved && <p>{result.answer.unresolved}</p>}
+            {result.answer.clarification && <p className="metadata">{result.answer.clarification}</p>}
+            {result.answer.interpretation.target && <details><summary>Investigation target</summary><p>{result.answer.interpretation.target}</p></details>}
+          </div> : <>
+            {(readOnly || run.assessment_mode === "hosted") && <p className="metadata">Model assessment explanation · not a source quotation</p>}
+            <p>{result.reasoning}</p>
+          </>}
           {result.needs_review && <p>Human review requested</p>}
           {!result.evidence.length && <p>No verified evidence available.</p>}
           {result.evidence
             .filter((e) => e.verified === true)
             .map((e, i) => (
-              <section className="evidence" key={i}>
-                <strong>{e.canonical_section_id.split(":").at(-1)}</strong>
-                <p className="metadata">Quotation checked against source</p>
+              <section className="evidence" key={i} id={`evidence-${result.result_id}-${i + 1}`} tabIndex={-1}>
+                <div className="evidence-heading"><strong>{result.answer && `[${i + 1}] `}{e.canonical_section_id.split(":").at(-1)}</strong><span className="verified"><i /> Source verified</span></div>
+                <p className="metadata">Quotation checked against source{e.role ? ` · ${e.role}` : ""}</p>
                 <blockquote>{e.quote}</blockquote>
                 <a href={e.source_url} target="_blank" rel="noreferrer">
                   Open official source ↗
@@ -338,6 +448,9 @@ export function ResultCards({
                   >
                     Copy citation
                   </button>
+                  {" "}<button onClick={() => navigator.clipboard.writeText(e.quote)}>
+                    Copy exact quotation
+                  </button>
                 </details>
               </section>
             ))}
@@ -352,36 +465,65 @@ export function ResultCards({
     </section>
   );
 }
+function Elapsed({ started }: { started: string }) {
+  const [seconds, setSeconds] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () => setSeconds(Math.max(0, Math.floor((Date.now() - Date.parse(started)) / 1000)));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [started]);
+  return typeof seconds === "number" && Number.isFinite(seconds)
+    ? <span className="metadata" aria-live="off">{seconds} s elapsed</span>
+    : null;
+}
+
 export function ResultArea({
   busy,
   error,
   run,
   refresh,
+  readOnly = false,
+  progress = "",
+  pendingQuestion = "",
 }: {
   busy: boolean;
   error: string;
   run: Run | null;
   refresh: () => Promise<void>;
+  readOnly?: boolean;
+  progress?: string;
+  pendingQuestion?: string;
 }) {
+  const fallbackLabel = run && fallbackLabels.get(run.model_id);
   return (
-    <section aria-live="polite" aria-busy={busy}>
+    <section aria-live="polite">
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
       {busy ? (
-        <p role="status">Checking the local source…</p>
+        <div className="result-loading">
+          {(run?.input_text || pendingQuestion) && <p className="investigation-question">{run?.input_text || pendingQuestion}</p>}
+          <p role="status">{progress || (run?.status === "running" ? "Investigation in progress…" : "Starting your investigation…")}</p>
+          {fallbackLabel && <p className="metadata">Using {fallbackLabel} fallback</p>}
+          {run?.status === "running" && <Elapsed started={run.started_at} />}
+          <div className="result-skeleton" aria-busy={true} aria-hidden="true"><span /><span /><span /></div>
+        </div>
       ) : run ? (
         <>
-          <p className="metadata">
-            {run.assessment_mode === "hosted" ? "OpenAI hosted assessment · gpt-6.1-sol" : run.model_id === "offline-openai-application-gpt-6.1-sol" ? "OFFLINE FAKE OpenAI protocol assessment" : `Offline mock assessment · ${run.mock_scenario}`} · saved run{" "}
-            {run.run_id}
-          </p>
-          <p className="metadata">
-            Run {run.status} · {(run.duration_ms / 1000).toFixed(2)} s ·{" "}
-            {run.usage?.model_calls ?? 0} {run.assessment_mode === "hosted" ? "hosted" : "mock"} model calls
-          </p>
+          {readOnly && <p className="metadata">Recorded research case · read-only</p>}
+          {fallbackLabel && <p className="metadata">Investigated using {fallbackLabel}</p>}
+          {run.status === "completed" && <ResultCards run={run} refresh={refresh} readOnly={readOnly} />}
+          {run.status === "completed" && !readOnly && <div className="investigation-actions">
+            <button onClick={() => {
+              const url = new URL("/workspace", window.location.origin);
+              url.searchParams.set("run", run.run_id);
+              void navigator.clipboard.writeText(url.href);
+            }}>Copy investigation link</button>
+            <button onClick={() => downloadInvestigation(run)}>Download investigation JSON</button>
+          </div>}
           {run.status === "running" && (
             <p role="status">
               Processing continues. Load this saved run again shortly.
@@ -389,13 +531,14 @@ export function ResultArea({
           )}
           {run.status === "failed" && (
             <p role="alert">
-              The workflow stopped safely. Check local services.
-              {run.errors?.join(", ")}
+              {run.errors?.includes("provider_rate_limit") ? "The current usage limit has been reached."
+                : run.errors?.includes("interrupted_or_expired") ? "Your investigation was interrupted."
+                  : "The investigation service could not finish this request."}
             </p>
           )}
-          <ResultCards run={run} refresh={refresh} />
           <details>
-            <summary>Execution trace</summary>
+            <summary>Investigation trace</summary>
+            <p className="metadata">{run.run_id} · {run.model_id} · {(run.duration_ms / 1000).toFixed(2)} s · {run.usage?.model_calls ?? 0} model requests</p>
             {(run.trace ?? []).map((event, i) => (
               <p className="metadata" key={i}>
                 {String(event.node)} · {String(event.operation)} ·{" "}
@@ -407,9 +550,10 @@ export function ResultArea({
         </>
       ) : (
         <div className="empty">
-          <h2>Evidence starts with a claim.</h2>
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M8 5h12l5 5v17H8zM12 16h9m-9 5h6m2-16v6h5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          <h2>Evidence starts with a question.</h2>
           <p>
-            Submit a statement to inspect source quotations and record a review.
+            Submit a question or claim to get an answer with verified source passages.
           </p>
         </div>
       )}
@@ -417,205 +561,281 @@ export function ResultArea({
   );
 }
 
-export function Workspace({ initialRunId = "" }: { initialRunId?: string }) {
-  const [text, setText] = useState("");
-  const [run, setRun] = useState<Run | null>(null);
-  const [busy, setBusy] = useState(Boolean(initialRunId));
-  const [error, setError] = useState("");
+export function Workspace({
+  initialRunId = "", archivedRun, initialRun, initialAvailability, initialError = "", initialProgress = false,
+}: {
+  initialRunId?: string;
+  archivedRun?: unknown;
+  initialRun?: unknown;
+  initialAvailability?: unknown;
+  initialError?: string;
+  initialProgress?: boolean;
+}) {
+  const archive = archivedRun === undefined ? null : parseRun(archivedRun);
+  const [run, setRun] = useState<Run | null>(() => initialRun === undefined ? archive : parseLiveRun(initialRun));
+  const [text, setText] = useState(() => initialRun === undefined ? "" : (initialRun as Run).input_text);
+  const [busy, setBusy] = useState(() => Boolean(initialRunId) && !initialError &&
+    (initialRun === undefined || (initialRun as Run).status === "running"));
+  const [error, setError] = useState(initialError);
   const [savedId, setSavedId] = useState(initialRunId);
-  const [scenario, setScenario] = useState<Scenario>("insufficient");
-  const [mode, setMode] = useState<InferenceMode | null>(null);
-  const lastRequest = useRef({ key: "", id: "" });
-  const [readiness, setReadiness] = useState("Checking local dependencies…");
+  const [availability, setAvailability] = useState(() => validAvailability(initialAvailability));
+  const [localSubmission, setLocalSubmission] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockError, setUnlockError] = useState("");
+  const [checkingAvailability, setCheckingAvailability] = useState(false);
+  const [refreshingBudgets, setRefreshingBudgets] = useState(false);
+  const unlockPanel = useRef<HTMLDetailsElement>(null);
+  const claimInput = useRef<HTMLTextAreaElement>(null);
+  const lastRequest = useRef({ text: "", id: "" });
+  const [progress, setProgress] = useState("");
+  const follow = useRef<AbortController | null>(null);
+
   useEffect(() => {
-    let active = true;
-    api("mode")
-      .then((value) => {
-        const m = value as InferenceMode;
-        if (!m || !["mock", "openai"].includes(m.inference_mode) ||
-          typeof m.admission_ready !== "boolean" ||
-          !["scripted", "live", "fake_https"].includes(m.transport))
-          throw new Error("Invalid inference mode.");
-        if (active) setMode(m);
-      })
-      .catch(() => {
-        if (active) setError("Cannot confirm inference mode. Submission remains disabled.");
-      });
-    api("ready")
-      .then(() => {
-        if (active) setReadiness("Local corpus and CPU cache ready.");
-      })
-      .catch((error) => {
-        if (active)
-          setReadiness(
-            error instanceof Error
-              ? error.message
-              : "Local services unavailable. Start Docker and check readiness.",
-          );
-      });
+    const frame = requestAnimationFrame(() => setLocalSubmission(
+      ["localhost", "127.0.0.1"].includes(window.location.hostname) ||
+      window.location.origin === process.env.NEXT_PUBLIC_WORKSPACE_ORIGIN,
+    ));
     return () => {
-      active = false;
+      cancelAnimationFrame(frame);
+      follow.current?.abort();
     };
   }, []);
+
   useEffect(() => {
     const id = initialRunId;
-    if (!id) return;
-    let active = true;
-    api("runs/" + encodeURIComponent(id))
-      .then((data) => {
-        const loaded = parseRun(data);
-        if (active) setRun(loaded);
-      })
-      .catch(() => {
-        if (active) setError("Cannot load that saved result.");
-      })
-      .finally(() => {
-        if (active) setBusy(false);
+    if (!id || initialError || (initialRun && (initialRun as Run).status !== "running")) return;
+    const controller = new AbortController();
+    const snapshot = initialRun === undefined
+      ? api("runs/" + encodeURIComponent(id), undefined, 15000, controller.signal)
+      : Promise.resolve(initialRun);
+    snapshot.then(async (data) => {
+      const loaded = parseLiveRun(data);
+      if (controller.signal.aborted) return;
+      setRun(loaded);
+      await waitForRun(loaded, setRun, {
+        milliseconds: 345000, interval: 3000, progress: initialProgress ? setProgress : undefined, signal: controller.signal,
       });
-    return () => {
-      active = false;
-    };
-  }, [initialRunId]);
+    }).catch(() => {
+      if (!controller.signal.aborted) setError("Cannot load that saved investigation.");
+    }).finally(() => {
+      if (!controller.signal.aborted) {
+        setBusy(false);
+        void api("investigate", undefined, 10000, controller.signal)
+          .then(data => {
+            if (!controller.signal.aborted) setAvailability(validAvailability(data));
+          }).catch(() => {});
+      }
+    });
+    return () => controller.abort();
+  }, [initialRunId, initialRun, initialError, initialProgress]);
+
+  async function unlock(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const accessKey = new FormData(form).get("access-key");
+    form.reset();
+    setUnlocking(true);
+    setUnlockError("");
+    try {
+      await api("owner/session", {access_key: accessKey}, 10000);
+      setAvailability(status => ({...status, authorized: true}));
+      void refreshBudgets();
+      claimInput.current?.focus();
+    } catch {
+      setUnlockError("This browser could not be authorized. Check the local owner access key.");
+    } finally {
+      setUnlocking(false);
+    }
+  }
+
+  async function observeRun(loaded: Run) {
+    follow.current?.abort();
+    const controller = new AbortController();
+    follow.current = controller;
+    setProgress("");
+    await waitForRun(loaded, setRun, {
+      milliseconds: 345000, interval: 3000, progress: setProgress, signal: controller.signal,
+    });
+  }
+
   async function load() {
-    const loaded = parseRun(await api("runs/" + encodeURIComponent(savedId)));
+    const loaded = parseLiveRun(await api("runs/" + encodeURIComponent(savedId)));
     setRun(loaded);
     rememberRun(loaded.run_id);
+    if (loaded.status === "running") await observeRun(loaded);
   }
+
+  async function refreshBudgets() {
+    setRefreshingBudgets(true);
+    try {
+      setAvailability(validAvailability(await api("investigate", undefined, 10000)));
+    } catch {
+      setAvailability(status => ({...status, budgets: undefined}));
+    } finally {
+      setRefreshingBudgets(false);
+    }
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    if (
-      !text.trim() ||
-      Array.from(text).length > 1500 ||
-      (mode?.inference_mode !== "openai" && text.split("\n").filter((s) => s.trim()).length > 5)
-    ) {
-      setError("Enter up to five nonempty lines and 1,500 characters.");
+    if (!text.trim() || Array.from(text).length > 1500) {
+      setError("Enter one question or claim of up to 1,500 characters.");
+      return;
+    }
+    if (!localSubmission) {
+      setError("Open the configured verification workspace to send a question.");
+      return;
+    }
+    if (!availability.available) {
+      setCheckingAvailability(true);
+      try {
+        const status = validAvailability(await api("investigate", undefined, 10000));
+        setAvailability(status);
+        setError(status.available ? "The service is ready. Select the send button again to continue."
+          : "The live investigation service is still unavailable. Your question has been kept.");
+      } catch {
+        setError("Could not reach the investigation service. Your question has been kept.");
+      } finally {
+        setCheckingAvailability(false);
+      }
+      return;
+    }
+    if (!availability.authorized) {
+      if (unlockPanel.current) {
+        unlockPanel.current.open = true;
+        unlockPanel.current.querySelector("input")?.focus();
+      }
       return;
     }
     setBusy(true);
     setRun(null);
     try {
-      if (!mode || !mode.admission_ready) throw new Error("Hosted session requires fresh local owner authorization.");
-      const key = JSON.stringify([text, scenario, mode.inference_mode]);
-      if (lastRequest.current.key !== key)
-        lastRequest.current = { key, id: crypto.randomUUID() };
-      setSavedId(lastRequest.current.id);
-      rememberRun(lastRequest.current.id);
-      const data = parseRun(
-        await api("verify", {
-          text,
-          mock_scenario: scenario,
-          inference_mode: mode.inference_mode,
-          request_id: lastRequest.current.id,
-        }),
-      );
+      if (lastRequest.current.text !== text)
+        lastRequest.current = { text, id: crypto.randomUUID() };
+      const id = lastRequest.current.id;
+      setSavedId(id);
+      const data = parseLiveRun(await api("investigate", {text, request_id: id}, 15000));
       setRun(data);
       setSavedId(data.run_id);
-      await waitForRun(data, setRun);
+      rememberRun(data.run_id);
+      await observeRun(data);
     } catch (error) {
-      setError(
-        (error instanceof Error
-          ? error.message
-          : "Submission failed or timed out.") +
-          " Load the saved run ID to check progress before retrying.",
-      );
+      setError(error instanceof Error ? error.message : "The investigation could not be started.");
     } finally {
       setBusy(false);
+      void refreshBudgets();
     }
   }
+
   return (
     <div className="workspace">
       <section className="input-panel">
-        <p className="notice" role="status">{!mode ? "Confirming inference mode…" : mode.inference_mode === "mock" ? "Offline mock mode · scripted assessments, real source checks" : mode.transport === "fake_https" ? "OFFLINE FAKE OpenAI protocol · no real AI inference" : "OpenAI · gpt-6.1-sol · low reasoning · bounded owner-authorized session"}
-        {mode?.inference_mode === "openai" && !mode.admission_ready && " · Admission blocked"}</p>
-        <p role="status" className="metadata">
-          {readiness}
-        </p>
+        <div className="workspace-panel-heading"><h2>Investigation</h2><span>EU AI Act</span></div>
+        {!availability.available && <p role="status" className="mode-line">The live investigation service is temporarily unavailable. Saved investigations remain accessible when the knowledge base is available.</p>}
+        {localSubmission && availability.available && !availability.authorized && (
+          <details ref={unlockPanel}>
+            <summary>Unlock investigations</summary>
+            <form onSubmit={unlock}>
+              <label htmlFor="owner-access-key">Owner access key</label>
+              <input id="owner-access-key" name="access-key" type="password" required minLength={32} autoComplete="current-password" />
+              <button disabled={unlocking}>{unlocking ? "Unlocking…" : "Unlock"}</button>
+              {unlockError && <p role="alert">{unlockError}</p>}
+            </form>
+          </details>
+        )}
         <form onSubmit={submit}>
-          <label htmlFor="claim">What would you like to check?</label>
-          <textarea
-            id="claim"
-            rows={6}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            placeholder="Enter a regulatory claim. The workflow can decompose up to five atomic claims."
-            aria-describedby="limits"
-          />
-          <p id="limits" className="metadata">
-            {Array.from(text).length}/1,500 characters · up to five claims
-          </p>
-          <button disabled={busy || !text.trim() || !mode?.admission_ready}>
-            {busy ? "Checking source…" : "Check claim"}
-          </button>
-          {mode?.inference_mode !== "openai" && <label>
-            Offline mock assessment scenario
-            <select
-              value={scenario}
-              onChange={(e) => setScenario(e.target.value as Scenario)}
-            >
-              <option value="insufficient">Insufficient evidence</option>
-              <option value="supported">Controlled support</option>
-              <option value="contradicted">Controlled contradiction</option>
-              <option value="review">Conflicting / needs review</option>
-              <option value="linked">Support with a referenced section</option>
-              <option value="retry_success">One retry then support</option>
-              <option value="retry_abstain">One retry then insufficient</option>
-            </select>
-          </label>}
+          <label htmlFor="claim">What would you like to verify?</label>
+          <div className="composer">
+            <textarea ref={claimInput} id="claim" rows={6} value={text} onChange={(e) => setText(e.target.value)}
+              placeholder="Ask a question about the EU AI Act…" aria-describedby="limits" readOnly={busy} />
+            <div className="composer-tools">
+              <p id="limits" className="metadata">{Array.from(text).length}/1,500 characters · One question or claim
+                {localSubmission && availability.available && !availability.authorized && <> · Unlock to send</>}
+              </p>
+              <button className="ring-button" aria-label={busy ? "Investigating…" : "Start investigation"} title="Start investigation"
+                disabled={busy || unlocking || checkingAvailability || !text.trim()}>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
         </form>
-        {mode?.inference_mode !== "openai" && <details>
-          <summary>Try an offline example</summary>
-          {examples.map((e) => (
-            <button
-              className="example"
-              key={e.text}
-              onClick={() => {
-                setText(e.text);
-                setScenario(e.scenario);
-              }}
-            >
-              {e.text}
-            </button>
-          ))}
-          <button
-            className="example"
-            onClick={() =>
-              setText(
-                examples
-                  .slice(0, 2)
-                  .map((e) => e.text)
-                  .join("\n"),
-              )
-            }
-          >
-            Try multiple claims
-          </button>
-        </details>}
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            setBusy(true);
+        {availability.authorized && availability.available && (
+          <section className="provider-budgets" aria-labelledby="provider-budgets-title">
+            <div className="workspace-panel-heading">
+              <h3 id="provider-budgets-title">Local usage</h3>
+              <button type="button" onClick={refreshBudgets} disabled={refreshingBudgets}>
+                {refreshingBudgets ? "Refreshing…" : "Refresh"}
+              </button>
+            </div>
+            {availability.budgets?.length ? (
+              <ul aria-label="Usage by provider">
+                {availability.budgets.map(budget => (
+                  <li key={budget.provider}>
+                    <strong>{providerLabels[budget.provider]}</strong>
+                    <span>{budgetNumber.format(budget.tokens_accounted)} tokens counted</span>
+                    <span>{budgetNumber.format(Math.max(0, budget.token_limit - budget.tokens_accounted))} tokens left</span>
+                    <span>{budgetNumber.format(Math.max(0, budget.request_limit - budget.requests_accounted))} requests left</span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="metadata">Usage figures are temporarily unavailable.</p>}
+            <p className="metadata">Rolling 24 hours. Includes reservations for in-progress and unconfirmed runs. Provider limits also apply.</p>
+          </section>
+        )}
+        {run?.status === "failed" && run.input_text === text && (
+          <button type="button" onClick={() => {
+            lastRequest.current = {text: "", id: ""};
+            setRun(null);
             setError("");
-            try {
-              await load();
-            } catch {
-              setError("Cannot load that saved result.");
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <label>
-            Saved run ID
-            <input
-              value={savedId}
-              onChange={(e) => setSavedId(e.target.value)}
-            />
-          </label>
+            document.getElementById("claim")?.focus();
+          }}>Prepare a new attempt</button>
+        )}
+        <details>
+          <summary>Example questions</summary>
+          {examples.map((example) => <button type="button" className="example" key={example} disabled={busy} onClick={() => setText(example)}>{example}</button>)}
+        </details>
+        <details>
+          <summary>Knowledge base coverage</summary>
+          <p className="metadata">15 articles and five annexes from the original English EU AI Act published on 12 July 2024. This is a frozen subset.</p>
+        </details>
+        <form className="saved-run-form" onSubmit={async (event) => {
+          event.preventDefault();
+          setBusy(true);
+          setError("");
+          try { await load(); } catch { setError("Cannot load that saved investigation."); }
+          finally { setBusy(false); }
+        }}>
+          <label>Saved run ID<input value={savedId} onChange={(e) => setSavedId(e.target.value)} /></label>
           <button disabled={busy || !savedId}>Load saved result</button>
         </form>
       </section>
-      <ResultArea busy={busy} error={error} run={run} refresh={load} />
+      <div>
+        <ResultArea busy={busy} error={error} run={run} refresh={load} progress={progress}
+          pendingQuestion={text} readOnly={Boolean(archive && run?.run_id === archive.run_id)} />
+      </div>
     </div>
   );
+}
+
+function validAvailability(value: unknown): Availability {
+  const status = value as Availability | null;
+  const budgets = status?.budgets;
+  return {
+    available: status?.available === true,
+    authorized: status?.authorized === true,
+    budgets: Array.isArray(budgets) ? budgets.filter(validBudget) : undefined,
+  };
+}
+
+function validBudget(budget: ProviderBudget): boolean {
+  return Boolean(budget && Object.hasOwn(providerLabels, budget.provider) &&
+    [budget.tokens_accounted, budget.token_limit, budget.requests_accounted, budget.request_limit]
+      .every(value => Number.isSafeInteger(value) && value >= 0) &&
+    budget.token_limit > 0 && budget.request_limit > 0);
+}
+function parseLiveRun(value: unknown): Run {
+  const run = parseRun(value);
+  if (run.assessment_mode !== "hosted") throw new Error("This result is unavailable in the live workspace.");
+  return run;
 }

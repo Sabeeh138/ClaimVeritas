@@ -27,6 +27,20 @@ def test_validation_does_not_echo_input():
         assert "a" * 1501 not in response.text
 
 
+@pytest.mark.parametrize("origin", [None, "https://example.invalid"])
+def test_groq_submission_requires_loopback_browser_origin(origin):
+    def unexpected_service():
+        pytest.fail("A rejected origin entered application admission")
+
+    with TestClient(create_app(service_factory=unexpected_service)) as client:
+        response = client.post(
+            "/api/v1/verify",
+            json={"text": "Synthetic claim", "inference_mode": "groq"},
+            headers={"Origin": origin} if origin else {},
+        )
+    assert response.status_code == 403
+
+
 def test_workflow_dependency_errors_are_sanitized():
     def unavailable():
         raise RuntimeError("private-db-error")

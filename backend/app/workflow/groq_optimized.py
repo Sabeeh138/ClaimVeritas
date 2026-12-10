@@ -18,10 +18,10 @@ def optimized_limits():
 class OptimizedGroqModel(PreparedGroqModel):
     context_policy = "lossless_contained_windows_v2"
 
-    def __init__(self, exchange, *, sections, counter, journal=None):
+    def __init__(self, exchange, *, sections, counter, journal=None, settings=None):
         self.sections, self.counter = sections, counter
         self.measurements = []
-        super().__init__(exchange, journal=journal, request_limit=3)
+        super().__init__(exchange, journal=journal, request_limit=3, settings=settings)
 
     def transform_prompt(self, prompt, schema):
         transformed, audit = compact_prompt(prompt, schema, self.sections)

@@ -51,6 +51,19 @@ for (const verdict of [
 assert.ok(html.includes("No verified evidence"));
 assert.ok(html.includes("Local reviewer decision"));
 const empty = renderToStaticMarkup(React.createElement(Workspace));
+const budgetPanel = renderToStaticMarkup(React.createElement(Workspace, {
+  initialAvailability: {
+    available: true,
+    authorized: true,
+    budgets: [
+      {provider: "groq", tokens_accounted: 1500, token_limit: 200000, requests_accounted: 1, request_limit: 1000},
+      {provider: "gemini", tokens_accounted: 2050, token_limit: 150000, requests_accounted: 3, request_limit: 15},
+    ],
+  },
+}));
+assert.ok(budgetPanel.includes("1,500 tokens counted") && budgetPanel.includes("198,500 tokens left"));
+assert.ok(budgetPanel.includes("147,950 tokens left") && budgetPanel.includes("12 requests left"));
+assert.ok(!empty.includes("Usage by provider"));
 const restoring = renderToStaticMarkup(React.createElement(Workspace, {
   initialRunId: "22eca546-4af8-497f-b127-23cab65ddca2",
 }));
@@ -95,7 +108,7 @@ for (const status of ["running", "failed"]) {
   );
   assert.ok(
     terminalHtml.includes(
-      status === "running" ? "Processing continues" : "workflow stopped safely",
+      status === "running" ? "Processing continues" : "could not finish this request",
     ),
   );
 }
@@ -161,7 +174,16 @@ try {
   const hosted={...run,model_id:"openai:gpt-6.1-sol",assessment_mode:"hosted"};
   parseRun(hosted);
   const hostedHtml=renderToStaticMarkup(React.createElement(ResultArea,{busy:false,error:"",run:hosted,refresh:async()=>{}}));
-  assert.ok(hostedHtml.includes("OpenAI hosted assessment") && !hostedHtml.includes("Offline mock assessment"));
+  assert.ok(hostedHtml.includes("Model assessment explanation") && !hostedHtml.includes("Offline mock assessment"));
+  const gemini = {...hosted, model_id: "gemini:gemini-3.5-flash-lite"};
+  assert.equal(parseRun(gemini).assessment_mode, "hosted");
+  const fallbackHtml = renderToStaticMarkup(React.createElement(ResultArea,{busy:false,error:"",run:gemini,refresh:async()=>{}}));
+  assert.ok(fallbackHtml.includes("Investigated using Gemini"));
+  const openrouter = {...hosted, model_id: "openrouter:nvidia/nemotron-3.5-super-vl:free"};
+  assert.equal(parseRun(openrouter).assessment_mode, "hosted");
+  assert.throws(() => parseRun({...openrouter, model_id: "openrouter:nvidia/nemotron-3.5-super-vl"}));
+  const openrouterHtml = renderToStaticMarkup(React.createElement(ResultArea,{busy:false,error:"",run:openrouter,refresh:async()=>{}}));
+  assert.ok(openrouterHtml.includes("Investigated using OpenRouter (free Nemotron)"));
   globalThis.fetch = async () => {
     throw new DOMException("Timed out", "TimeoutError");
   };

@@ -8,6 +8,13 @@ from uuid import UUID, uuid4
 from fastapi import HTTPException
 from sqlalchemy import text
 
+from app.api.gemini_application import MODEL_ID as GEMINI_MODEL_ID
+from app.api.gemini_application import GeminiService
+from app.api.gemini_application import enabled as gemini_enabled
+from app.api.groq_application import GroqService
+from app.api.openrouter_application import MODEL_ID as OPENROUTER_MODEL_ID
+from app.api.openrouter_application import OpenRouterService
+from app.api.openrouter_application import enabled as openrouter_enabled
 from app.api.schemas import RunResponse
 from app.api.service import ROOT, DemoService
 from app.api.workflow_service import WorkflowService
@@ -16,8 +23,46 @@ from app.core.config import Settings
 from app.core.groq_diagnostic_trial import _write_exclusive
 from app.core.openai_session import ProjectLock, SessionStore
 from app.core.openai_workflow_trial import WorkflowAudit
+from app.workflow.groq_cli_model import HOSTED_MODEL_ID
 from app.workflow.openai_application import ApplicationAudit, application_dependencies, stored_audit
 from app.workflow.schemas import Limits
+
+
+def route_new_run(primary, gemini, body, *, openrouter=None):
+    candidates = [(primary, {"GROQ_DAILY_LIMIT", "GROQ_PROVIDER_COOLDOWN"})]
+    if gemini is not None:
+        candidates.append((gemini, {"GEMINI_QUOTA"}))
+    if openrouter is not None:
+        candidates.append((openrouter, set()))
+    for service, reasons in candidates[:-1]:
+        try:
+            return service.submit_request(body)
+        except HTTPException as exc:
+            if exc.status_code != 429 or exc.detail not in reasons:
+                raise
+    return candidates[-1][0].submit_request(body)
+
+
+def configured_fallbacks(engine, settings):
+    return (
+        GeminiService(engine) if gemini_enabled(settings) else None,
+        OpenRouterService(engine) if openrouter_enabled(settings) else None,
+    )
+
+
+def submit_product(primary, body):
+    with primary.engine.connect() as conn:
+        model = conn.execute(
+            text("SELECT model_id FROM runs WHERE id=:id"), {"id": body.request_id}
+        ).scalar_one_or_none()
+    if model == HOSTED_MODEL_ID:
+        return primary.submit_request(body)
+    if model == GEMINI_MODEL_ID:
+        return GeminiService(primary.engine).submit_request(body)
+    if model == OPENROUTER_MODEL_ID:
+        return OpenRouterService(primary.engine).submit_request(body)
+    gemini, openrouter = configured_fallbacks(primary.engine, Settings())
+    return route_new_run(primary, gemini, body, openrouter=openrouter)
 
 
 class HostedService(WorkflowService):
@@ -115,7 +160,7 @@ class HostedService(WorkflowService):
                 body.text,
                 self.fake,
             )
-            output = self.executor(body.text, factory, limits=self.limits)
+            output = self._observe_worker(run_id, body.text, factory)
             if self.store.accounting(run_id)["unknown_usage_requests"]:
                 self.store.stop("provider_timeout")
             output["provider_audit"] = stored_audit(self.store, run_id)
@@ -190,7 +235,22 @@ class ApplicationService:
             max_reformulations=1,
             worker_seconds=90,
         )
-        if mode == "openai":
+        if mode == "groq":
+            service = GroqService(self.engine)
+            info.update(
+                model_id=service.model_id,
+                transport="live",
+                admission_ready=False,
+                max_atomic_claims=1,
+                max_reformulations=0,
+                worker_seconds=service.limits.timeout_seconds,
+            )
+            try:
+                service.ready()
+                info["admission_ready"] = True
+            except HTTPException:
+                pass
+        elif mode == "openai":
             info.update(
                 model_id="gpt-6.1-sol", transport="live", admission_ready=False, worker_seconds=300
             )
@@ -210,6 +270,8 @@ class ApplicationService:
         mode = self.mode_info()["inference_mode"]
         if body.inference_mode != mode:
             raise HTTPException(403)
+        if mode == "groq":
+            return GroqService(self.engine).submit_request(body)
         return (
             self.hosted().submit_request(body)
             if mode == "openai"
@@ -223,6 +285,12 @@ class ApplicationService:
             ).scalar_one_or_none()
         if self.injected_hosted is not None and model == self.injected_hosted.model_id:
             return self.injected_hosted.get(run_id)
+        if model == HOSTED_MODEL_ID:
+            return GroqService(self.engine).get(run_id)
+        if model == GEMINI_MODEL_ID:
+            return GeminiService(self.engine).get(run_id)
+        if model == OPENROUTER_MODEL_ID:
+            return OpenRouterService(self.engine).get(run_id)
         if model == "openai:gpt-6.1-sol":
             return HostedService(self.engine).get(run_id)
         if model == "offline-openai-application-gpt-6.1-sol":
@@ -265,6 +333,8 @@ class ApplicationService:
         return self.offline.review(result_id, body)
 
     def ready(self):
+        if Settings().app_inference_mode == "groq":
+            return GroqService(self.engine).ready()
         return (
             self.hosted().ready()
             if self.mode_info()["inference_mode"] == "openai"
