@@ -107,6 +107,27 @@ def test_budget_uses_admission_accounting_for_settled_and_uncertain_runs(monkeyp
     }
 
 
+def test_hosted_owner_unlock_requires_configured_origin_and_secure_cookie(monkeypatch):
+    monkeypatch.setenv("HOSTED_WORKSPACE_ORIGIN", "https://claimveritas-demo.vercel.app")
+    monkeypatch.setenv("LOCAL_OWNER_KEY", "a" * 64)
+    with TestClient(create_app()) as client:
+        target = "/api/v1/owner/session"
+        body = {"access_key": "a" * 64}
+        assert client.post(target, json=body).status_code == 403
+        assert (
+            client.post(
+                target, json=body, headers={"Origin": "https://another.vercel.app"}
+            ).status_code
+            == 403
+        )
+        response = client.post(
+            target, json=body, headers={"Origin": "https://claimveritas-demo.vercel.app"}
+        )
+        assert response.status_code == 204
+        assert "Secure" in response.headers["set-cookie"]
+        assert "HttpOnly" in response.headers["set-cookie"]
+
+
 def test_only_local_owner_can_read_provider_budgets(monkeypatch):
     from app.api.owner import owner_session
 

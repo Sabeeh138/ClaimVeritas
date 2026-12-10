@@ -2,7 +2,7 @@ FROM ghcr.io/astral-sh/uv:0.13.7 AS uv
 FROM python:3.11-slim
 COPY --from=uv /uv /usr/local/bin/uv
 WORKDIR /app
-ENV UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH" LOCAL_PROGRESS_DIRECTORY=/app/artifacts/progress
+ENV UV_LINK_MODE=copy PATH="/app/.venv/bin:$PATH" PYTHONPATH=/app LOCAL_PROGRESS_DIRECTORY=/app/artifacts/progress
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 COPY backend/app ./app
