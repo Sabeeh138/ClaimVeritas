@@ -12,3 +12,25 @@ Use one Vercel Next.js project, one Railway API replica and one persistent Railw
 Provider order is Groq, Gemini, then OpenRouter's pinned free Nemotron route. Opening the app, unlocking, reading usage and loading saved results do not dispatch inference. Submitting a question uses quota.
 
 The API uses Railway's ephemeral filesystem for active progress journals and its single-worker lock. Keep one API replica. A restart can interrupt a running investigation and discard its progress history. Completed investigations and quota records persist in PostgreSQL. Test runtime memory and cold starts before a demo. The Free plan has finite compute credits and no always-on guarantee.
+
+## Seed the corpus from your computer if first startup is slow
+
+Fresh embedding generation can approach the Free service's memory ceiling. On the Railway database service, temporarily enable a TCP proxy and use its external database URL on your computer. Use a fresh database, keep the URL private, and remove the proxy after setup. Replace the URL's scheme with `postgresql+psycopg://` if needed. Leave the Railway API on its private database URL.
+
+```powershell
+uv sync --project backend --frozen --extra dev
+$env:DATABASE_URL = Read-Host "Railway external SQLAlchemy database URL" -MaskInput
+try {
+    .\backend\.venv\Scripts\alembic.exe -c backend/alembic.ini upgrade head
+    if ($LASTEXITCODE -ne 0) { throw "Migration failed" }
+    .\backend\.venv\Scripts\python.exe scripts/corpus_db.py prepare-model
+    if ($LASTEXITCODE -ne 0) { throw "Model preparation failed" }
+    .\backend\.venv\Scripts\python.exe scripts/corpus_db.py ingest
+    if ($LASTEXITCODE -ne 0) { throw "Corpus import failed" }
+    .\backend\.venv\Scripts\python.exe scripts/corpus_db.py check
+} finally {
+    Remove-Item Env:DATABASE_URL
+}
+```
+
+Restart the Railway API once the check passes. It can verify an existing corpus without generating embeddings again.
